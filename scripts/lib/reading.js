@@ -7,14 +7,14 @@ const { ethers } = require("ethers");
 
 /// The OP Stack predeploy that prices the data a transaction posts to the settlement layer.
 const GAS_PRICE_ORACLE = "0x420000000000000000000000000000000000000F";
-const ORACLE_ABI = [
-  "function getL1FeeUpperBound(uint256 unsignedTxSize) view returns (uint256)",
-  "function getL1Fee(bytes data) view returns (uint256)",
-];
+const ORACLE_ABI = ["function getL1FeeUpperBound(uint256 unsignedTxSize) view returns (uint256)"];
 
 /// The readings, all at the endpoint's latest block, except the finalized block itself. This is an
 /// operating reading, not a snapshot of state: it is taken again before each step that depends on it.
 ///   txBytes - the size of one transaction, for the data fee's upper bound
+/// The data fee is the oracle's upper bound for a transaction of that size, or not known. No other
+/// method stands in for it: getL1Fee prices given bytes, and since Fjord their compressed size, so
+/// bytes made up for the purpose are no bound on another transaction of that size.
 async function readEndpoint(provider, { txBytes = 2000 } = {}) {
   const observedAt = new Date().toISOString();
   const { chainId } = await provider.getNetwork();
@@ -32,14 +32,9 @@ async function readEndpoint(provider, { txBytes = 2000 } = {}) {
     try {
       dataFee.perTransaction = await oracle.getL1FeeUpperBound(BigInt(txBytes));
       dataFee.how = "getL1FeeUpperBound";
-    } catch {
-      // before the oracle had an upper bound: the fee of that many bytes, none of them zero
-      try {
-        dataFee.perTransaction = await oracle.getL1Fee(`0x${"ff".repeat(txBytes)}`);
-        dataFee.how = "getL1Fee of non-zero bytes";
-      } catch (e) {
-        dataFee.unavailable = `the GasPriceOracle answers neither getL1FeeUpperBound nor getL1Fee (${e.shortMessage ?? e.message})`;
-      }
+    } catch (e) {
+      dataFee.unavailable = `the GasPriceOracle did not answer getL1FeeUpperBound (${e.shortMessage ?? e.message}): `
+        + "no other reading is an upper bound, so the data fee is not known";
     }
   }
   return {

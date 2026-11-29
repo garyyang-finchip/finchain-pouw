@@ -12,7 +12,18 @@ is neither approved nor in force until the owner adopts it in a statement of his
 review that the owner relays is not adopted by being relayed (A66). Once adopted, it is cited by
 the ruling that adopts it and stays with its question for its wording (A70; section 12).
 
-Design revision 0.2.3 comes with software release 0.2.3. It takes in the advisor's review of
+Design revision 0.2.4 comes with software release 0.2.4. It takes in the advisor's review of
+release 0.2.3 and its review of the preflight of round R2b, both of 2026-11-28, and the run of
+round R2b with release 0.2.3 on 2026-11-28 and 2026-11-29. The endpoint reading takes the data fee
+from the oracle's upper bound alone, and says it is unavailable where that is not answered; the
+operation package of round R2b is brought to what the run and the two reviews established: the
+funds check's two conditions and the steward's transaction size, the funding from host A, a cell's
+key located from the command its node's service is started with, the deployment sent by a
+reviewed script, the limit of `--epoch`, and the close record that the opening of an epoch writes
+for the one before (section 25). No contract of the ledger, compiled interface or build changes,
+and no record schema. The release deploys, signs and sends nothing.
+
+Design revision 0.2.3 came with software release 0.2.3. It takes in the advisor's review of
 release 0.2.2. It corrects the read-only check of a permit (V022-01) - the gas estimate asked at
 the block it names, a read the endpoint could not serve kept apart from the ledger's refusal,
 and every read made before the block's hash is asked for again - each point reproduced on 0.2.2;
@@ -1858,8 +1869,8 @@ compiled interface and no build. The probe's configuration names its environment
 | P80 | The run record of the v2 client, schema `finchain-pouw.ledger-v2.run/1`, with two labels: `delegated-by-owner-permit` when the key sent under a permit, `direct-by-key` when it sent for itself; participant, sender and origin apart; the permit by digest, fields, signer and the SHA-256 of its file; and a reading that the record says nothing about which program decided to do the work | Finding 4; A74, condition 7 | Proposed. Advisor recommendation recorded (2026-11-27): adopt the separation of participant, sender and origin and the record of the route, after the record's meaning is corrected for a receipt recorded before the run, for the declared signer and for the transactions sent; the label not to stand for an owner-only guarantee. Release 0.2.1 makes that correction, with schema `finchain-pouw.ledger-v2.run/2` (22.9). Owner adoption pending |
 | P81 | Exit status 5 for an audit, or an audit job, that agrees and is not complete; the job submits nothing on it | Finding 3; P71 | Proposed. Advisor recommendation recorded (2026-11-27): adopt 0, 2 and 5, with 5 meaning that the re-decision of the work agrees and is not complete, not that all evidence of authorization is complete (P71). Owner adoption pending |
 | P82 | The client sends a permit only as the signed record of `scripts/sign-permit.js`, read by the audit's rules, after the ledger's `checkPermit` and the entry called without a transaction; `--account` is the kernel's, and on ledger v2 an account takes part through a delegate or by its own key | Findings 1 and 2 | Proposed. Advisor recommendation recorded (2026-11-27): adopt the format of the full signed record and the delegate route of the reference client, once the shared reader and the checks before sending are corrected (22.2, 22.9); the format does not show which program made a file, and that the reference client does not take `--account` on ledger v2 is a limit of the client, not of the account's own `execute`. Owner adoption pending |
-| P83 | The run record names how a receipt was entered by the evidence alone: `delegated-by-owner-permit` when its authorization is a permit's digest; for a direct entry, `direct-by-key` when the transaction's origin is the participant, `direct-by-account` when another key sent the transaction in which the participant's account called the entry itself, and `direct-route-unknown` when the origin cannot be read | The advisor's review of 2026-11-28, V0111-02 | Proposed (23.2). Advisor recommendation recorded (2026-11-28, review of 0.2.2): adopt the direction; the fault of V0111-02 is closed (24.5). Owner adoption pending |
-| P84 | A signed permit is checked read-only before the first work under it, with `pouw check-permit`: at one block, as the ledger checks it when its delegate sends, recorded as `finchain-pouw.ledger-v2.permit-check/2` (schema 1 up to release 0.2.2); the check of the valid permit is recorded apart from the probe's measurement of a foreign signature | The advisor's review of 2026-11-28 | Proposed (23.3, 24.2). Advisor recommendation recorded (2026-11-28, review of 0.2.2): adopt the direction; accept its implementation once V022-01 is corrected (24.5). Owner adoption pending |
+| P83 | The run record names how a receipt was entered by the evidence alone: `delegated-by-owner-permit` when its authorization is a permit's digest; for a direct entry, `direct-by-key` when the transaction's origin is the participant, `direct-by-account` when another key sent the transaction in which the participant's account called the entry itself, and `direct-route-unknown` when the origin cannot be read | The advisor's review of 2026-11-28, V0111-02 | Proposed (23.2). Advisor recommendation recorded (2026-11-28, review of 0.2.2): adopt the direction; the fault of V0111-02 is closed (24.5); and (2026-11-28, review of 0.2.3): adopt the direction and the implementation as corrected (25.6). Owner adoption pending |
+| P84 | A signed permit is checked read-only before the first work under it, with `pouw check-permit`: at one block, as the ledger checks it when its delegate sends, recorded as `finchain-pouw.ledger-v2.permit-check/2` (schema 1 up to release 0.2.2); the check of the valid permit is recorded apart from the probe's measurement of a foreign signature | The advisor's review of 2026-11-28 | Proposed (23.3, 24.2). Advisor recommendation recorded (2026-11-28, review of 0.2.2): adopt the direction; accept its implementation once V022-01 is corrected (24.5); and (2026-11-28, review of 0.2.3): adopt the direction and the implementation as corrected (25.6). Owner adoption pending |
 
 ### 21.4 What was verified
 
@@ -2215,3 +2226,136 @@ reviewed, each cell's key located from its node's configuration and its address 
 signatures on the cells' hosts, the read-only checks once the finalized block has reached the
 genesis, and the two epochs of the round with the repeat of B5, the close records, the audits and
 the hosted runner's recomputation.
+
+## 25. The reviews of 0.2.3 and of the preflight, and the run of round R2b (release 0.2.4)
+
+### 25.1 What this revision is
+
+Release 0.2.3 was uploaded on 2026-11-28 in two commits, `92f8b0a` with 20 files and `3c48477`
+with the workflow alone; the executor compared `main` at
+`3c484778612df82804f2e1de7f2fcc11e57170c4` with its own copy file by file and found the 191 files
+equal. The executor's message to the owner had put the tree at 190 files; it is 191, the workflow
+in `.github/` included, and no file was missing - the advisor's review asked for this count to be
+corrected, and it is here. Two reviews of the advisor followed the same day, relayed by the owner:
+the review of release 0.2.3 (25.2) and the review of the round's preflight and chosen plan
+(25.3). Round R2b was then deployed and run with release 0.2.3 under its operation package (25.4).
+This revision writes into the software and the package what the reviews and the run established
+(25.5). The owner relayed both reviews; neither is adopted by being relayed (25.6).
+
+### 25.2 The review of release 0.2.3
+
+The advisor found the upload as delivered - 18 files replaced and 3 added, each hash as listed,
+the tree of 191 files equal to the base with the delta - ran the 178 tests on its own (rows L1 to
+L66 each with a passing test), rewrote the contracts' builds, ABIs and fixed vectors byte for
+byte, ran the rehearsal on its own (61 of 61), and found the 102 source hashes of the executor's
+rehearsal record to be those of the delivered tree. It found V022-01 closed on its three points,
+with its own runs of L63 to L65: the estimate asked at the block as `eth_estimateGas`'s own
+parameter; a read the endpoint could not serve kept apart from the contract's refusal, NotStarted
+alone a wait before the genesis; every read before the block's hash is asked for again. Its old
+probe, run unchanged, stops at its first scenario of an endpoint failure on the corrected
+StateUnavailable, which it does not catch; that is no regression, and the review does not say
+that the old probe passed. It found the conditions of the operation package in place, and
+accepted `--epoch` with one limit kept: it checks the epoch when the command starts and does not
+hold the transaction to that epoch - G1's frozen interface takes no target epoch - so the
+30-minute margin and the check of each receipt's epoch stay, and no interface changes for it. It
+recorded the executor's mutation evidence as the executor's: M185 found once strengthened, M154
+still not found and not counted, M178 found by the rehearsal.
+
+It set two conditions on the funds check, to be met with release 0.2.3 as it stands:
+
+| Condition | The reason |
+| --- | --- |
+| A reading is used only when its record says both `dataFee.how` `getL1FeeUpperBound` and `coverage.covered` `true`; a fallback, a missing data fee or an unknown method is a stop and a new reading, whatever the terminal printed | release 0.2.3 fell back, when `getL1FeeUpperBound` failed, to `getL1Fee` of bytes all `0xff`, and could still print COVERED; since Fjord the fee is of the data compressed (FastLZ), and repeated bytes compress well, so that fee bounds no other transaction of the size, and one failed call does not show that the chain prices by the byte. The advisor reproduced, with synthetic parameters, a COVERED with the margin that did not cover the data fee of another valid transaction of that size; that shows the reasoning wrong, not that Finchain's balances were short |
+| The steward's check at 32,768 bytes a transaction, the delegates' at 2,000 | the largest transaction of the steward, the ledger's deployment with its constructor arguments as encoded, is about 22,538 bytes; 32 KiB covers the six builds and their envelopes and, with room, the configuration, funding and close calls. The margin stays at 50 %; the steward's `--value` is the delegates' funding as configured and changes with it; after the deployment a delegate's check reads its balance, never `--funds` |
+
+The general tool was to make the fallback an explicit unavailable afterwards; release 0.2.4 does
+(25.5). The review recommended adopting P83 and P84 (25.6), and recorded: the upload of 0.2.3 and
+its corrections accepted; R2b to proceed step by step under the two conditions; the run's
+acceptance not started.
+
+### 25.3 The review of the preflight and the chosen plan
+
+The advisor checked the preflight's records - their 12 hashes, the host's 8 - and found the
+identities and roles as configured, the two cells under operator 1 and the two delegates two keys,
+not two operators; the corrected probe at its block with the hash asked for again; the plan's 17
+transactions, configuration, log starts, guard and operator bindings and superseded deployment as
+the package sets them; the genesis chosen once, 2026-11-29 11:30 UTC+8, `plan-A` kept as a record
+and no longer an option; the OG's key located from the service's start command. The three funds
+records were arithmetically right, and all three had `fundsAssumed` true: they showed the planned
+funds sufficient, not the funds there. The advisor read the funding itself on the public endpoint:
+transaction `0x832167bfbc84d57e13d43650340b4a7fa455b604caa3faf404ccf8522b30599f` in block 716188,
+0.02 ETH to the steward; at block 716594, its hash asked for again, the steward's balance 0.02 ETH
+and nonce 0, and the operator fee scalar and constant 0. That is a reading of the same endpoint,
+not a second node's. The transfer was not to be sent again, and E05 was to stay without a deployer
+key.
+
+It found three faults in the one-line deployment command the executor had given, each reproduced
+in a simulation: a glob that found two records where three were meant still led to the deployment;
+old records left by reads that failed with EEXIST could be checked in place of new ones; and `tee`
+returned 0 for a deployment that failed. It supplied `deploy-reviewed-r2b.sh` in its place, tried in
+16 simulated cases, and noted that it holds the real `--yes`. The owner ran it on E05; it is
+`evidence/r2b/deploy-reviewed-r2b.sh`, with its run in `evidence/r2b/deploy-20261128/`.
+
+### 25.4 The run of round R2b
+
+| When (UTC+8) | What | Records |
+| --- | --- | --- |
+| 2026-11-28 | The preflight; the steward's 0.02 ETH from host A (block 716188); the plan for the genesis 2026-11-29T03:30:00Z | `evidence/r2b/preflight-20261128/` |
+| 2026-11-28, 15:34 | The deployment by the reviewed script: 17 transactions, blocks 718288 to 718306, 10,696,715 gas, read back as configured | `evidence/r2b/deploy-20261128/`, `deployments/finchain-sepolia-r2b.json` |
+| 2026-11-28, evening | `pouw verify` a MATCH at finalized block 730812; the two permits generated from the verified manifest, signed where the owner keys are - the OG's on E06, cell-b's on E05 - each key located from its node's service | `evidence/r2b/permits-20261128/` |
+| 2026-11-29, 11:55 to 16:16 | The three permit checks accepted at finalized block 754189; epoch 0, receipts 1 to 3, and the repeat of B5; epoch 1, receipts 4 and 5; the seals; the audits with `--require-sealed` at finalized block 762108, each a MATCH | `evidence/r2b/run-20261129/` |
+| 2026-11-29, 16:42 | The hosted runner, ci #5, holding no key: the verification and both audits at finalized block 762864, the same in every member but the block read | `evidence/r2b/hosted-ci/` |
+
+The figures are those that section 7 of the package expects. Two things happened that the package
+did not say. The chain deployer's transfer failed on E05, which holds no deployer key, and was made
+on host A, the Mac mini; no key was made or moved. And epoch 0's close record is in the
+transaction of the OG delegate's opening of epoch 1 (block 758763): the ledger seals the epoch
+before when it opens an epoch, so the steward's `seal 0` found epoch 0 sealed and recorded nothing.
+
+### 25.5 What release 0.2.4 changes
+
+| Point | Release 0.2.3 | Release 0.2.4 | From |
+| --- | --- | --- | --- |
+| The data fee of `scripts/chain-reading.js` | the oracle's upper bound, else `getL1Fee` of 0xff bytes | the upper bound, else unavailable with the reason, and coverage NOT ESTABLISHED; row L66 holds it with an oracle that refuses the upper bound and answers `getL1Fee` | the first condition (25.2) |
+| The funds check in the package | COVERED | used only with `getL1FeeUpperBound` and COVERED; the steward's at `--tx-bytes 32768`, its `--value` the delegates' funding; balances once funded | both conditions (25.2) |
+| The steward's funding | from the chain deployer's host | from host A, once; never sent again to make a reading pass | the run (25.4) |
+| A cell's key, located | from the node's configuration | from the command its node's service is started with: `--wallet`, else `FOGA_OPERATOR_KEY_FILE`, else the defaults; the paths read on E06 and E05 written in | the executor's wording in 0.2.3, which took the advisor's "running configuration" for the configuration file; corrected by the readings of 2026-11-28 |
+| The deployment's `--yes` | typed | sent by a reviewed script that checks its inputs, waits for the funding to be finalized and keeps the exit status | the review of the preflight (25.3) |
+| `--epoch` | named and checked | its limit written | the review of 0.2.3 (25.2) |
+| An epoch's close record | written by `seal` | also written by the opening of the next epoch; `seal` of a sealed epoch changes nothing | the run (25.4) |
+| The status of the documents | the package prepared, v2 not deployed | v2 deployed for round R2b and the round run; not accepted | the run |
+
+### 25.6 The advisor's recommendations, recorded
+
+Advisor recommendation recorded; owner adoption pending, for each:
+
+| Id | The advisor's recommendation |
+| --- | --- |
+| P83 | (2026-11-28, review of 0.2.3) Adopt the direction and the implementation as corrected |
+| P84 | (2026-11-28, review of 0.2.3) Adopt the direction and the implementation as corrected |
+| - | (2026-11-28, review of 0.2.3) The two conditions of the funds check (25.2), written into the package by this release |
+| - | (2026-11-28, review of the preflight) The deployment sent by its script in place of the one-line command (25.3); the owner ran the script on E05 |
+
+The advisor's technical advice, the owner's adoption and the evidence of what was run are kept
+apart. Round R2b's acceptance is for the advisor's review of the run and the owner's adoption; it
+is not recorded here.
+
+### 25.7 What was verified
+
+| What | Result |
+| --- | --- |
+| The tests | 178 pass, none fails; L66 extended with an oracle that refuses the upper bound and answers `getL1Fee` |
+| The rows L1 to L66 | every row has a passing test that carries its id |
+| The fallback on 0.2.3 | the extended L66 fails on the `reading.js` of 0.2.3: the data fee read as 10^12 wei by `getL1Fee of non-zero bytes`, where 0.2.4 has none and says why |
+| The contracts of the ledger, the builds and the compiled interfaces | byte for byte those of `5ebc94f` |
+| A clean copy | `npm ci`, `npm test`, `npm run export-abi`: 178 tests pass and the builds are rewritten byte for byte as committed |
+| The rehearsal | 61 of 61 checks from a clean copy; its record is `evidence/local-run-20261129T085711Z.json`, whose 102 source hashes are those of the delivered tree |
+| The changes that should break the tests | three new ones, M201 to M203 - a missing upper bound read as no data fee, the same with no reason, the fallback of 0.2.3 restored - all killed by the tests. The five earlier changes of the two files the release touches rerun: M194 to M197 killed by the tests and M200 by the rehearsal |
+| The records of round R2b | each rebuilt from the output pasted from its host and equal, byte for byte, to the SHA-256 computed there (`evidence/r2b/README.md`) |
+
+### 25.8 What comes next
+
+The advisor's review of the run of round R2b against the acceptance table of `r2b-operation.md`
+8, B1 to B8, with its records in `evidence/r2b/`, and the owner's adoption; and the review of
+this release. Nothing in this release is a condition of that review: round R2b ran with release
+0.2.3.

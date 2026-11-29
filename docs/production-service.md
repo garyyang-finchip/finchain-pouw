@@ -9,19 +9,20 @@ decisions for the first one, as the owner adopted them on the advisor's recommen
 
 Nothing of the production profile is built, and nothing here changes round R2. What section 7
 asks of the ledger - the fields of a receipt, the two reasons and the one counting of a content
-key - is built in ledger v2, on a local network and not deployed (`ledger-v2.md`); the profile
-itself, its module, its specification and its fixtures are not. The review of v0.1.4 required
-corrections before this plan can serve as an implementation specification: to the measurement
-(section 5), to deduplication (section 7), to the scope of the first increment (sections 10 and
-11), to what is said of an agent that buys (section 8), and to the way ERC-8506 is cited (section
-4.2). The review of v0.1.5 asked that two things be written exactly: what a content key is made
-of, and which confirmation takes the one counting of a task unit (sections 4.1 and 7). They are
-applied here. On the questions this plan raises (Q17 to Q21, Q25, Q27, Q29) the owner adopted the
-advisor's recommendations on 2026-11-24 (`decisions.md` A70, and 12.2): the choices those
-questions put up - P54, P55, P58 and P59 among them - are approved as design, with the conditions
-that the recommendations name. What the plan adds in carrying them out is this repository's, and
-is reviewed with the implementation. Where this plan and `genesis-mining-mvp.md` 14 differ, that
-section governs. Where the text says "is", read "is to be".
+key - is built in ledger v2, deployed on Finchain Sepolia for round R2b (`ledger-v2.md`); the
+profile itself, its module, its specification and its fixtures are not. The review of v0.1.4
+required corrections before this plan can serve as an implementation specification: to the
+measurement (section 5), to deduplication (section 7), to the scope of the first increment
+(sections 10 and 11), to what is said of an agent that buys (section 8), and to the way ERC-8506
+is cited (section 4.2). The review of v0.1.5 asked that two things be written exactly: what a
+content key is made of, and which confirmation takes the one counting of a task unit (sections
+4.1 and 7). They are applied here. On the questions this plan raises (Q17 to Q21, Q25, Q27, Q29)
+the owner adopted the advisor's recommendations on 2026-11-24 (`decisions.md` A70, and 12.2):
+the choices those questions put up - P54, P55, P58 and P59 among them - are approved as design,
+with the conditions that the recommendations name. What the plan adds in carrying them out is
+this repository's, and is reviewed with the implementation. Where this plan and
+`genesis-mining-mvp.md` 14 differ, that section governs. Where the text says "is", read "is to
+be".
 
 Adoption of this profile did not choose the contract-account route of Q13 and Q14; the owner
 ruled on it on 2026-11-25 (`decisions.md` A74, A75). Its lawful confirmation and

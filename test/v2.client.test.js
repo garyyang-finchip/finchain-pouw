@@ -580,6 +580,17 @@ describe("Ledger v2: the read-only check of a permit, at one block", () => {
       const sending = reading.coverage(read, { funds: needed + 5n, gas: 1000000, transactions: 2, marginPercent: 50, value: 5n });
       expect([sending.withMargin, sending.covered, reading.coverage(read, { funds: needed + 4n, gas: 1000000, transactions: 2, marginPercent: 50, value: 5n }).covered])
         .to.deep.equal([needed + 5n, true, false]);
+      // an oracle that refuses getL1FeeUpperBound and answers anything else: the data fee is not known,
+      // and no fee of made-up bytes stands in for it
+      const upper = ethers.id("getL1FeeUpperBound(uint256)").slice(2, 10);
+      await h.network.provider.send("hardhat_setCode", [reading.GAS_PRICE_ORACLE,
+        `0x60003560e01c63${upper}14603857` + `7f${word}60005260206000f3` + "5b60006000fd"]);
+      const oracle = new ethers.Contract(reading.GAS_PRICE_ORACLE, ["function getL1Fee(bytes) view returns (uint256)"], ethers.provider);
+      expect(await oracle.getL1Fee(`0x${"ff".repeat(1000)}`)).to.equal(10n ** 12n);
+      const refusing = await reading.readEndpoint(w.wire, { txBytes: 1000 });
+      expect([refusing.dataFee.perTransaction, refusing.dataFee.how, String(refusing.dataFee.unavailable).includes("did not answer getL1FeeUpperBound")])
+        .to.deep.equal([null, null, true]);
+      expect(reading.coverage(refusing, { funds: ethers.parseEther("1"), gas: 1000000, transactions: 2, marginPercent: 50 }).covered).to.equal(null);
       const cli = spawnSync(process.execPath, ["scripts/chain-reading.js", "--help"], { cwd: root, encoding: "utf8" });
       expect([cli.status, cli.stdout.includes("Exit status: 0 read")]).to.deep.equal([0, true]);
 

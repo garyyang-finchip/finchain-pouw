@@ -1,6 +1,6 @@
 # Ledger v2: bounded delegation, operator aggregation, work facts and receipts
 
-Status: **revision 0.2.3. Implemented and tested on a local network; the interfaces are frozen
+Status: **revision 0.2.4. Implemented and tested on a local network; the interfaces are frozen
 (section 11.8); the v2 contracts are compiled behind a boundary of their own, and their builds
 are committed with a build record (section 1), with v2's own copies of `AuditV1` and of the seed
 sources (A87); the deployment of v2 from its builds, with its manifest, is built (section 1);
@@ -9,10 +9,11 @@ for a key itself or through a delegate under the participant's permit, with a re
 run (13.2) - and all of it is rehearsed on a development network; the deployment tooling, the
 check of a manifest and the probe are corrected on the points the advisor's review of 0.1.10
 found, and the client on the points its review of 0.1.11 found, with the three points left open
-closed in 0.2.2 and the read-only check of a permit corrected in 0.2.3; a first probe of the
-deployed cells of OG and cell-b is recorded, and the corrected probe's run is due in the
-preflight of round R2b, whose operation package is prepared (`r2b-operation.md`) (11.7). Not
-deployed; no participant key read and no operational permit signed.**
+closed in 0.2.2 and the read-only check of a permit corrected in 0.2.3; the corrected probe ran
+in the preflight of round R2b (11.7), and under its operation package v2 was deployed on Finchain
+Sepolia on 2026-11-28 with release 0.2.3 and the round run on 2026-11-29 (`r2b-operation.md`,
+`evidence/r2b/`); the round is not accepted yet. Release 0.2.4 changes the endpoint reading and
+the operation package only.**
 
 The contracts are in `contracts/v2/`, beside the kernel of release 0.1.3, which is not changed.
 The tests are `test/v2.*.test.js`; section 14 gives the result of every row of the test matrix.
@@ -34,7 +35,9 @@ told by its evidence - and adds the read-only check of a signed permit (`decisio
 Release 0.2.3 corrects that check on the points the review of 0.2.2 found - the block of its gas
 estimate, a read the endpoint could not serve, the order of its last read - and adds the client's
 `--epoch` and two read-only tools the operation package of round R2b uses (`decisions.md` 24).
-What is not built is listed in section 16.
+Release 0.2.4 reads the data fee from the oracle's upper bound alone and writes into the operation
+package what the run of round R2b and the advisor's two reviews of 2026-11-28 established
+(`decisions.md` 25). What is not built is listed in section 16.
 
 Where this comes from, in order: revision 1 was this repository's draft for the rulings on Q13,
 Q14 and Q16; revision 2 applied the advisor's walk-through of it and the six choices the owner
@@ -1254,8 +1257,8 @@ or hold any key but the one it sends with.
 
 ## 14. The test matrix, as run
 
-Run on 2026-11-27 on the in-process network (Node 22.23.5, Hardhat 2.29.2; the kernel compiled
-by solc 0.8.24, ledger v2 by solc 0.8.39). With release 0.2.3, 178 tests pass and none fails:
+Run on 2026-11-29 on the in-process network (Node 22.23.5, Hardhat 2.29.2; the kernel compiled
+by solc 0.8.24, ledger v2 by solc 0.8.39). With release 0.2.4, 178 tests pass and none fails:
 the 83 of the kernel of 0.1.3, of which three were adapted to the client's new behaviour; the 48
 that release 0.1.4 added; six that release 0.1.5 added; six that release 0.1.6 added, on the
 compile boundary and the builds; eight that release 0.1.7 added, on the audit of ledger v2,
@@ -1266,8 +1269,8 @@ deployment, the rows L48 to L50 and one on records that are never replaced, and 
 probe, the row L51 and one on its meter; three that release 0.1.11 added on the client for a v2
 deployment, the rows L52 to L54; and five that release 0.2.1 adds on its corrections, a second
 test of L51 and the rows L55 to L58, beside more cases in L46, L49, L50, L51, L52 and L54; and
-four that release 0.2.2 added, the rows L59 to L62; and four that release 0.2.3 adds, the rows
-L63 to L66. The
+four that release 0.2.2 added, the rows L59 to L62; and four that release 0.2.3 added, the rows
+L63 to L66, of which release 0.2.4 extends L66. The
 twelve of releases 0.1.5 and 0.1.6 and three of release 0.1.10 have no row below.
 Every row below has at least one test that carries its id in its title; the last column names
 the file. A row is "passed" when every test that carries its id passed. The limits of what a
@@ -1463,6 +1466,18 @@ Revision 0.2.2 against revision 0.2.1 (`decisions.md` 23):
 | A signed permit before the first work | checked inside the work command | also checked read-only, at one block, with its own record |
 | The test matrix | L1 to L58 | L1 to L62 |
 
+Revision 0.2.4 against revision 0.2.3 changes no contract and no record schema (`decisions.md` 25):
+
+| Point | Revision 0.2.3 | Revision 0.2.4 |
+| --- | --- | --- |
+| The data fee of the endpoint reading | the oracle's upper bound, else `getL1Fee` of 0xff bytes | the oracle's upper bound, else unavailable, and coverage not established |
+| The funds check's use | COVERED | COVERED with `dataFee.how` `getL1FeeUpperBound`; the steward's at 32,768 bytes, its `--value` the delegates' funding |
+| A cell's key, located | from its node's configuration | from the command its node's service is started with |
+| The deployment's `--yes` | typed | sent by a reviewed script that checks its inputs and keeps the exit status |
+| `--epoch` | named and checked | its limit written: checked when the command starts, the receipt's epoch checked in the record |
+| An epoch's close record | written by `seal` | also by the opening of the next epoch; `seal` of a sealed epoch changes nothing |
+| The test matrix | L1 to L66 | L1 to L66, L66 with an oracle that refuses the upper bound |
+
 Revision 0.2.3 against revision 0.2.2 (`decisions.md` 24):
 
 | Point | Revision 0.2.2 | Revision 0.2.3 |
@@ -1599,18 +1614,20 @@ through a delegate, and the run record with its label (13.2); and in 0.2.1 the c
 the reading of full records, the checks of a deployment's configuration, its journal, the check
 of a manifest and the probe, and the client's checks before sending, its run record and its
 output (`decisions.md` 22); and in 0.2.2 the three points left open, the read-only check of a
-signed permit and the operation package of round R2b (`decisions.md` 23); and in 0.2.3 that check
-corrected and the package's conditions completed (`decisions.md` 24).
+signed permit and the operation package of round R2b (`decisions.md` 23); in 0.2.3 that check
+corrected and the package's conditions completed (`decisions.md` 24); and in 0.2.4 the data fee
+read from the upper bound alone and the package brought to what the run established (`decisions.md`
+25).
 
-Not built, and needed before round R2b (the production module only where the round uses its
-profile):
+What round R2b needed beyond the build, and where it stands (the production module only where the
+round uses its profile):
 
 | What | Why it is not in this version |
 | --- | --- |
-| The deployment of v2 on Finchain Sepolia, superseding the deployment of round R2a | an operation package of its own, reviewed as such: the configuration, the steward's key on the host where it is, the plan as the command prints it, the funds. The tooling is built (section 1) |
+| The deployment of v2 on Finchain Sepolia, superseding the deployment of round R2a | done on 2026-11-28 under the operation package, with release 0.2.3: 17 transactions, verified a MATCH at a finalized block (`deployments/finchain-sepolia-r2b.json`, `evidence/r2b/deploy-20261128/`) |
 | The module of the first production profile, which shows membership of the committed set and the named demander | part of the first production increment, which runs beside R2b and R3 (A70, Q23). It is a precondition of a round only where that round uses the profile (A87); R2b as the roadmap describes it does not |
-| The run of round R2b | its operation package is prepared and rehearsed (`r2b-operation.md`, rows L62 to L66); the deployment, the signatures and the run are its steps, each after the step before it is checked |
-| The run of the corrected probe against the cells of OG and cell-b | the first record, from release 0.1.10, is kept as an initial observation, and its six calls were read again by the advisor; the corrected probe runs in the preflight of the round's package, from a fixed reviewed commit |
+| The run of round R2b | run on 2026-11-28 and 2026-11-29: the two permits signed where the owner keys are, epochs 0 and 1 worked through the delegates, sealed, and audited at a finalized block, each a MATCH, on E05 and by the hosted runner (`evidence/r2b/`). Not accepted until the advisor's review and the owner's adoption |
+| The run of the corrected probe against the cells of OG and cell-b | run in the round's preflight on 2026-11-28, from the reviewed commit (`evidence/r2b/preflight-20261128/cell-probe.json`); the first record, from release 0.1.10, stays an initial observation |
 
 It does not show that an agent's software did the work, that a model ran, or that demand is
 independent. It does not bind the authority at settlement, and its audit does not establish who

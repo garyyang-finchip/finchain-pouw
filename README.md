@@ -6,13 +6,16 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.2.3 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.2.4 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
-the advisor's reviews and rehearsed on a development network; the operation package of round R2b
-is prepared, with the conditions of each step, for review (`docs/r2b-operation.md`), and ledger v2
-is not deployed.**
+the advisor's reviews and rehearsed on a development network; under the operation package of
+round R2b (`docs/r2b-operation.md`) ledger v2 was deployed on Finchain Sepolia on 2026-11-28 with
+release 0.2.3 and the round run on 2026-11-29 - both permits signed by the cells' owner keys, two
+epochs worked through the delegates, sealed and audited at a finalized block, each a MATCH
+(`evidence/r2b/`), and the hosted runner, holding no key, found the same. Round R2b is not
+accepted until the advisor's review and the owner's adoption.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -64,6 +67,17 @@ fee and a margin with the new read-only `scripts/chain-reading.js`, a cell's key
 its node's configuration and its address shown alone by `sign-permit.js address` before it
 signs, and the repeat that B5 of its acceptance table asks for. No contract of the ledger,
 compiled interface or build changed; nothing is deployed, signed or sent.
+
+Release 0.2.4 (2026-11-29) takes in the run of round R2b with release 0.2.3 and the advisor's two
+reviews of 2026-11-28, of release 0.2.3 and of the round's preflight (`docs/decisions.md` 25).
+`scripts/chain-reading.js` reads the data fee from the oracle's upper bound alone: where that is
+not answered the data fee is unavailable and the funds check NOT ESTABLISHED, no longer the fee
+of made-up bytes, which since Fjord bounds no other transaction. The operation package writes in
+what the run established: the steward funded from host A, the funds check used only with an
+upper bound read and COVERED, the steward's check at 32,768 bytes, a cell's key located from the
+command its node's service is started with, the deployment sent by a reviewed script, the limit
+of `--epoch`, and an epoch's close record written by the opening of the next. No contract,
+compiled interface or build changed; the release deploys, signs and sends nothing.
 
 Release 0.2.2, with design revision 0.2.2 (2026-11-28), closes the three points the advisor's
 review of 2026-11-28 found still open in 0.2.1, each reproduced there first (`docs/decisions.md`
@@ -236,7 +250,7 @@ contracts/             the kernel
   interfaces/            the kernel's interfaces and the part of ERC-8414 it reads
   testing/               contracts used by the tests and the rehearsal only
   vendor/erc8414/        the ERC-8414 reference contracts, pinned byte for byte, as test fixtures
-  v2/                    ledger v2, beside the kernel: local, not deployed; interfaces frozen;
+  v2/                    ledger v2, beside the kernel: deployed for round R2b; interfaces frozen;
                          compiled apart from everything else, by solc 0.8.39
     interfaces.frozen.json   the record of the frozen interfaces, held by a test
     GenesisPolicyV2.sol      the policy with the operator cap, the task-unit rule and guard bindings

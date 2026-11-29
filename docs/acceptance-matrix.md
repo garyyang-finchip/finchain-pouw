@@ -1,10 +1,10 @@
 # Acceptance and Failure Matrix
 
-Design revision 0.2.3, with software release 0.2.3, after the reviews of v0.1.4 to v0.1.7, the
+Design revision 0.2.4, with software release 0.2.4, after the reviews of v0.1.4 to v0.1.7, the
 owner's adoption of the recommendations on Q17 to Q29, the run of round R2a with its review, the
 owner's rulings of 2026-11-25, the review of the local implementation of ledger v2, the reviews of
-releases 0.1.10 and 0.1.11, the review of 2026-11-28 and the review of release 0.2.2
-(`decisions.md` A55-A88). The acceptance
+releases 0.1.10 and 0.1.11, the review of 2026-11-28, the review of release 0.2.2, and the reviews
+of release 0.2.3 and of the preflight of round R2b (`decisions.md` A55-A88, 25). The acceptance
 table of round R2b itself is in `r2b-operation.md` 8.
 Sections 1 to 10 are those of v0.1.3 - the rows of the kernel and of round R2 - with four rows
 added for the next version of the ledger (D18 to D21, A64), which pass on a local network from
@@ -253,8 +253,9 @@ are the admitted parties, the workers of record and the owners that confirm the 
 tenders (T6), by a route that leaves each cell's key inside the cell's own software (A37). The
 route is ruled (A74, A75): the next version of the ledger, through a bounded delegation that the
 account signs or through the account's own `execute`. That version is built and tested on a
-local network and is not deployed (`ledger-v2.md`; section 15). Until the round is run the
-rehearsal's second deployment shows the mechanics with test accounts and nothing more.
+local network, and was deployed on Finchain Sepolia for round R2b on 2026-11-28; the round was run
+on 2026-11-29 and audited again by the hosted runner (`ledger-v2.md`; section 15; `evidence/r2b/`);
+it is not accepted until the advisor's review and the owner's adoption.
 
 ## 10. What the rounds prove, and what they do not
 
@@ -448,7 +449,8 @@ release 0.1.9, whose one is the row L47, 162 with release 0.1.10, whose seven ar
 to L51 and three without a row, 165 with release 0.1.11, whose three are the rows L52 to L54,
 170 with release 0.2.1, whose five are a second test of L51 and the rows L55 to L58, with more
 cases in L46, L49, L50, L51, L52 and L54, 174 with release 0.2.2, whose four are the rows L59 to
-L62, and is 178 with release 0.2.3, whose four are the rows L63 to L66. The six that 0.1.5 added
+L62, and is 178 with release 0.2.3, whose four are the rows L63 to L66, and with release 0.2.4,
+which extends L66. The six that 0.1.5 added
 carry no row: three hold the frozen interfaces, and three
 are regressions on the signing script's output path, on a statement verified at each submission
 and on an array with an empty slot (`decisions.md` 15.4, 15.7). The six that 0.1.6 adds carry no
@@ -474,7 +476,7 @@ linked chain of evidence: where both could be meant, the document is named.
 | L51 | the probe of release 0.1.10: what the cell guard would answer for each contract account, and the gas of the guard and of the signature check against their bounds, read at one block | `v2.probe` |
 | L46, L49 to L51, L55 | the corrections of release 0.2.1: a full record read by its form alone; a manifest held to the deployment transactions, the block of the check and every guard binding; a configuration held to the policy and the built-in modules before any transaction; the probe's block rechecked, an unreadable registry refused, a call's gas, success and answer apart; a journal of every transaction, with a lost answer named as unknown | `v2.audit`, `v2.deploy`, `v2.probe` |
 | L59 to L62 | release 0.2.2: a deployment whose journal cannot be written stops and lists what it took; the tenders' log start held to the contract's history; the route of a direct entry by its evidence; the operation package of round R2b rehearsed, with the read-only check of its permits | `v2.deploy`, `v2.client`, `v2.r2b` |
-| L63 to L66 | release 0.2.3: the read-only check of a permit, read through ethers' own provider - its estimate at the block it names, a read the endpoint could not serve apart from a refusal, every read before the last recheck; work sent only in the epoch it is meant for; the endpoint reading and the funds check; a key's address alone | `v2.client` |
+| L63 to L66 | release 0.2.3: the read-only check of a permit, read through ethers' own provider - its estimate at the block it names, a read the endpoint could not serve apart from a refusal, every read before the last recheck; work sent only in the epoch it is meant for; the endpoint reading and the funds check, with, from release 0.2.4, an oracle that refuses the upper bound and answers `getL1Fee`: the data fee unavailable and coverage not established; a key's address alone | `v2.client` |
 | L56 to L58 | the corrections of the client in release 0.2.1: what the audit job checks before the epoch is opened and the function it does, a run that stops after sending saying what it sent, the receipt held to the computed fields; the record of a receipt found apart from what the run was given, the declared signer apart from the key that signed; the place of `--out` taken first and the journal of a run | `v2.client` |
 | L52 to L54 | the client of release 0.1.11: a cell's audit job and a tender's confirmation through a delegate under the participant's permit, everything the ledger or the adapter would refuse refused before sending; the run record and its label; the command line on a v2 manifest and on a kernel's, and the audit's exit statuses | `v2.client` |
 

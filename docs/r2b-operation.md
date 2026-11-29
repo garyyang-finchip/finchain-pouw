@@ -1,10 +1,17 @@
 # Round R2b on Finchain Sepolia: the operation package
 
 Status: **prepared with release 0.2.2, its conditions of execution completed in release 0.2.3;
-rehearsed on a development network (rows L62 to L66 and `npm run local-run`); not run. Nothing in it
-has been deployed, signed or sent.** It is put for review as a whole; the steps that send a
-transaction or use a live key are taken one at a time, each after the step before it has been
-checked, and the two permits are generated only from the deployment as verified.
+rehearsed on a development network (rows L62 to L66 and `npm run local-run`); run with release
+0.2.3 on 2026-11-28 and 2026-11-29 - deployed, verified, both permits signed, epochs 0 and 1
+worked, sealed and audited, and audited again by the hosted runner, in step 9, with the same
+results; its records are in `evidence/r2b/`. Not accepted: the advisor's review of the run and
+the owner's adoption are to come.** Release 0.2.4 writes into it what the run and the advisor's
+two reviews of 2026-11-28 established: the funding from host A, the funds check's two conditions
+and the steward's transaction size, the key located from the node's service, the deployment sent
+by a reviewed script, the limit of `--epoch`, and the close record of an epoch written by the
+opening of the next. The steps that send a transaction or use a live key are taken one at a
+time, each after the step before it has been checked, and the two permits are generated only
+from the deployment as verified.
 
 ## 1. What the round shows, and what it does not
 
@@ -45,12 +52,12 @@ the audit job measures presence. It runs no dispute and touches nothing on mainn
 | Role | Address or key | Where | Does | Never does |
 | --- | --- | --- | --- | --- |
 | Operator 1 | the owner, who holds both cells | - | is the operator of record of both cells: they are declared under operator 1 and are related parties of each other | appear as two operators |
-| OG | Cell Account `0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1`, owner wallet `0x5Fee42D697975f6154164b29371c1c447F56fb4E` | its signer key stays on E06, the host of the OG's node. Listed there on 2026-11-28 as `~/foga-og/wallet/signer.key`, readable by its owner alone, beside `wallet.json`, which names the owner wallet; the path is read from the node's own configuration, and the key's address compared with the account's owner, before it signs (step 3) | is the worker of record of its audit jobs and the demander of record of tender 5; its owner key signs one permit | send a transaction for this round |
-| cell-b | Cell Account `0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB`, owner wallet `0x7dCE041276791F2371EA2e77F99119f22D32cd81` | its signer key stays on E05, the agreed exception; its path is found and its address compared the same way (step 3) | is the worker of record of its audit jobs and of tender 5, submission 1; its owner key signs one permit | send a transaction for this round |
+| OG | Cell Account `0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1`, owner wallet `0x5Fee42D697975f6154164b29371c1c447F56fb4E` | its signer key stays on E06, the host of the OG's node: `/home/ec2-user/foga-og/wallet/signer.key`, readable by its owner alone, beside `wallet.json`, which names the owner wallet. The path is read from the command the node's service is started with (`--wallet /home/ec2-user/foga-og/wallet`), and the key's address compared with the account's owner, before it signs (step 3) | is the worker of record of its audit jobs and the demander of record of tender 5; its owner key signs one permit | send a transaction for this round |
+| cell-b | Cell Account `0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB`, owner wallet `0x7dCE041276791F2371EA2e77F99119f22D32cd81` | its signer key stays on E05, the agreed exception: `/home/ec2-user/foga-cell-b/wallet/signer.key`, read the same way from `foga-cell-b.service` (`--wallet /home/ec2-user/foga-cell-b/wallet`), its address compared the same way (step 3) | is the worker of record of its audit jobs and of tender 5, submission 1; its owner key signs one permit | send a transaction for this round |
 | Steward | key `steward`, made for this round | `~/pouw-keys/finchain-sepolia-r2b` on E05 | deploys, registers, admits, declares, binds the guard, funds the delegates, writes the close records | sign a permit or act for a cell |
 | delegate-og | key `delegate-og`, made for this round | the same directory on E05 | sends the OG's audit jobs and the confirmation of tender 5 under the OG's permit | act without a permit; be a key any FOGA node sends from |
 | delegate-cell-b | key `delegate-cell-b`, made for this round | the same directory on E05 | sends cell-b's audit jobs under cell-b's permit | the same |
-| Chain deployer | the finchain deployer key | its host in the finchain repository | sends the steward its gas, once | anything else in this round |
+| Chain deployer | the finchain deployer key | host A, the Mac mini (`~/finchain/keys/`); E05 holds no deployer key, and none is made there | sends the steward its gas, once | anything else in this round |
 | Hosted runner | the repository's workflow `ci`, no key | GitHub Actions | recomputes the deployment and the epochs from the public endpoint | hold or use a key |
 
 A delegate is the sender and the origin of the cell's entries; the cell's account is the
@@ -95,18 +102,29 @@ offered as a bound of the cells' own.
 **The funds check.** A transaction is taken only if its sender holds its gas limit times its fee
 cap, its data fee and what it sends. `scripts/chain-reading.js` reads, at the endpoint's latest
 block, the fee cap a transaction sent now would carry (`maxFeePerGas`, else `gasPrice`), the
-GasPriceOracle's upper bound of the data fee of a transaction of 2,000 bytes - more than any entry
-of this round, each under 1,000 bytes - and says COVERED, NOT COVERED, or NOT ESTABLISHED when the
-data fee cannot be read, with a margin of 50 % on the fees:
+GasPriceOracle's upper bound of the data fee of a transaction of a given size, and says COVERED, NOT
+COVERED, or NOT ESTABLISHED when the data fee cannot be read, with a margin of 50 % on the fees.
+The size is 2,000 bytes for a delegate - more than any of its entries, each under 1,000 bytes -
+and 32,768 bytes for the steward, whose largest transaction, the ledger's deployment with its
+constructor arguments, is about 22,538 bytes; 32 KiB covers the six builds of this round with their
+envelopes, and its smaller calls with room:
 
 ```
 node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address <delegate-og> --gas 4113185 --txs 5 [--funds 0.002] --out <new file>
 node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address <delegate-cell-b> --gas 2709258 --txs 4 [--funds 0.002] --out <new file>
-node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address <steward> --gas 11450000 --txs 19 --value 0.004 --out <new file>
+node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address <steward> --gas 11450000 --txs 19 --value 0.004 --tx-bytes 32768 --out <new file>
 ```
 
+A reading is used only when its record says both `dataFee.how` `getL1FeeUpperBound` and
+`coverage.covered` `true`; any other record is a stop and a new reading, whatever the terminal
+printed. Release 0.2.3 fell back to `getL1Fee` of made-up bytes when the upper bound was not
+answered, which is no bound since Fjord prices compressed data; since 0.2.4 no other method is read,
+and the record says the data fee is unavailable. The steward's `--value` is what the configuration
+has it send the delegates, `fundEth` of both together: 0.004 at 0.002 each, and changed with them.
+
 `--funds 0.002` counts the funds the configuration gives a delegate that is not funded yet; without
-it the address's balance is read. For orientation only: without the data fee, 0.002 ETH covers
+it the address's balance is read. Once the delegates are funded, every check reads their balances:
+`--funds` is for the plan only. For orientation only: without the data fee, 0.002 ETH covers
 delegate-og's budget with the margin up to a fee cap of about 0.32 gwei, and delegate-cell-b's up to
 about 0.49 gwei. Stop condition: anything but COVERED. Before the deployment, a delegate not covered
 has its `fundEth` raised in the configuration, and the plan is read and reviewed again before
@@ -159,9 +177,12 @@ Three rules hold for every step.
   exits 3 while what it needs is not settled there: that is a wait, and the command is run again
   later.
 - **The epoch is named and checked.** `pouw work` and `pouw bridge` take `--epoch <n>` and send
-  nothing unless the chain is in epoch n. A stage starts only when `pouw status` shows its epoch
-  with at least 30 minutes left; nearer the end it is not started, and is planned again. Each run
-  record's `epoch` - the receipt's own - is checked to be the epoch meant.
+  nothing unless the chain is in epoch n when the command starts. That is all it checks: it does
+  not hold a transaction to the epoch - the frozen interface of G1 takes no target epoch - and a
+  transaction taken near the end can land in the next. A stage therefore starts only when `pouw
+  status` shows its epoch with at least 30 minutes left; nearer the end it is not started, and is
+  planned again. Each run record's `epoch` - the receipt's own - is checked to be the epoch meant,
+  and a receipt in another epoch is recorded as that epoch's.
 - **Every run writes a new file.** A retry gets a new name (`-r2`, `-r3`). Three outcomes are told
   apart by their messages: a run refused before anything is sent removes the empty file it had
   reserved; an output that exists is refused; a job recorded already, run again, finds its receipt
@@ -169,10 +190,12 @@ Three rules hold for every step.
 
 **Step 1. Keys and the steward's gas.** `node scripts/keys.js $K steward delegate-og
 delegate-cell-b` prints three addresses and no key. Send 0.02 ETH on Finchain Sepolia to the
-steward from the chain deployer's host, naming the network so that nothing is taken from another
-configuration on a host that also runs mainnet (in `finchain`: `make l2-send CHAIN=sepolia TO=<the
-steward's address> AMOUNT=0.02 ROLE=deployer L2_RPC=https://rpc.finchain.one`). Then the funds
-check of section 4 for the steward, and for the two delegates with `--funds 0.002`.
+steward from host A, the Mac mini, where the chain deployer's key is - not from E05, which holds no
+deployer key - naming the network so that nothing is taken from another configuration on a host
+that also runs mainnet (in `finchain` on host A: `make l2-send CHAIN=sepolia TO=<the steward's
+address> AMOUNT=0.02 ROLE=deployer L2_RPC=https://rpc.finchain.one`). The transfer is sent once: a
+second one is never sent to make a reading pass. Then the funds check of section 4 for the steward,
+with its balance once the transfer is finalized, and for the two delegates with `--funds 0.002`.
 
 **Step 2. The genesis, chosen once; the plan; the deployment; its verification.** The genesis G is
 one moment, written as an ISO-8601 time in UTC, and the plan and the deployment are given the same
@@ -191,7 +214,16 @@ Without `--yes` nothing is sent. Expected: 17 transactions; the genesis G and th
 and 1 as chosen; the tenders' log from block 61392 with how that block was held to the chain; the
 replaced deployment `finchain-sepolia-r2` named and not read; both cells with "the cell guard would
 allow it now"; the fee cap read; the steward's balance above the estimate. Then the same command,
-the same G, with `--yes`. The deployment refuses a genesis less than ten minutes ahead of the latest
+the same G, with `--yes`, sent by a reviewed script and not typed by hand. Round R2b's is
+`evidence/r2b/deploy-reviewed-r2b.sh`: with `set -Eeuo pipefail` it checks the commit and a clean
+tree, the three addresses, that no manifest or journal of an earlier attempt exists, makes a new
+directory for this attempt, reads the three funds checks into it - each read must succeed, its
+record must be new and must satisfy the conditions of section 4 - waits, with nothing sent, until
+the finalized block holds the steward's funding, and only then runs the deployment, keeping its
+exit status and its log. A one-line command does not do this: a glob can find two records where
+three were meant, an old record can stand in for a failed new one, and `tee` returns 0 for a
+deployment that failed. A later round adapts the script to its commit, addresses and funding block,
+and has it reviewed. The deployment refuses a genesis less than ten minutes ahead of the latest
 block: if G has come that near, nothing is sent, and a later G is chosen and planned again.
 Expected: `DEPLOYED` with the read-back as configured, and a journal beside the manifest whose last
 `confirmed` line - the funding of delegate-cell-b - names its block.
@@ -224,20 +256,31 @@ two working epochs and one in reserve; after epoch 2 the permit is void.
 Then each is signed once on its own host - the OG's on E06, cell-b's on E05 - in that host's
 checkout of this repository at the reviewed commit, in three steps.
 
-First, the key file is located from the cell node's own configuration. Of the fields whose names
-mention a wallet, a key, a signer, an owner or a path, this prints the value only where it is an
-address or a file path, and `<not shown>` for anything else - a key, a keystore, a URL:
+First, the key file is located from the way the cell's node is started, not from its configuration
+file: a FOGA cell's configuration names its owner wallet only, and the running node takes its key
+from `--wallet <directory>` on its command line (the key is `<directory>/signer.key`), else from
+`FOGA_OPERATOR_KEY_FILE`, else from `$FOGA_HOME/wallet` or `~/.foga/wallet`. This prints, for every
+FOGA service, its user, its start command, its environment files and any `FOGA_HOME` or
+`FOGA_OPERATOR_KEY_FILE` it is given, with any 64-hex string masked; and any
+`FOGA_OPERATOR_KEY_FILE` in `/etc/foga`:
 
 ```
-node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const show=(v)=>typeof v==="string"&&(/^0x[0-9a-fA-F]{40}$/.test(v)||(/^[~/.]/.test(v)&&!v.includes(":")&&v.length<200))?v:"<not shown>";const w=(o,p)=>{for(const[k,v]of Object.entries(o)){const q=p?p+"."+k:k;if(v&&typeof v==="object")w(v,q);else if(/wallet|key|signer|path|dir|owner/i.test(q))console.log(q,"=",show(v))}};w(j,"")' <the cell's configuration file>
+for u in $(systemctl list-units --type=service --all --no-legend --plain | awk '{print $1}' | grep -i foga); do echo "== $u"; systemctl show "$u" -p User -p ExecStart -p EnvironmentFiles; systemctl show "$u" -p Environment | tr ' ' '\n' | grep -E 'FOGA_(HOME|OPERATOR_KEY_FILE)='; done | sed -E 's/(0x)?[0-9a-fA-F]{64}/<64 hex, not shown>/g'
+sudo grep -H '^FOGA_OPERATOR_KEY_FILE=' /etc/foga/*.env 2>/dev/null
 ```
 
-On E06 the configuration of the OG's Finchain cell is `~/foga-og-finchain/cell.config.json`; that
-of the OG on Sepolia, `~/foga-og/og.config.json`, names the same owner wallet. The cell's directory
-is not taken for its wallet's: the path used is the one the configuration names, and it is written
-into the step's record. Second, the key's address, and nothing else: `node scripts/sign-permit.js
-address --key-file <that file>`. Expected: the cell's owner wallet, and the owner the identity check
-reads for the account, run again on E05 the same day. Stop on any difference: nothing is signed.
+Read on 2026-11-28: on E06, `foga-og-finchain.service` (the OG's Finchain cell, configuration
+`~/foga-og-finchain/cell.config.json`) and `foga-og.service` (the OG on Sepolia) are both started
+with `--wallet /home/ec2-user/foga-og/wallet`; on E05, `foga-cell-b.service` with `--wallet
+/home/ec2-user/foga-cell-b/wallet`; no environment file and no FOGA variable on either host
+(`evidence/r2b/preflight-20261128/og-key-location.transcript.txt`,
+`evidence/r2b/permits-20261128/cell-b-key-location.transcript.txt`). A single-key wallet is the
+owner, the operator and the guardian of its cell, so the running node sends from that key too;
+signing a permit offline takes no nonce of it. The cell's directory is not taken for its wallet's,
+and no service is stopped or restarted. Second, the key's address, and nothing else: `node
+scripts/sign-permit.js address --key-file <that file>`. Expected: the cell's owner wallet, and the
+owner the identity check reads for the account, run again on E05 the same day. Stop on any
+difference: nothing is signed.
 Third, the signature: the command of the unsigned record with `--key-file <that file>` and `--out <a
 new file>`. It prints `signer`, which is the address of the second step.
 
@@ -299,7 +342,12 @@ node client/pouw.js audit 1 --require-sealed --manifest $O/manifest.json --out $
 ```
 
 With `--require-sealed` an epoch with no close record at the block read is a difference; read at a
-finalized block that holds both close records, each audit names it in `sealed`.
+finalized block that holds both close records, each audit names it in `sealed`. The ledger also
+seals an epoch when the next one is opened, if it is not sealed yet: the first entry of an epoch
+opens it, and its transaction writes the close record of the epoch before. In round R2b epoch 0's
+close record is the OG delegate's opening of epoch 1 (block 758763); the steward's `seal 0` came
+after it, found the epoch sealed and recorded nothing, and `seal 1` wrote epoch 1's. `seal` of an
+epoch sealed already succeeds and changes nothing; the audit names the close record wherever it is.
 
 **Step 8. The records.** The manifest, the deployment record, the journal, the permits signed and
 unsigned, the permit checks, the run records with the repeat of step 5, the endpoint readings, the
