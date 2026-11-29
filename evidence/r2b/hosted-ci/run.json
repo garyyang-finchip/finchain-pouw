@@ -1,0 +1,12 @@
+{
+  "schema": "finchain-pouw.audit-run/1",
+  "repository": "garyyang-finchip/finchain-pouw",
+  "commit": "5ebc94f848800f02316b73a86e9988123ec01570",
+  "workflowRun": "https://github.com/garyyang-finchip/finchain-pouw/actions/runs/46243843544",
+  "runner": "Linux/X64",
+  "node": "v22.23.5",
+  "manifest": "deployments/finchain-sepolia-r2b.json",
+  "epochs": "0 1",
+  "requireSealed": true,
+  "startedAt": "2026-11-29T08:42:18.653Z"
+}

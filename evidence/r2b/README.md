@@ -7,8 +7,9 @@ under permits their owners sign. Records are labelled `public-testnet`, `control
 
 This file is the index. It says what each record is and where it came from, and gives every file's
 SHA-256. **The round's run is done: ledger v2 was deployed and verified, both permits were signed,
-and epochs 0 and 1 were worked through the delegates, sealed and audited (MATCH). The hosted
-runner's verification and audits (step 9) are still to come, and the round is not accepted.**
+and epochs 0 and 1 were worked through the delegates, sealed and audited (MATCH); the hosted
+runner, holding no key, verified the deployment and audited both epochs with the same results
+(step 9). Whether the round is accepted is for the advisor's review and the owner's adoption.**
 Records are added as each step of the operation package is taken; none is replaced.
 
 ## 1. The preflight, 2026-11-28 (`preflight-20261128/`)
@@ -182,10 +183,38 @@ f019f0e4bc877149eb4f133f2b5924e25a6677c6fc6d5964c1a567660597ccb9  audit-epoch-0.
 ```
 
 Rows B1 to B7 of the operation package's acceptance table name evidence that is now in this
-directory and the ones before it; row B8 is the hosted runner's. Whether the round is accepted is
-for the advisor's review and the owner's adoption; this file records what was run.
+directory and the ones before it; row B8 is the hosted runner's, section 6. Whether the round is
+accepted is for the advisor's review and the owner's adoption; this file records what was run.
 
-## 6. Every file's SHA-256
+## 6. The hosted runner, 2026-11-29 (`hosted-ci/`)
+
+The workflow `ci`, run by hand by the owner on 2026-11-29 at 08:42 UTC (16:42 UTC+8) on `main` at
+`5ebc94f848800f02316b73a86e9988123ec01570`, with the manifest
+`deployments/finchain-sepolia-r2b.json`, the epochs `0 1` and `require_sealed` set: run ci #5,
+`https://github.com/garyyang-finchip/finchain-pouw/actions/runs/46243843544`. It holds no key and
+reads the public endpoint only.
+
+| Seen on the run page | |
+| --- | --- |
+| Outcome | Success, 2 min 38 s in all; the job `test` 2 min 34 s, the job `audit` 27 s |
+| Artifact `audit` | 11.4 KB, `sha256:312c60c7f7fa6e363b49798b251f396dacc59b1d52d4fb6ef537d44a496fc302`; downloaded, and the archive has that digest. Its four files are this directory |
+| Artifact `local-run` | 417 KB, `sha256:6cccc917ddb193d903a751f146d4706daf04e402559759ba9446a4e414f8d522`; not downloaded |
+
+| File | What it says |
+| --- | --- |
+| `run.json` | `finchain-pouw.audit-run/1`: the repository, the commit `5ebc94f`, the run's address, Linux/X64, Node v22.23.5, the manifest, the epochs `0 1`, `requireSealed` true |
+| `verify.json` | `finchain-pouw.ledger-v2.deployment-check/1` at finalized block 762864: `ok`, 53 checks, all `ok` |
+| `audit-epoch-0.json`, `audit-epoch-1.json` | `finchain-pouw.ledger-v2.audit/1` with `--require-sealed` at the same finalized block 762864: each `ok`, agreeing, complete and sealed, no finding and nothing undecided |
+
+The runner's audits and those of E05 (section 5, at block 762108) are the same in every member
+but the block read, when it was read and the two hashes: the same seed, digest, subject, receipt
+count, measured and subsidized GMU, receipts, table, operators, allocation and close record, and
+the table hash `0x1be732818d713b76ae6402fcdcb2a891ed5ad8abf2a5f41480f69d34b66c2d55` in both
+epochs. `resultHash` covers the block read, so the two runs, at two blocks, do not share it; with
+the block of E05's audit in place of its own, each of the runner's audits has exactly the
+`resultHash` of E05's.
+
+## 7. Every file's SHA-256
 
 ```
 b6680c516efe76b372b7ff59a4ae1ed40ae8747ed96a7d092ecc7e7b458c8580  deploy-20261128/deploy-run.transcript.txt
@@ -198,6 +227,10 @@ dd5beb3fb37705382799cb4d55447a9b5b15911efc33a037a08cf3f14eb3fa43  deploy-2026112
 dbe595c83b8fc11e332129a715f9c274b60afc3b261006750575fcbdd574f72e  deploy-20261128/predeploy-20261128T073402Z-ItQ2eX/funds-steward.json
 1ddce94ca4bafbdddb9e1c396b688c635a4901a2eb39ccab7cdd4ccb51edcabd  deploy-20261128/predeploy-20261128T073402Z-ItQ2eX/funds.sha256.txt
 d5f52cc722e130c263f6bf6ab6b209a8a865780d64ea24b27f0f8ba3e481523d  deploy-reviewed-r2b.sh
+9df23ab2cf668a1c5596c490f95ab07ea305d7beb932374bea4f5811a17ccc6c  hosted-ci/audit-epoch-0.json
+537e8a0fd329b311065ee00b0116fe0e1e6e30fc82f7f1c10015bf018265d790  hosted-ci/audit-epoch-1.json
+cc494adcb216a53a6c39dc1ef845fd397cce389755f788b136794c5ccffd175f  hosted-ci/run.json
+c2606bb4545ac97a1ce39db6518cfdd930479939faeb5c0e42bfad5e1d861bb1  hosted-ci/verify.json
 407ebb017934e3e7d16cb40af2bf70419ba38638aece74a54acbeef807e9bbe8  permits-20261128/cell-b-key-location.transcript.txt
 af601b03df62121d6c362103222c916a540815f3aa7ab65b14393249582f7609  permits-20261128/cell-b-signing.transcript.txt
 35119d8c1250565c4e4b1ddcf828d7276abdff2fa623c8d87830f2e4c39956cd  permits-20261128/chain-reading-20261128T145301Z.json
