@@ -1,10 +1,11 @@
 # Acceptance and Failure Matrix
 
-Design revision 0.2.4, with software release 0.2.4, after the reviews of v0.1.4 to v0.1.7, the
+Design revision 0.2.5, with software release 0.2.5, after the reviews of v0.1.4 to v0.1.7, the
 owner's adoption of the recommendations on Q17 to Q29, the run of round R2a with its review, the
 owner's rulings of 2026-11-25, the review of the local implementation of ledger v2, the reviews of
 releases 0.1.10 and 0.1.11, the review of 2026-11-28, the review of release 0.2.2, and the reviews
-of release 0.2.3 and of the preflight of round R2b (`decisions.md` A55-A88, 25). The acceptance
+of release 0.2.3 and of the preflight of round R2b, and the owner's adoption of 2026-11-29
+(`decisions.md` A55-A89, 25 to 27). The acceptance
 table of round R2b itself is in `r2b-operation.md` 8.
 Sections 1 to 10 are those of v0.1.3 - the rows of the kernel and of round R2 - with four rows
 added for the next version of the ledger (D18 to D21, A64), which pass on a local network from
@@ -256,7 +257,7 @@ account signs or through the account's own `execute`. That version is built and 
 local network, and was deployed on Finchain Sepolia for round R2b on 2026-11-28; the round was run
 on 2026-11-29 and audited again by the hosted runner (`ledger-v2.md`; section 15; `evidence/r2b/`).
 It passed advisor technical acceptance on 2026-11-29, against its own acceptance table, B1 to B8
-(`r2b-operation.md` 8; `decisions.md` 26); the owner's adoption is pending.
+(`r2b-operation.md` 8; `decisions.md` 26); the owner adopted it the same day (A89).
 
 ## 10. What the rounds prove, and what they do not
 

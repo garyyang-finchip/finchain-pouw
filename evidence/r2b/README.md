@@ -10,7 +10,7 @@ SHA-256. **The round's run is done: ledger v2 was deployed and verified, both pe
 and epochs 0 and 1 were worked through the delegates, sealed and audited (MATCH); the hosted
 runner, holding no key, verified the deployment and audited both epochs with the same results
 (step 9). The advisor accepted the round technically on 2026-11-29, B1 to B8 (section 7;
-`docs/decisions.md` 26); the owner's adoption is pending.**
+`docs/decisions.md` 26); the owner adopted it the same day (`docs/decisions.md` A89).**
 Records are added as each step of the operation package is taken; none is replaced.
 
 ## 1. The preflight, 2026-11-28 (`preflight-20261128/`)
@@ -185,7 +185,7 @@ f019f0e4bc877149eb4f133f2b5924e25a6677c6fc6d5964c1a567660597ccb9  audit-epoch-0.
 
 Rows B1 to B7 of the operation package's acceptance table name evidence that is now in this
 directory and the ones before it; row B8 is the hosted runner's, section 6. The advisor's
-technical acceptance is in section 7; the owner's adoption is recorded when it is given.
+technical acceptance is in section 7; the owner adopted it the same day.
 
 ## 6. The hosted runner, 2026-11-29 (`hosted-ci/`)
 
@@ -247,7 +247,7 @@ The acceptance covers the controlled integration of Cell Accounts on a public te
 identities, the bounded delegation, the guard, the measurement, the deduplication, the
 allocation, the seals and the recomputation. It does not show agent software acting by itself, an
 independent third party, a production AI service, redeemable points or token rights, or PoUW on
-mainnet. The owner's adoption is recorded when he gives it (`docs/decisions.md` 26).
+mainnet. The owner adopted the acceptance on 2026-11-29 (`docs/decisions.md` 26, A89).
 
 ## 8. Every file's SHA-256
 

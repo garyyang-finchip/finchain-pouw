@@ -1,0 +1,142 @@
+# The first production increment: the build
+
+Status: **design, release 0.2.5. Nothing of it is built yet.** The increment and its profile are
+adopted as design (`production-service.md`; `decisions.md` A70); its independent components may be
+built now (A79, A86), and on 2026-11-29 the owner adopted, on the advisor's recommendations, that
+this line runs beside round R3 and that the model is chosen from a comparison of candidates, one
+main and one in reserve, the first run connecting one supplier (A89). This document says what is
+built in which release, and settles before the build what the advisor asked to be settled first:
+the lifecycle of fixtures, the binding of an answer before it is seen, what a hashlock can and
+cannot decide, the module and its audit, and the operating report with the reconciliation of
+payments. Its choices of form are P92 to P97, each in force once ruled.
+
+The increment is acceptance 1 of `roadmap.md` 8: the mechanism, on controlled fixtures. It needs no
+third party and no FOGA cell, and round R3 does not need it (A87): the production module is a
+precondition of a round only if that round chooses its profile.
+
+## 1. What waits for the model, and what does not (P92)
+
+| Built without the model | Locked once the model is chosen |
+| --- | --- |
+| the instruction, the output schema and the canonicalization rule | the tokenizer, and the vectors of counts it gives on the fixtures |
+| the fixture sets and their commitments (section 3) | the chat template and the serving configuration, each pinned by version |
+| the evaluator: C1 format, C2 grounding, C3 reference (`production-service.md` 2) | the procurement of the model service and the observation of its cost |
+| the measurement interface: what a counter is given and returns, and the origin of every count | the counting version the profile publishes |
+| the evidence envelope and its checks (`production-service.md` 4) | the real run of acceptance 1 |
+| the recount from the envelopes alone | |
+| the operating report and the reconciliation of payments (section 6) | |
+| a rehearsal of the whole with a deterministic stand-in for the model service | |
+
+Until the model is chosen, the counter of the rehearsal is a stand-in, labelled as one in every
+record it touches, and no count it gives is a count of any model's tokens.
+
+**The choice of the model.** The conditions are those already adopted (`production-service.md` 3):
+weights and tokenizer published under a licence that allows serving others; offered by more than
+one service that an ordinary account can buy from; an identity that names a revision; small enough
+to run later on one modest machine. They serve the three forms of supply in their order - a person
+buying a service, an agent buying it, an operator running the model - and they are kept. That the
+reference model can be bought from more than one source does not mean that the first acceptance
+connects more than one: it connects one.
+
+The comparison is made on the development fixtures and reports, for each candidate and service:
+the rate of deliveries that pass C1, C2 and C3; whether the tokenizer, the template and the serving
+configuration actually used can be pinned and recorded; the cost of each passing task, failures,
+refusals and retries included; latency, refusals, timeouts and the stability of the output; and
+whether the model can later be run by the operator. It is not ranked by the price of a million
+tokens or by the number of parameters. Two services that name the same model are not thereby the
+same revision, quantization or serving configuration; what cannot be verified is said so. The
+candidates and the comparison come in a later package, and the owner chooses one main and one in
+reserve.
+
+## 2. The releases
+
+| Release | What |
+| --- | --- |
+| 0.2.6 | Off chain: the specification files - instruction, schema, canonicalization - under `specs/g1.inference/1/`; the development fixture set; the evaluator; the measurement interface with the stand-in counter; the envelope, its builder and its checks; the recount; the operating report and the reconciliation records. Each with tests and new rows of the matrix |
+| 0.2.7 | On chain and in the client: the profile's module, which shows that a delivery is a member of the committed set and was issued by a named demander; the acceptance route of section 5; the client's audit re-deciding the module's receipts (section 5); the reference worker and demander; the rehearsal of the whole on a development network with the stand-in. The ledger's frozen interfaces stay as they are |
+| a later package | the candidates of the model and their comparison, for the owner's choice; then the counting version locked |
+| the run | acceptance 1 on Finchain Sepolia, under an operation package of its own |
+
+## 3. The life of a fixture (P93)
+
+Two kinds of fixture are kept apart.
+
+- **Development fixtures** have their answers published with them. They are for regression and for
+  comparing models. A development fixture is never issued as a task of the profile and never
+  counted.
+- **Acceptance fixtures** are made new for a run. Their set is committed by one root in the profile
+  version before the first task is issued (P55), and the root commits, for every fixture, to its
+  task description and to its reference answer; the reference is revealed only after the delivery
+  is bound to its worker (section 4) and the tender's window for deliveries has closed.
+
+A fixture whose answer has been published is retired. It is not issued again as new work - not
+under another profile version, another fixture set or another deployment - and a retired fixture
+wrapped again is the same task unit. On one ledger a content key is counted once already
+(`production-service.md` 7); the list of retired fixtures, published with the sets, carries the rule
+across sets and deployments.
+
+## 4. The answer bound before it is seen (P94)
+
+Where a delivery shows its answer in a transaction, whoever sees that transaction can submit the
+same answer. A worker's address hashed into the answer when it is revealed does not prevent this:
+the copier hashes the revealed answer with its own address. What prevents it is a commitment that
+binds the task and the worker before any answer to the task is seen.
+
+The route of the profile is therefore commit and reveal:
+
+1. Before the commit deadline, the worker submits `c = H(domain, contentKey, worker, H(canonical
+   answer), salt)`, in which `contentKey` names the task unit and `worker` the delivering account.
+2. After the deadline, and not before, the worker reveals the canonical answer and the salt.
+3. The acceptance accepts a reveal only from the worker whose commitment, made before the deadline,
+   it opens, and decides C1, C2 and C3 on the revealed answer.
+
+A commitment opened by another account, or made after the deadline, is refused. The deadlines are
+part of the tender's terms, and the reference is revealed after the reveals (section 3).
+
+## 5. What a hashlock decides, and the module with its audit (P95, P96)
+
+The World's hashlock verifier settles a submission whose hash equals the hash the demander committed
+when it minted the tender. Set against the checks of the profile:
+
+| Check | What a hashlock gives | What it does not give |
+| --- | --- | --- |
+| C1 Format | if the committed hash is of a reference in canonical form, equal hashes mean a delivery in that form | a reason for a rejection: it says equal or not |
+| C2 Grounding | nothing of its own: a delivery equal to a grounded reference is grounded only as far as the reference is | a check against the input document |
+| C3 Reference | equality with the committed reference, byte for byte in canonical form | anything beyond the reference: that the reference is right stays the demander's |
+| The binding to the worker | none: the answer is in the submission, which can be copied (section 4) | - |
+
+Equal hashes are no evidence of the quality of an extraction beyond the reference, of where it came
+from, or that a model ran. The hashlock verifier settles before any commitment of the worker, so
+it does not meet section 4 as it is. The interface of the verifier and of its use is compared with
+the route of section 4 in release 0.2.7; if it cannot carry a commitment before the reveal, the
+profile has a verifier of its own, which the tender names as its acceptance authority. Either way
+the ledger's frozen interfaces do not change: the ledger reads the settlement through the adapter.
+
+The module and its audit come together. The profile's module enters a deployment only when the
+client's audit re-decides its receipts - the membership of the committed set and the named
+demander - so that an epoch with such receipts is `complete`. An increment whose receipts the audit
+could only list as undecided is not accepted.
+
+## 6. The operating report, and what is paid (P97)
+
+The operating report and the reconciliation of payments are part of the first increment, not of a
+later one (`production-service.md` 10, 11; `supply-and-payment.md` 3 to 8). Release 0.2.6 builds
+their records, and the rehearsal writes them:
+
+- the model service's actual cost, with failed, refused and retried requests in it;
+- the Holder's funding kept apart from the tasks' payments;
+- each payment in its state: accepted, withdrawable, withdrawn;
+- prepaid credit: what it opened at, what was bought, used and adjusted, and what it closed at;
+- gas, the model's cost, the tasks' income and the test points, each reported on its own;
+- a figure that is missing reported as missing, never as zero.
+
+A payment on Finchain Sepolia is a test payment: it is reported as such and never as income.
+
+## 7. What it will show
+
+As `production-service.md` 11 says: one specification, published; fixtures delivered under it that
+passed published checks and were accepted by a stated route; their usage recorded with the origin
+of every counter; the counts and the checks repeated elsewhere; a task unit counted once; the
+contribution recomputed from the chain alone; and a report that tells the cost of the model service
+apart from the bounty received and the Holder's funding. Not that the named model ran, not demand,
+not external supply.

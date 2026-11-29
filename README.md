@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.2.4 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.2.5 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -15,8 +15,8 @@ round R2b (`docs/r2b-operation.md`) ledger v2 was deployed on Finchain Sepolia o
 release 0.2.3 and the round run on 2026-11-29 - both permits signed by the cells' owner keys, two
 epochs worked through the delegates, sealed and audited at a finalized block, each a MATCH
 (`evidence/r2b/`), and the hosted runner, holding no key, found the same. Round R2b passed
-advisor technical acceptance on 2026-11-29, B1 to B8 (`docs/decisions.md` 26); the owner's
-adoption is pending.**
+advisor technical acceptance on 2026-11-29, B1 to B8 (`docs/decisions.md` 26); the owner
+adopted it the same day (`docs/decisions.md` A89).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -79,6 +79,16 @@ upper bound read and COVERED, the steward's check at 32,768 bytes, a cell's key 
 command its node's service is started with, the deployment sent by a reviewed script, the limit
 of `--epoch`, and an epoch's close record written by the opening of the next. No contract,
 compiled interface or build changed; the release deploys, signs and sends nothing.
+
+Release 0.2.5 (2026-11-29) is a release of design. It records the owner's adoption of round R2b's
+technical acceptance, of P83 and P84 and of the next stage (`docs/decisions.md` A89), and designs
+that stage's two lines, in parallel: round R3, a third party as a worker on the deployment of round
+R2b, with a round file of its own, a check of the new state before it, a new test tender and a
+steward kept within a stated pilot (`docs/r3-plan.md`, and a guide for the third party,
+`docs/r3-onboarding.md`); and the build of the first production increment - what waits for the
+model and what does not, the life of a fixture, an answer bound to its worker before it is seen,
+what a hashlock decides, the module with its audit, the operating report
+(`docs/production-increment-1.md`). Its choices of form are P85 to P97. No code changes.
 
 Release 0.2.2, with design revision 0.2.2 (2026-11-28), closes the three points the advisor's
 review of 2026-11-28 found still open in 0.2.1, each reproduced there first (`docs/decisions.md`
@@ -413,6 +423,10 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/roadmap.md` | What is reused, what is new, the rounds R0 to R4, round R2 as two acceptances and the figures round R2a must show; economic stages beside engineering numbers; the first production increment, the staged acceptances after it and the linked chain of evidence that closes the first production milestone; the later increments and the order |
 | `docs/acceptance-matrix.md` | Every acceptance row with its state and its test; the rehearsal's checks; when round R2 is accepted; what the rounds prove and do not prove; the staged acceptance of the production extension, every row planned and not run |
 | `docs/r2-runbook.md` | Round R2a on Finchain Sepolia, one command at a time, with the clock and what to do when something goes wrong |
+| `docs/r2b-operation.md` | Round R2b on Finchain Sepolia: the operation package, its steps and their waits, the funds check, the expected figures and the acceptance table B1 to B8 |
+| `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
+| `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
+| `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |
 | `evidence/README.md` | The records kept in this repository and what each is |
 | `evidence/r2a/README.md` | The records of round R2a on Finchain Sepolia, and their index: the two deployments, the round in order, the receipts, the figures expected and found, what each audit read and at which block, the hosted runs, the conditions of acceptance against their evidence, every file's checksum |

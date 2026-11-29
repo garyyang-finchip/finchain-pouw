@@ -5,16 +5,16 @@ Status: **revision 0.2.4. Implemented and tested on a local network; the interfa
 are committed with a build record (section 1), with v2's own copies of `AuditV1` and of the seed
 sources (A87); the deployment of v2 from its builds, with its manifest, is built (section 1);
 the client takes a v2 manifest - its audit of an epoch (13.1), and work and confirmation sent
-for a key itself or through a delegate under the participant's permit, with a record of each
-run (13.2) - and all of it is rehearsed on a development network; the deployment tooling, the
-check of a manifest and the probe are corrected on the points the advisor's review of 0.1.10
-found, and the client on the points its review of 0.1.11 found, with the three points left open
-closed in 0.2.2 and the read-only check of a permit corrected in 0.2.3; the corrected probe ran
-in the preflight of round R2b (11.7), and under its operation package v2 was deployed on Finchain
+for a key itself or through a delegate under the participant's permit, with a record of each run
+(13.2) - and all of it is rehearsed on a development network; the deployment tooling, the check
+of a manifest and the probe are corrected on the points the advisor's review of 0.1.10 found,
+and the client on the points its review of 0.1.11 found, with the three points left open closed
+in 0.2.2 and the read-only check of a permit corrected in 0.2.3; the corrected probe ran in the
+preflight of round R2b (11.7), and under its operation package v2 was deployed on Finchain
 Sepolia on 2026-11-28 with release 0.2.3 and the round run on 2026-11-29 (`r2b-operation.md`,
-`evidence/r2b/`); the round passed advisor technical acceptance on 2026-11-29 (`decisions.md` 26),
-and the owner's adoption is pending. Release 0.2.4 changes the endpoint reading and the operation
-package only.**
+`evidence/r2b/`); the round passed advisor technical acceptance on 2026-11-29 (`decisions.md`
+26), and the owner adopted it the same day (A89). Release 0.2.4 changes the endpoint reading and
+the operation package only.**
 
 The contracts are in `contracts/v2/`, beside the kernel of release 0.1.3, which is not changed.
 The tests are `test/v2.*.test.js`; section 14 gives the result of every row of the test matrix.
@@ -1627,7 +1627,7 @@ round uses its profile):
 | --- | --- |
 | The deployment of v2 on Finchain Sepolia, superseding the deployment of round R2a | done on 2026-11-28 under the operation package, with release 0.2.3: 17 transactions, verified a MATCH at a finalized block (`deployments/finchain-sepolia-r2b.json`, `evidence/r2b/deploy-20261128/`) |
 | The module of the first production profile, which shows membership of the committed set and the named demander | part of the first production increment, which runs beside R2b and R3 (A70, Q23). It is a precondition of a round only where that round uses the profile (A87); R2b as the roadmap describes it does not |
-| The run of round R2b | run on 2026-11-28 and 2026-11-29: the two permits signed where the owner keys are, epochs 0 and 1 worked through the delegates, sealed, and audited at a finalized block, each a MATCH, on E05 and by the hosted runner (`evidence/r2b/`). Advisor technical acceptance passed on 2026-11-29, B1 to B8 (`decisions.md` 26); the owner's adoption is pending |
+| The run of round R2b | run on 2026-11-28 and 2026-11-29: the two permits signed where the owner keys are, epochs 0 and 1 worked through the delegates, sealed, and audited at a finalized block, each a MATCH, on E05 and by the hosted runner (`evidence/r2b/`). Advisor technical acceptance passed on 2026-11-29, B1 to B8 (`decisions.md` 26); the owner adopted it the same day (A89) |
 | The run of the corrected probe against the cells of OG and cell-b | run in the round's preflight on 2026-11-28, from the reviewed commit (`evidence/r2b/preflight-20261128/cell-probe.json`); the first record, from release 0.1.10, stays an initial observation |
 
 It does not show that an agent's software did the work, that a model ran, or that demand is
