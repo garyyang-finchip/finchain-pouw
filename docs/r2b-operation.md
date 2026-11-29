@@ -4,14 +4,14 @@ Status: **prepared with release 0.2.2, its conditions of execution completed in 
 rehearsed on a development network (rows L62 to L66 and `npm run local-run`); run with release
 0.2.3 on 2026-11-28 and 2026-11-29 - deployed, verified, both permits signed, epochs 0 and 1
 worked, sealed and audited, and audited again by the hosted runner, in step 9, with the same
-results; its records are in `evidence/r2b/`. Not accepted: the advisor's review of the run and
-the owner's adoption are to come.** Release 0.2.4 writes into it what the run and the advisor's
-two reviews of 2026-11-28 established: the funding from host A, the funds check's two conditions
-and the steward's transaction size, the key located from the node's service, the deployment sent
-by a reviewed script, the limit of `--epoch`, and the close record of an epoch written by the
-opening of the next. The steps that send a transaction or use a live key are taken one at a
-time, each after the step before it has been checked, and the two permits are generated only
-from the deployment as verified.
+results; its records are in `evidence/r2b/`. Advisor technical acceptance passed on 2026-11-29,
+B1 to B8 (`decisions.md` 26); the owner's adoption is pending.** Release 0.2.4 writes into it
+what the run and the advisor's two reviews of 2026-11-28 established: the funding from host A,
+the funds check's two conditions and the steward's transaction size, the key located from the
+node's service, the deployment sent by a reviewed script, the limit of `--epoch`, and the close
+record of an epoch written by the opening of the next. The steps that send a transaction or use
+a live key are taken one at a time, each after the step before it has been checked, and the two
+permits are generated only from the deployment as verified.
 
 ## 1. What the round shows, and what it does not
 

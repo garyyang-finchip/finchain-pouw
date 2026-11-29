@@ -14,8 +14,9 @@ the advisor's reviews and rehearsed on a development network; under the operatio
 round R2b (`docs/r2b-operation.md`) ledger v2 was deployed on Finchain Sepolia on 2026-11-28 with
 release 0.2.3 and the round run on 2026-11-29 - both permits signed by the cells' owner keys, two
 epochs worked through the delegates, sealed and audited at a finalized block, each a MATCH
-(`evidence/r2b/`), and the hosted runner, holding no key, found the same. Round R2b is not
-accepted until the advisor's review and the owner's adoption.**
+(`evidence/r2b/`), and the hosted runner, holding no key, found the same. Round R2b passed
+advisor technical acceptance on 2026-11-29, B1 to B8 (`docs/decisions.md` 26); the owner's
+adoption is pending.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed

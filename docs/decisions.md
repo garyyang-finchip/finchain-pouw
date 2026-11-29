@@ -21,7 +21,9 @@ funds check's two conditions and the steward's transaction size, the funding fro
 key located from the command its node's service is started with, the deployment sent by a
 reviewed script, the limit of `--epoch`, and the close record that the opening of an epoch writes
 for the one before (section 25). No contract of the ledger, compiled interface or build changes,
-and no record schema. The release deploys, signs and sends nothing.
+and no record schema. The release deploys, signs and sends nothing. On 2026-11-29 the advisor
+accepted round R2b technically, B1 to B8, and found the correction of release 0.2.4 sound; the
+owner's adoption is pending (section 26).
 
 Design revision 0.2.3 came with software release 0.2.3. It takes in the advisor's review of
 release 0.2.2. It corrects the read-only check of a permit (V022-01) - the gas estimate asked at
@@ -2359,3 +2361,67 @@ The advisor's review of the run of round R2b against the acceptance table of `r2
 8, B1 to B8, with its records in `evidence/r2b/`, and the owner's adoption; and the review of
 this release. Nothing in this release is a condition of that review: round R2b ran with release
 0.2.3.
+
+## 26. R2b advisor technical acceptance, and the review of release 0.2.4: 2026-11-29
+
+After reviewing the repository at `68452532657f24e44d6f9b6fc6c1989162b7c552`, the advisor accepted
+round R2b technically against the acceptance table of `r2b-operation.md` 8, B1 to B8, and found
+the correction of release 0.2.4 sound. This dated addendum records that outcome. It is not the
+owner's adoption, which is recorded with his own statement, its date and its scope when he gives
+it; no A number is given to it before then. No round was run again, nothing was deployed or
+signed again, and no hosted run was made for this record.
+
+| Item | Accepted scope or supporting evidence |
+| --- | --- |
+| Software and environment | Round R2b run with release 0.2.3 on Finchain Sepolia, chain ID 85422; public-testnet, controlled-self-test, cell-account-integration. Release 0.2.4 reviewed apart, as a later correction of a tool |
+| Commits | The run's source and the hosted run: `5ebc94f848800f02316b73a86e9988123ec01570`; the hosted records: `db15327f0e5d915b84f4a21f1c6f9abc8bef7e20`; the reviewed head, 249 files, the uploads of both deltas checked in order: `68452532657f24e44d6f9b6fc6c1989162b7c552` |
+| Deployment | Ledger `0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C`, 17 transactions in blocks 718288 to 718306 by the steward, nonces 0 to 16; the journal's 36 lines; the manifest and the build hashes as recorded; `deployments/finchain-sepolia-r2b.json`, `evidence/r2b/deploy-20261128/` |
+| Permits | Both bound to chain 85422, the ledger, the guard `0x898644471a222Fd8EDd6aaB54476dE37ACE3a730` at binding 1, nonce 0 and epochs 0 to 2, the OG's of scope 3 and cell-b's of scope 1; each digest recomputed and each owner recovered from its signature, the unsigned and the signed typed data the same; nothing was signed for the review |
+| B1 to B8 | Each passed: the preflight; the deployment; the Cell Accounts as participants under operator 1; the route through the delegates under the permits, checked before the first work; the repeat of B5; in each epoch 25 test points to each cell, 50 allocated and 950 not; the host's audits ok, agreeing, complete and sealed at finalized block 762108; the hosted runner's verification and audits, ci #5, at finalized block 762864, agreeing with the host's results |
+| Hosted run | [46243843544](https://github.com/garyyang-finchip/finchain-pouw/actions/runs/46243843544): the advisor read the public page - ci #5, run by hand, source `5ebc94f`, Success in 2 min 38 s, the job `audit` 27 s, the artifact digest `sha256:312c60c7f7fa6e363b49798b251f396dacc59b1d52d4fb6ef537d44a496fc302` - and checked the workflow passes `--require-sealed` |
+| The comparison of B8 | Against the host's audits only `snapshot`, `observedAt`, `recordedAt`, `reportHash` and `resultHash` differ; the six hashes of the three hosted records were recomputed; with the host's whole snapshot put in place in memory, each hosted audit's `resultHash` is the host's. The original records are unchanged |
+| Release 0.2.4 | Independently: 178 tests, every row L1 to L66 with a passing test, the builds and the 72 protected files rewritten as committed, the rehearsal 61 of 61, the 102 source hashes of both rehearsal records those of the reviewed source; a probe of nine cases on the old and the new reading, the new one never falling back and keeping a valid zero upper bound as zero |
+
+Source of the acceptance outcome: the advisor's review of 2026-11-29, relayed by the owner, with
+its English record of the technical acceptance. Its counts of checks - 56 on B1, B2 and the
+permits, 58 earlier on B3 to B7, 48 on B8
+- measure the work of the review and are not added up into guarantees. The hash of the
+downloaded `audit.zip` is the executor's evidence: the advisor checked the page's digest and the
+four records, not the archive's bytes. The hosted runner is an independent place of execution on
+the same public endpoint, not an independent source of the chain's state; `complete` means that
+every receipt the client reads was decided again, not that every historical authorization was
+shown. Of the hosted run, the three commands each chose finalized block 762864; the workflow does
+not promise that they will always choose one block.
+
+Three statements stay exact, as the review asks. The confirmation of tender 5 was the OG's, as
+demander, sent by its delegate under its permit; the worker credited with its 50 measured GMU is
+cell-b. That receipt was subsidized nothing because it was delivered before the genesis;
+`declared-related` is its relation, a label of its own, and the zero is not explained by the two
+cells being one operator. Epoch 0's close record is in block 758763, written by the opening of
+epoch 1; the steward's `seal 0` in block 761694 changed nothing; epoch 1's is in block 761775.
+
+The review found three documents still stating, as their present, that ledger v2 was not
+deployed, and supplied the corrections of `roadmap.md`, `production-service.md` and the rows D18
+to D21 of `acceptance-matrix.md`, which keep those rows' evidence to the tests on a local network.
+They are applied as supplied; the same correction is made in `architecture.md`, which the review
+did not list. Historical descriptions of releases are kept as they were.
+
+The acceptance covers the controlled integration of Cell Accounts on a public test network: the
+identities, the bounded delegation, the guard, the measurement, the deduplication, the
+allocation, the seals and the recomputation. It does not show agent software acting by itself, an
+independent third party, the delivery of a production AI service, redeemable points, token
+rights, or PoUW ready for mainnet. The client goes on reporting the limits of the historical
+evidence of authorization.
+
+Advisor recommendation recorded; owner adoption pending, for each:
+
+| Id | The advisor's recommendation |
+| --- | --- |
+| P83 | (2026-11-29) Adopt the implementation as corrected: a direct entry's route told by its evidence. Its pending record does not stand in the way of this closure, and does not undo the run that was authorized and done |
+| P84 | (2026-11-29) Adopt the implementation as corrected: the actual permit checked before the first work, at a fixed finalized block. The same holds |
+| - | (2026-11-29) The stage named "R2 (R2a and R2b): the two routes technically validated; R3 and the entry into P2 next". The review does not divide the stages again where the roadmap's mapping of R3 to P1 and P2 crosses, and declares no economic stage complete |
+| - | (2026-11-29) Next, in parallel and neither a precondition of the other: the onboarding of R3 - a third party as a worker only, with its declaration as an independent operator, its configuration, its run and recovery, the audits and an acceptance table, the third party running no Finchain node, the run once the party and the round's operation package are there; and the first production increment - the specification, schema, fixtures, evaluator, counter and evidence envelope, then the `g1.inference` profile and adapter, the reference worker and demander, the recount and a rehearsal with a deterministic stand-in. Under A87 the production module is a precondition of R3 only if R3 chooses its profile. Tokenomics and the replication of OG nodes go on apart and hold neither up |
+
+Finchain, FOGA and finchain-pouw keep their versions, acceptances and operational approvals
+apart. A new deployment, an operation on a live host, a signature or a transaction still goes
+through an operation package of its own.

@@ -30,30 +30,31 @@ transactions were made for that (A72). The advisor accepted R2a technically on 2
 reviewing evidence commit `b53e52f` (`decisions.md` 6.11). Its accepted scope is public-testnet,
 controlled-self-test and operator-wallet-integration; the earlier records remain unchanged. R2b
 runs on the next version of the ledger (A75), which was deployed on Finchain Sepolia on
-2026-11-28; the round was run on 2026-11-29 and is not accepted yet (section 5;
-`evidence/r2b/`). Neither the alignment of 2026-11-24 nor the reviews up to round R2a changed
-anything in the software: round R2a ran from release 0.1.3 as it was prepared (A53, A55, A65,
-A68). What they add is design - the production line, in documents. The review of v0.1.4 required
-corrections, applied in v0.1.5; the review of v0.1.5 asked for conventions to be written
-exactly, applied in v0.1.6; the review of v0.1.6 accepted that revision and made the running of
-round R2a exact (A69). On 2026-11-24 the owner adopted the advisor's recommendations on Q17 to
-Q29 (A70): the plans of the production line are approved as design, and nothing of them is
-built. On 2026-11-25 the owner ruled on Q13 to Q16 (A73 to A79; `decisions.md` 12.3, 14).
-Release 0.1.4 carries what was built on those rulings: the client's audit at one block, and the
-contracts of ledger v2 with their tests. The advisor reviewed that implementation, and on the
-same day the owner ruled on the review (A80 to A86; `decisions.md` 15): the interfaces of v2 are
-frozen, and its ledger is built through the compiler's IR pipeline with a compiler of its own
-for v2. Release 0.1.5 corrected three tools the review found at fault. Release 0.1.6 applies the
-ruling on the build: the v2 contracts are compiled behind a boundary of their own by solc
-0.8.39, and their builds are committed with a build record (`decisions.md` 16). Release 0.1.7 is
-the first part of the client for a v2 deployment: the audit of an epoch of ledger v2, as a
-library with its record (`decisions.md` 17); releases 0.1.8 and 0.1.9 correct it on the points
-its reviews found (`decisions.md` 18, 19). Q33 is ruled (A87), and release 0.1.10 builds the
-deployment of v2 as local development: v2's own copies of the audit function and the seed
-sources, the deployment tooling and the manifest, rehearsed on a development network, and a
-read-only probe of the deployed cells (`decisions.md` 20). Release 0.1.11 is the client for a v2
-deployment: its commands on a v2 manifest, work and confirmation through a delegate under the
-participant's permit, and the run record (`decisions.md` 21). Nothing of v2 is deployed yet.
+2026-11-28; the round was run on 2026-11-29 and passed advisor technical acceptance the same day
+(section 5; `evidence/r2b/`; `decisions.md` 26), the owner's adoption pending. Neither the
+alignment of 2026-11-24 nor the reviews up to round R2a changed anything in the software: round
+R2a ran from release 0.1.3 as it was prepared (A53, A55, A65, A68). What they add is design -
+the production line, in documents. The review of v0.1.4 required corrections, applied in v0.1.5;
+the review of v0.1.5 asked for conventions to be written exactly, applied in v0.1.6; the review
+of v0.1.6 accepted that revision and made the running of round R2a exact (A69). On 2026-11-24
+the owner adopted the advisor's recommendations on Q17 to Q29 (A70): the plans of the production
+line are approved as design, and nothing of them is built. On 2026-11-25 the owner ruled on Q13
+to Q16 (A73 to A79; `decisions.md` 12.3, 14). Release 0.1.4 carries what was built on those
+rulings: the client's audit at one block, and the contracts of ledger v2 with their tests. The
+advisor reviewed that implementation, and on the same day the owner ruled on the review (A80 to
+A86; `decisions.md` 15): the interfaces of v2 are frozen, and its ledger is built through the
+compiler's IR pipeline with a compiler of its own for v2. Release 0.1.5 corrected three tools
+the review found at fault. Release 0.1.6 applies the ruling on the build: the v2 contracts are
+compiled behind a boundary of their own by solc 0.8.39, and their builds are committed with a
+build record (`decisions.md` 16). Release 0.1.7 is the first part of the client for a v2
+deployment: the audit of an epoch of ledger v2, as a library with its record (`decisions.md`
+17); releases 0.1.8 and 0.1.9 correct it on the points its reviews found (`decisions.md` 18,
+19). Q33 is ruled (A87), and release 0.1.10 builds the deployment of v2 as local development:
+v2's own copies of the audit function and the seed sources, the deployment tooling and the
+manifest, rehearsed on a development network, and a read-only probe of the deployed cells
+(`decisions.md` 20). Release 0.1.11 is the client for a v2 deployment: its commands on a v2
+manifest, work and confirmation through a delegate under the participant's permit, and the run
+record (`decisions.md` 21). Nothing of v2 was deployed before round R2b.
 
 ## 1. Reused as they are (A6)
 
@@ -85,12 +86,12 @@ participant's permit, and the run record (`decisions.md` 21). Nothing of v2 is d
 | The R2a configuration and runbook | R2a | built; `deployments/finchain-sepolia-r2.config.json`, `docs/r2-runbook.md` |
 | The independent audit job | R2 | built; `.github/workflows/ci.yml` |
 | The Finchain Sepolia manifest; evidence records of the deployment, the rounds and the audits | R2a | in the repository: `deployments/finchain-sepolia-r2.json`, and `evidence/r2a/` with its index. Advisor technical acceptance passed on 2026-11-24 (`decisions.md` 6.11) |
-| The next version of the ledger: a cap per declared operator, work facts apart from receipts, a bounded delegation signed by an account with a guard on the consumer's side, the production fields of a receipt | R2b, R3 | built and tested on a local network (release 0.1.4): `contracts/v2/`, `test/v2.*.test.js`, `docs/ledger-v2.md`, on the rulings A74, A75, A77 and A78. The interfaces are frozen (A81; `contracts/v2/interfaces.frozen.json`). The contracts are compiled behind a boundary of their own by solc 0.8.39, and their builds are committed with a build record (A82; `build/v2/`). Not deployed. Not built: the deployment from those builds, the rest of the client for a v2 deployment (its audit is the row below), the round's configuration and runbook (`ledger-v2.md` 16) |
+| The next version of the ledger: a cap per declared operator, work facts apart from receipts, a bounded delegation signed by an account with a guard on the consumer's side, the production fields of a receipt | R2b, R3 | built and tested on a local network (release 0.1.4): `contracts/v2/`, `test/v2.*.test.js`, `docs/ledger-v2.md`, on the rulings A74, A75, A77 and A78. The interfaces are frozen (A81; `contracts/v2/interfaces.frozen.json`). The contracts are compiled behind a boundary of their own by solc 0.8.39, and their builds are committed with a build record (A82; `build/v2/`). Deployed on Finchain Sepolia for R2b on 2026-11-28 using release 0.2.3; the deployment tooling, client, configuration and runbook are built, and the round ran on 2026-11-29 with host and hosted-runner audits (`ledger-v2.md` 16; `evidence/r2b/`) |
 | The signing of a permit off line, with fixed vectors of the three typed statements | R2b | built, and used in round R2b on 2026-11-28 where the owner keys are: `scripts/sign-permit.js`, `test/vectors/permit-v2.json`. From release 0.1.5 its record goes to a new file only and nothing is overwritten (A84). A live key signs only under a reviewed operation package (A74) |
 | The client's audit at one finalized block; records with a canonical form and two hashes; the authority at a settlement as far as a tender's log settles it; no second sending of what is recorded | R2b, R3 | built in release 0.1.4 against the kernel of 0.1.3 (A76): `client/lib/`, `scripts/report-hash.py`, `test/snapshot.test.js`. Its first run on a public endpoint was made on 2026-11-25 against the deployment of round R2a and found every figure of the round (A85; `evidence/hosted-ci-4/`) |
-| The audit of an epoch of ledger v2: every receipt the client can read again re-decided at one block, each delegated receipt held to its permit, differences kept apart from what was not re-decided; its record | R2b, R3 | built in release 0.1.7 as a library, and tested on a local network (A86); corrected in release 0.1.8 on the start of the logs, the binding of an entry's own call to its receipt and the reading of signing records, and in 0.1.9 on the replay of replaced profile versions and the reading of full signing records (`decisions.md` 18, 19): `client/lib/audit2.js`, `client/lib/report2.js`, `test/v2.audit.test.js`, `ledger-v2.md` 13.1. Not built: the audit as a command, which takes the manifest of a v2 deployment; work and confirmation through a delegate; in 0.1.10 it connects from a v2 manifest, and three residual cases of the reading of full records are closed |
-| The deployment of ledger v2 from its builds, with a manifest that names every contract and its code, the log starts, the guards with their code hashes and the deployment it supersedes; the check of a deployment against it; the read-only probe of contract accounts | R2b | built in release 0.1.10 and rehearsed on a development network (A87): `scripts/deploy-v2.js`, `client/lib/manifest2.js`, `scripts/cell-probe.js`, `test/v2.deploy.test.js`, `test/v2.probe.test.js`. Not deployed on a public chain. Corrected in release 0.2.1 after the advisor's review of 0.1.10: the configuration held before any transaction, a journal of every transaction, the manifest held to the deployment transactions and to every guard binding, the probe's block rechecked and its calls reported apart (`decisions.md` 22). A first probe was run on 2026-11-26 against the cells of OG and cell-b on Finchain Sepolia (`evidence/cell-probe-20261126T152040Z.json`), an initial observation; the corrected probe runs in the preflight of R2b |
-| The client for a v2 deployment: `status`, `verify`, `audit` and `seal` on a v2 manifest; `work` and `bridge` for a key itself or through a delegate under the participant's permit; the run record with its label | R2b | built in release 0.1.11 and rehearsed on a development network (A86): `client/pouw.js`, `client/lib/client2.js`, `test/v2.client.test.js`. Corrected in release 0.2.1 after the advisor's review of 0.1.11: what the audit job checks before the epoch is opened and the function it does, every transaction written down when taken, the run record's own route apart from what the run was given, and the place of `--out` taken first (`decisions.md` 22.9). Release 0.2.2 closes three points left open, adds the read-only check of a signed permit, and prepares the round's operation package, `r2b-operation.md`, rehearsed by row L62 (`decisions.md` 23). Release 0.2.3 corrects that check after the advisor's review of 0.2.2 - its estimate at its block, a read the endpoint could not serve apart from a refusal, every read before the last recheck - and completes the package's conditions, with `--epoch`, `scripts/chain-reading.js` and `sign-permit.js address` (`decisions.md` 24). No permit is signed with a live key; that is a step of the package, after the deployment is verified (A74) |
+| The audit of an epoch of ledger v2: every receipt the client can read again re-decided at one block, each delegated receipt held to its permit, differences kept apart from what was not re-decided; its record | R2b, R3 | built in release 0.1.7 as a library, and tested on a local network (A86); corrected in release 0.1.8 on the start of the logs, the binding of an entry's own call to its receipt and the reading of signing records, and in 0.1.9 on the replay of replaced profile versions and the reading of full signing records (`decisions.md` 18, 19): `client/lib/audit2.js`, `client/lib/report2.js`, `test/v2.audit.test.js`, `ledger-v2.md` 13.1. In 0.1.10 it connects from a v2 manifest, and three residual cases of the reading of full records are closed. The audit command and work and confirmation through a delegate are built from 0.1.11 and were used in R2b; its epochs were recounted on the host and the hosted runner on 2026-11-29 (`evidence/r2b/`) |
+| The deployment of ledger v2 from its builds, with a manifest that names every contract and its code, the log starts, the guards with their code hashes and the deployment it supersedes; the check of a deployment against it; the read-only probe of contract accounts | R2b | built in release 0.1.10 and rehearsed on a development network (A87): `scripts/deploy-v2.js`, `client/lib/manifest2.js`, `scripts/cell-probe.js`, `test/v2.deploy.test.js`, `test/v2.probe.test.js`. Deployed on Finchain Sepolia for R2b on 2026-11-28. Corrected in release 0.2.1 after the advisor's review of 0.1.10: the configuration held before any transaction, a journal of every transaction, the manifest held to the deployment transactions and to every guard binding, the probe's block rechecked and its calls reported apart (`decisions.md` 22). A first probe was run on 2026-11-26 against the cells of OG and cell-b on Finchain Sepolia (`evidence/cell-probe-20261126T152040Z.json`), an initial observation; the corrected probe ran in the preflight of R2b on 2026-11-28 |
+| The client for a v2 deployment: `status`, `verify`, `audit` and `seal` on a v2 manifest; `work` and `bridge` for a key itself or through a delegate under the participant's permit; the run record with its label | R2b | built in release 0.1.11 and rehearsed on a development network (A86): `client/pouw.js`, `client/lib/client2.js`, `test/v2.client.test.js`. Corrected in release 0.2.1 after the advisor's review of 0.1.11: what the audit job checks before the epoch is opened and the function it does, every transaction written down when taken, the run record's own route apart from what the run was given, and the place of `--out` taken first (`decisions.md` 22.9). Release 0.2.2 closes three points left open, adds the read-only check of a signed permit, and prepares the round's operation package, `r2b-operation.md`, rehearsed by row L62 (`decisions.md` 23). Release 0.2.3 corrects that check after the advisor's review of 0.2.2 - its estimate at its block, a read the endpoint could not serve apart from a refusal, every read before the last recheck - and completes the package's conditions, with `--epoch`, `scripts/chain-reading.js` and `sign-permit.js address` (`decisions.md` 24). The two R2b permits were signed on their respective hosts on 2026-11-28 after deployment verification (A74), and used for the round on 2026-11-29 (`evidence/r2b/`) |
 | `g0.ver`, `g0.cal`, the authority at settlement, a freshness window | after rulings | designs kept (`genesis-mining-mvp.md` 13) |
 | The production line: the first specification with its evaluator, counter, canonicalization rule and committed fixture set; the `g1.inference` profile and its adapter; the reference worker, demander and recount; the operating report; the rehearsal of the increment | the first production increment | designed, not built (`production-service.md`, `supply-and-payment.md`). The design is adopted (`decisions.md` A70, 12.2) |
 | The budget book and the procurement adapters for an agent's wallet and for a fiat-billed account; an operated model as a source of supply | the second and third increments | outlined; the records an adapter is built to are specified (`supply-and-payment.md` 3, 4, 11) |
@@ -106,7 +107,7 @@ challenges, paging, SIG, IPC, FCT, node attestations, the full FOGA adapter.
 | R0 | the four design documents; the reviews of v0.1.0 and v0.1.1 | closed: the scope was ruled on (A30) |
 | R1 | the kernel, its tests, the reference client; a local run of two workers through G0 and G1 work, GMU, two epochs closed by time, and an audit by a separate process from the chain alone | passed, with conditions (A31): the account identities (A37) and the boundary of the self-dealing rule (A38), both taken up in v0.1.3 |
 | R2a | Operator-wallet integration. The kernel of R1 deployed on Finchain Sepolia from the committed builds, with a manifest of addresses, code hashes and blocks; two wallets the operator holds, admitted and declared under one operator; epochs of two hours, pools 10 / 90; epoch 0 as a controlled self-test, epoch 1 standard; in each, both wallets do the `g0.ref` job and a test tender goes each way on the World's ERC-8414 contract; the epochs close; a hosted runner that holds no key verifies the deployment and recomputes both epochs at finalized state | the matrix rows marked "Sepolia, round R2a", and the audit's figures equal to the expected ones (section 4). What it shows: the kernel on a public chain, its code checked, its epochs recomputed by a machine that is not the operator's. What it does not show: demand, computation, or an agent. Both wallets are one party and no cell takes part; deployment-result records are labelled `public-testnet`, `controlled-self-test` and `operator-wallet-integration` (A39). Run on 2026-11-24: the records and what was observed are in `evidence/r2a/README.md`; advisor technical acceptance passed after evidence commit `b53e52f` (`decisions.md` 6.11) |
-| R2b | Contract-account integration. The OG and cell-b take part as their Cell Accounts: the accounts are the admitted parties, the workers of record and the owners that confirm the tenders the cells themselves made | the matrix rows marked "Sepolia, round R2b". By ruling it runs on the next version of the ledger, through the bounded delegation or the accounts' own `execute` (A74, A75). Deployed on 2026-11-28 and run on 2026-11-29 under its operation package (`r2b-operation.md`, `evidence/r2b/`): the corrected probe in its preflight, one signature of each cell, epochs 0 and 1 through the delegates, both audited a MATCH on E05 and by the hosted runner. Not accepted until the advisor's review and the owner's adoption |
+| R2b | Contract-account integration. The OG and cell-b take part as their Cell Accounts: the accounts are the admitted parties, the workers of record and the owners that confirm the tenders the cells themselves made | the matrix rows marked "Sepolia, round R2b". By ruling it runs on the next version of the ledger, through the bounded delegation or the accounts' own `execute` (A74, A75). Deployed on 2026-11-28 and run on 2026-11-29 under its operation package (`r2b-operation.md`, `evidence/r2b/`): the corrected probe in its preflight, one signature of each cell, epochs 0 and 1 through the delegates, both audited a MATCH on E05 and by the hosted runner. Advisor technical acceptance passed on 2026-11-29, B1 to B8 (`decisions.md` 26); the owner's adoption is pending |
 | R3 | one independent party, running no Finchain node, admitted as a worker on the next version of the ledger (A35): it does the G0 job and delivers a tender; a second auditor recomputes the epoch; the failure drills of the matrix on Sepolia | the entry into P2 Genesis Network. The first G1 receipt between parties with different declared operators - which is `none-found`, not a finding of independence |
 | R4 | the design round for SIG and IPC, documents first; a Tokenomics ruling requested from the owner; a mainnet deployment of the kernel only after the owner's separate decision | - |
 
@@ -194,19 +195,18 @@ once (P55), so that the first production profile arrives as a profile and an ada
 a third ledger. The record that needs no demander is a work fact, kept apart from the receipt
 (P60): that meets the condition of A64.
 
-Where it stands (`ledger-v2.md`): the contracts are written and tested on a local network - the
-51 rows of the design's test matrix each have a test that passed - and the kernel of release
-0.1.3 is unchanged beside them. Nothing is deployed, no participant key was read and no
-operational permit was signed. The interfaces are frozen (A81). The ledger is built through the
+Where it stands (`ledger-v2.md`): ledger v2 was deployed on Finchain Sepolia for R2b on
+2026-11-28; both permits were signed after verification, and the round ran on 2026-11-29, with
+host and hosted-runner audits (`evidence/r2b/`). The kernel of release 0.1.3 remains unchanged.
+The interfaces are frozen (A81). The ledger is built through the
 compiler's IR pipeline, behind a compile boundary of its own and with a compiler in which a
 known bug of the optimizer is fixed (A82): from release 0.1.6 the builds of v2 are those of solc
-0.8.39 and are committed under `build/v2`. They are candidates for a deployment until an
-operation package names one. From release 0.1.10 they include v2's own copies of the audit
-function and the seed sources (A87), and the deployment tooling and the manifest are built and
-rehearsed on a development network. What round R2b still needs is listed in `ledger-v2.md` 16:
-the deployment on Finchain Sepolia, under an operation package of its own; the module of the
-first production profile where that profile is to take part; and the round's configuration and
-runbook with the operation package of the one signature. The client for a v2 deployment is built
+0.8.39 and are committed under `build/v2`. The R2b operation package names the builds used;
+the deployment record preserves their hashes. From release 0.1.10 they include v2's own copies
+of the audit function and the seed sources (A87). The deployment tooling, manifest, round
+configuration and runbook were rehearsed locally and then used for the public-testnet run.
+The production-profile module remains a separate increment and was not used in R2b.
+The client for a v2 deployment is built
 from release 0.1.11, its work and confirmation through a delegate and its run record included
 (`ledger-v2.md` 13.2). Release 0.2.1 corrects the deployment tooling, the check of a manifest
 and the probe after the advisor's review of 0.1.10 (`decisions.md` 22). A first probe of the
@@ -256,7 +256,7 @@ deployment can support several operating forms at once (A41).
 | Capability | First needed in | Engineering deliverable | Milestone, round or increment | State |
 | --- | --- | --- | --- | --- |
 | Contribution records and an allocation that anyone can recompute | every stage | the kernel | P1: rounds R1, R2a | built; R2a advisor technical acceptance passed, with raw evidence preserved (`decisions.md` 6.11) |
-| An agent that takes part as its own account | every stage | the route for a contract account | P1: round R2b, on the next ledger version | route ruled (A74, A75): a bounded delegation signed by the account, or the account's own `execute`; built and tested locally, not deployed |
+| An agent that takes part as its own account | every stage | the route for a contract account | P1: round R2b, on the next ledger version | route ruled (A74, A75): a bounded delegation signed by the account, or the account's own `execute`; the delegated route was deployed and run in R2b on 2026-11-28 and 2026-11-29, with host and hosted-runner audits (`evidence/r2b/`) |
 | Parties that are not the operator's; a cap per declared operator | every stage | the next ledger version; round R3 | P2 | after R2 (A35, A39) |
 | A published service specification; usage recorded by category; a delivery qualified by published checks; a contribution linked to its evidence and counted once per task unit | Stage 1, Startup | the first specification, the `g1.inference` profile, the evidence envelope, the recount | first production increment | designed |
 | A model service that a person bought, recorded as input and never as production; pause, resume and switch of a source | Stage 1, Startup | the supply and purchase records on the manual route | first production increment | designed |
@@ -336,11 +336,10 @@ The order (Q23; adopted, A70):
 2. The owner's rulings. The recommendations on Q17 to Q29 are adopted (A70), Q13 to Q16 are
    ruled (A74 to A77), and so are the freeze of the next ledger's interfaces and its build
    (Q30, Q31: A81, A82).
-3. The next version of the ledger: built and tested locally, its interfaces frozen, its builds
-   committed with their record. Next, in this order (A86): the deployment tooling and its
-   manifest, then the client with the audit and the run record. R3 uses it as required by A35,
-   and R2b runs on it (A75), each round with a configuration and an operation package of its
-   own.
+3. The next version of the ledger: built with frozen interfaces and committed builds. The
+   deployment tooling, manifest and client followed in the order of A86 and were used for R2b,
+   deployed on 2026-11-28 and run on 2026-11-29 with host and hosted-runner audits. R3 uses v2
+   as required by A35, with a configuration and an operation package of its own.
 4. The first production increment, beside R2b and R3: the mechanism. It needs no third party and
    no cell. The three further acceptances follow as their parties are there, in no fixed order.
 5. The second and third increments, each opened by a ruling of its own.

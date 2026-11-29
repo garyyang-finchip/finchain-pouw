@@ -9,7 +9,8 @@ This file is the index. It says what each record is and where it came from, and 
 SHA-256. **The round's run is done: ledger v2 was deployed and verified, both permits were signed,
 and epochs 0 and 1 were worked through the delegates, sealed and audited (MATCH); the hosted
 runner, holding no key, verified the deployment and audited both epochs with the same results
-(step 9). Whether the round is accepted is for the advisor's review and the owner's adoption.**
+(step 9). The advisor accepted the round technically on 2026-11-29, B1 to B8 (section 7;
+`docs/decisions.md` 26); the owner's adoption is pending.**
 Records are added as each step of the operation package is taken; none is replaced.
 
 ## 1. The preflight, 2026-11-28 (`preflight-20261128/`)
@@ -183,8 +184,8 @@ f019f0e4bc877149eb4f133f2b5924e25a6677c6fc6d5964c1a567660597ccb9  audit-epoch-0.
 ```
 
 Rows B1 to B7 of the operation package's acceptance table name evidence that is now in this
-directory and the ones before it; row B8 is the hosted runner's, section 6. Whether the round is
-accepted is for the advisor's review and the owner's adoption; this file records what was run.
+directory and the ones before it; row B8 is the hosted runner's, section 6. The advisor's
+technical acceptance is in section 7; the owner's adoption is recorded when it is given.
 
 ## 6. The hosted runner, 2026-11-29 (`hosted-ci/`)
 
@@ -214,7 +215,41 @@ epochs. `resultHash` covers the block read, so the two runs, at two blocks, do n
 the block of E05's audit in place of its own, each of the runner's audits has exactly the
 `resultHash` of E05's.
 
-## 7. Every file's SHA-256
+## 7. The advisor's technical acceptance, 2026-11-29
+
+The advisor reviewed the round's records at `68452532657f24e44d6f9b6fc6c1989162b7c552` - this
+directory, the manifest, the operation package and the hosted run - and accepted the round
+technically against the acceptance table of `docs/r2b-operation.md` 8:
+
+| Row | What | The advisor's finding |
+| --- | --- | --- |
+| B1 | The preflight | pass: the identity check and the corrected probe, with the hashes of the original records |
+| B2 | The deployment | pass: 17 transactions confirmed, the journal complete, 61 checks of the reading back, `pouw verify` at a finalized block |
+| B3 | The account identities | pass: the Cell Accounts are the participants, both cells under operator 1 |
+| B4 | The route | pass: the permits' digests and signers recomputed, the permit checks before the first work, the delegates, the guard binding and each receipt's epoch |
+| B5 | No double entry | pass: the repeat recorded already, its receipt and contribution id kept, no transaction |
+| B6 | The figures | pass: in each epoch 25 test points to each cell, 50 allocated and 950 not |
+| B7 | The host's audits | pass: both epochs agreeing, complete and sealed at a finalized block |
+| B8 | The hosted runner | pass: its verification and its sealed audits agree with the host's results |
+
+Software 0.2.3 ran the round; release 0.2.4, a later correction of the endpoint reading, was
+reviewed apart and found sound, and no record of the round is rewritten to it. The advisor kept
+three statements exact: the confirmation of tender 5 was the OG's, as demander, through its
+delegate, and the worker credited is cell-b; that receipt earns nothing because it was delivered
+before the genesis, and `declared-related` is a label of its own; and epoch 0 was closed by the
+opening of epoch 1, the steward's `seal 0` changing nothing. Of the hosted run, the advisor read
+the public run page and its artifact digest, the four records here and their six hashes; the
+hash of the downloaded `audit.zip` is the executor's evidence (section 6). The hosted runner is
+another place of execution reading the same public endpoint, not a second source of the chain's
+state.
+
+The acceptance covers the controlled integration of Cell Accounts on a public test network: the
+identities, the bounded delegation, the guard, the measurement, the deduplication, the
+allocation, the seals and the recomputation. It does not show agent software acting by itself, an
+independent third party, a production AI service, redeemable points or token rights, or PoUW on
+mainnet. The owner's adoption is recorded when he gives it (`docs/decisions.md` 26).
+
+## 8. Every file's SHA-256
 
 ```
 b6680c516efe76b372b7ff59a4ae1ed40ae8747ed96a7d092ecc7e7b458c8580  deploy-20261128/deploy-run.transcript.txt
