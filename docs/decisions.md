@@ -12,7 +12,17 @@ is neither approved nor in force until the owner adopts it in a statement of his
 review that the owner relays is not adopted by being relayed (A66). Once adopted, it is cited by
 the ruling that adopts it and stays with its question for its wording (A70; section 12).
 
-Design revision 0.2.5 comes with software release 0.2.5, a release of design: no code changes.
+Design revision 0.2.6 comes with software release 0.2.6, the first build of the next stage: the
+tools of round R3 - the round file, the read-only check of a round in two phases, both sides of a
+tender as commands of the client, the records made under a round - and the components of the first
+production increment that do not depend on the model - the specification files of `g1.inference`
+version 1, the development fixtures, the evaluator, the measurement interface with its labelled
+stand-in, the evidence envelope and the recount - and the economic records beside the ledger. It
+applies the advisor's review of revision 0.2.5 (2026-11-29) and takes in the advisor's assessment
+of the next stage (2026-11-30), as the owner's adoption of the stage (A89) covers them (section
+28). No contract, compiled interface or build changes; nothing is deployed, signed or sent.
+
+Design revision 0.2.5 came with software release 0.2.5, a release of design: no code changes.
 It records the owner's adoption of 2026-11-29 (A89) - round R2b's technical acceptance, P83 and P84,
 and the next stage - and designs that stage's two lines: round R3, a third party as a worker on the
 deployment of round R2b (`r3-plan.md`, `r3-onboarding.md`), and the build of the first production
@@ -2475,4 +2485,90 @@ themselves show that adding addresses gains nothing. That evidence remains the l
 
 The review of this revision. Then release 0.2.6: the client's round file and round check, both
 sides of a tender as commands, and the off-chain components of the first increment, with their
-tests. The operation package of round R3 is written when its third party is known.
+tests. The operation package of round R3 is written when its third party is known. (Release 0.2.6
+is section 28.)
+
+## 28. The tools of round R3, the model-independent components, the economic records (release 0.2.6)
+
+### 28.1 What this revision is
+
+The advisor reviewed revision 0.2.5 on 2026-11-29 and, on 2026-11-30, assessed the next stage as a
+whole - the five lines of work, the split of Finchain's M5, the grouping of this release, the
+production acceptances, the second increment, the economic records and the Tokenomics revision,
+node replication, the mainnet's tiers, and a schedule of target windows. The owner's adoption of
+2026-11-29 (A89) covers the stage; the advisor's corrections of revision 0.2.5 are applied in this
+release, and the assessment's recommendations are recorded here as the advisor's, in the form A66
+asks, where they go beyond what A89 adopted. The advisor's statement that the first item of its
+own list is settled is also applied: the owner's adoption of 2026-11-29 ("the matters put to him
+that day and the advisor's recommendations") covers item (10) of A89, the permissioned steward
+pilot, so its source is kept and no further confirmation is asked; the operation package of round
+R3 still discloses the steward's powers.
+
+Three groups, each reviewable on its own:
+
+| Group | What | Where |
+| --- | --- | --- |
+| 1. The tools of round R3 | the round file `finchain-pouw.round/1` and its binding; `--round` on `status`, `verify`, `audit`, `work` and `bridge`; `pouw round-check` in two phases; `pouw tender mint`, `fund`, `submit`, `accept` and `read`; the labels of a record taken from the round; the hosted workflow's `round` and `token_id` inputs | `client/lib/round.js`, `client/lib/tender2.js`, `client/pouw.js`, `client/lib/report2.js`, `deployments/finchain-sepolia-r3.round.json`, `.github/workflows/ci.yml`; rows L67 to L70 |
+| 2. The components of the first increment that do not depend on the model | `specs/g1.inference/1/`: the instruction, the output schema, the canonical forms, six development fixtures, measurement rule version 1 with its stand-in counter; `client/lib/inference/`: the task identities and fixture sets, the evaluator C1 to C3, the measurement interface, the envelope and its check, the recount | rows L71 to L74 |
+| 3. The economic records | `specs/economics/1/`: the work record and the operating report, with the rules of consolidation; `client/lib/economics/`: the records with exact amounts and the nature of each source, the operating report, the consolidation by work type and by operating entity | rows L75 to L77 |
+
+The corrections of the review of revision 0.2.5, applied:
+
+| Correction | Applied as |
+| --- | --- |
+| The round file binds the parameter version with every value, or its canonical hash: a version number and a budget do not tell a version from one registered later under the same number with other values | `params.values` and `params.sha256` in the round file; the check reads `paramsFor` of each epoch, hashes the values and reports "another version with the same values" and "the same version, other values" apart (L68) |
+| The labels of a round describe where its configuration comes from and never override the chain's operator, relation or eligibility | the records under a round carry the round's labels and a reading that says so; the figures and the relations are the chain's, with or without the round (L70) |
+| `round-check` in two phases: the readiness before the tender, and the tender itself after `mint` and `fund` against its real id and state | `--phase ready` and `--phase tender --token-id` (L68, L69) |
+| One finalized block, its hash asked for again after the last read; a future epoch's state reported as the plan registered at the block, not as in force; a state that does not hold, a history that could not be replayed and an endpoint that could not serve a read reported apart | `g.pinBlock`, `g.recheck`; the states `passed`, `in-force` and `planned` per epoch; `history` and `incomplete` in the record; exit 2, 5 and 4 |
+| The sending tools keep the established rules: the output reserved first, each transaction written down as the endpoint takes it with hash, sender and nonce, an unknown outcome reconciled before any retry | the tender commands send through `client2.js`'s `sendTx` with the same journal and `--out`; each step reads where the tender stands and sends nothing that is done (L69) |
+| Accepted and paid are two facts; a payout that degraded to a credit is not money received | `payment.state` of an accepted submission - `paid`, `credited`, `withdrawn` - from the contract's events and its credit balance, in `tender accept`, `tender read` and the tender phase of the check (L69) |
+| The acceptance table distinguishes what the round executes, what it inherits and what it does not execute | `r3-plan.md` 10, revised |
+| For release 0.2.7: the existing hashlock already binds the worker; what is to be built is the enforced timing and the qualified acceptance path, not left to the client's patience; a default tender's `Accepted` must not bypass the profile's reveal and quality conditions; the module and the audit re-decide the same path and ship together | recorded for 0.2.7 (P101); the evaluator, the envelope and the recount of this release are the off-chain half of that path |
+
+### 28.2 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P98 | A test tender of round R3 allows one completion, so a pending submission by any address holds its one slot until it is judged or released. The operation package has the demander reject a submission that is not the worker's before the worker submits, and the tender phase of the check lists such submissions as `other` | `r3-plan.md` 6; L69 |
+| P99 | The canonical form of a delivered result (`result/1`) is RFC 8785 with numbers written as its section 3.2.2.3 says, so that an amount of 14.5 can be delivered; the records of this repository keep their integer restriction. The hash of a result is `keccak256` of its canonical bytes | `specs/g1.inference/1/canonicalization.md` 2 |
+| P100 | The economic records of version 1 are kept beside the ledger as versioned, off-chain records: one work record per request through all its attempts, an operating report per entity and period, consolidation by work type first and then by operating entity, internal transfers offset, related-party and independent demand apart, a missing figure missing and never zero, and nothing derived from one | `specs/economics/1/consolidation.md` |
+| P101 | Release 0.2.7 delivers together: the profile's acceptance path with its enforced timing (commit before the deadline, reveal after it, the reference revealed after the reveals), the module and the client's audit that re-decide that path, the adapter, the reference worker and demander, and the rehearsal with the deterministic stand-in; a default tender's `Accepted` does not qualify a delivery under the profile | `production-increment-1.md` 2, 4, 5 |
+| P102 | The cost of retries in the operating report is the cost of every attempt that did not complete and of every completed attempt after the first that completed; the full cost includes them, and the cost per qualified delivery divides the full cost by the deliveries that qualified | `specs/economics/1/consolidation.md` 3; L77 |
+
+### 28.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 189 pass, none fails: the 178 of 0.2.4 unchanged, and eleven new, the rows L67 to L77 |
+| The rows L1 to L77 | every row has a passing test that carries its id |
+| The contracts of the ledger, the builds and the compiled interfaces | byte for byte those of `2178a91`; one contract added for the tests only, `contracts/v2/testing/GreedyReceiver.sol`, a fulfiller whose address does not take a pushed payout, outside the builds |
+| A clean copy | `npm ci`, `npm run local-run`: 61 of 61 checks; its record is `evidence/local-run-20261129T180753Z.json` |
+| The changes that should break the tests | ten new ones, M204 to M213, all killed: the version compared by its number only; a planned epoch read as in force; the round file bound by name and not by hash; accepted taken as paid; the latest submission taken for the worker's; C2 skipped; the units without their limits; a key counted before counting again; a missing amount summed as zero; an internal transfer counted as revenue |
+| The committed round file | reads, binds the committed manifest of round R2b, and lists what the operation package fills in (L67) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+### 28.4 Recorded, not adopted
+
+The advisor's assessment of 2026-11-30 recommends, beyond what A89 adopted: that Finchain's M5 be
+split into M5a (public availability and the reference version) and M5b (governance and operation,
+item by item, with the Safe's deferral kept and the proof mode, the permission map, the endpoints'
+independence and basic recovery stated now); that the mainnet's PoUW be gated by three tiers of
+operating scope - a controlled technical record, real paid service, valued subsidy or FCT - each
+with its own conditions, rather than by a complete Tokenomics for every deployment; that the
+design of the second production increment, autonomous procurement, be delivered before its
+implementation is opened by a separate ruling; that the Tokenomics discussion draft of 2026-11-25
+be revised with a table of changes rather than restarted; that node replication begin with an
+installation and acceptance standard verified in isolation; and target windows for the next
+deliveries. Each is "advisor recommendation recorded; owner adoption pending" (A66) until the owner
+rules on the four classes of decision the assessment names: the scope of M5's split, the priority
+of the economic records and of the A and B frameworks, when the second increment's implementation
+opens, and the third party and the model of round R3.
+
+### 28.5 What comes next
+
+The review of this release. In parallel, as the assessment orders them: the comparison of the
+model candidates; the design of the second increment; the economic record schema with a report
+sample; the A framework (installation and acceptance of a node) and the B revision (the accounts,
+payment and stress model) with its table of changes; Finchain's M5 document alignment as a
+delivery of that repository. Release 0.2.7 (P101). The operation package of round R3 when its
+third party is known.

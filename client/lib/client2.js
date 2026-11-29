@@ -567,4 +567,6 @@ function releaseOutput(out) {
 module.exports = {
   RUN_SCHEMA, LABEL, labelOf, permitCheck, AuditIncomplete, RunStopped, ReceiptDiffers, refusal, readPermitFile, checkPermitNow, workG0, confirmTender, receiptDifferences,
   runRecord, auditExitStatus, reserveOutput, appendEvent, finishOutput, releaseOutput,
+  // the sending of one transaction with its journal, for the tender commands (tender2.js)
+  newRun, sendTx, dryRun, stop,
 };

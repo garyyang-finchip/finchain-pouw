@@ -1,0 +1,791 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:economics/1/work-record",
+  "title": "Economic work record, version 1",
+  "description": "One record per piece of work - one request through all its attempts - linking versions, identities, parties and roles, attempts, quote, payment and costs. Changes nothing on the ledger. See consolidation.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "versions",
+    "identity",
+    "parties",
+    "workType",
+    "relatedParty",
+    "attempts",
+    "quote",
+    "payment",
+    "costs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "finchain-pouw.economics.work-record/1"
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "profileVersion",
+        "measurementRule",
+        "evaluator"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string"
+        },
+        "profileVersion": {
+          "type": "integer"
+        },
+        "specification": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "tokenizer": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "template": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "measurementRule": {
+          "type": "object"
+        },
+        "evaluator": {
+          "type": "object"
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestId",
+        "workIds",
+        "contentKey"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "workIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0
+        },
+        "contentKey": {
+          "type": "string"
+        },
+        "tender": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "ledger": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receiptId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "envelopeHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gmuMeasured": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the GMU the ledger measured for the receipt, as a decimal string; null where there is no receipt"
+        },
+        "taskUnitsCounted": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "1 where the delivery took the counting of its content key, 0 where it did not, null where not decided"
+        }
+      }
+    },
+    "parties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worker",
+        "demander",
+        "judge",
+        "funder",
+        "payer"
+      ],
+      "properties": {
+        "worker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "operator"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "operator": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "the operator the policy declares; null where undeclared or not read"
+            }
+          }
+        },
+        "demander": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "operator"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "operator": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "the operator the policy declares; null where undeclared or not read"
+            }
+          }
+        },
+        "judge": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "operator"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "the operator the policy declares; null where undeclared or not read"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "funder": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "operator"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "the operator the policy declares; null where undeclared or not read"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payer": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "operator"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "the operator the policy declares; null where undeclared or not read"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recorder": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "operator"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "the operator the policy declares; null where undeclared or not read"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "workType": {
+      "enum": [
+        "inference-and-model-supply",
+        "agent-execution-and-orchestration",
+        "verification",
+        "chain-and-public-infrastructure",
+        "capability-building"
+      ]
+    },
+    "relatedParty": {
+      "type": "boolean",
+      "description": "the worker's operator is the demander's or the judge's, as the ledger would say"
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "retry",
+          "outcome"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "retry": {
+            "type": "boolean"
+          },
+          "outcome": {
+            "enum": [
+              "completed",
+              "refused",
+              "timed-out",
+              "failed"
+            ]
+          },
+          "workId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "quality": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                    "description": "a decimal string; null when missing"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "price",
+        "unit",
+        "validUntil",
+        "payerOfRecord"
+      ],
+      "properties": {
+        "price": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "a decimal string; null when missing"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "unit": {
+          "type": "string"
+        },
+        "validUntil": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payerOfRecord": {
+          "type": "string"
+        },
+        "terms": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bounty",
+        "received",
+        "restricted",
+        "conditionalReceivable",
+        "credit",
+        "refunds",
+        "testPayment"
+      ],
+      "properties": {
+        "bounty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asset",
+            "amount",
+            "state"
+          ],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "unpaid",
+                "accepted",
+                "paid",
+                "credited",
+                "withdrawn",
+                "refunded",
+                "unknown"
+              ]
+            },
+            "txHash": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "received": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "a decimal string; null when missing"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "restricted": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "a decimal string; null when missing"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "conditionalReceivable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "a decimal string; null when missing"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "credit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "a decimal string; null when missing"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "refunds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "source"
+            ],
+            "properties": {
+              "amount": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "description": "a decimal string; null when missing"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "estimate",
+                  "declared",
+                  "billed",
+                  "onchain",
+                  "missing"
+                ]
+              },
+              "ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "testPayment": {
+          "type": "boolean"
+        }
+      }
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "model-service",
+              "execution",
+              "verification",
+              "infrastructure",
+              "gas",
+              "refund",
+              "support"
+            ]
+          },
+          "amount": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "source"
+            ],
+            "properties": {
+              "amount": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "description": "a decimal string; null when missing"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "estimate",
+                  "declared",
+                  "billed",
+                  "onchain",
+                  "missing"
+                ]
+              },
+              "ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "purchaseRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

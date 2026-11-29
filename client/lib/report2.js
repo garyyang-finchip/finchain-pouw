@@ -41,6 +41,7 @@ function auditRecord(ctx, report, { deployment = {}, rpc = "", recordedAt = new 
     environment: deployment.environment ?? "unspecified",
     labels,
     deployment: deployment.name ?? "unnamed",
+    ...(deployment.round ? { round: deployment.round } : {}),
     chainId: ctx.chainId,
     ledger: ctx.address,
     policy: ctx.policy.target,
@@ -123,6 +124,8 @@ function auditRecord(ctx, report, { deployment = {}, rpc = "", recordedAt = new 
         ? ["Every party of this deployment belongs to one operator: the deployment as a whole is a controlled self-test, whatever the mode of an epoch."] : []),
       ...(labels.includes("operator-wallet-integration")
         ? ["The parties are wallets held by an operator. No agent's contract account took part: this is not a record of an agent mining as itself."] : []),
+      ...(deployment.round
+        ? ["The environment and the labels are those of the round file named in round, a view of the deployment that is used again; they describe where the round's configuration comes from. The operator of each party, the relation of two parties and the eligibility of each receipt are the chain's, read from it; no label adds to or takes from them."] : []),
     ],
   }));
 }

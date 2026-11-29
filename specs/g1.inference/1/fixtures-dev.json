@@ -1,0 +1,118 @@
+{
+  "schema": "finchain-pouw.fixture-set/1",
+  "name": "g1.inference/1 development fixtures",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "taskClass": "structured-extraction/1",
+  "kind": "development",
+  "instruction": "specs/g1.inference/1/instruction.md",
+  "outputSchema": "specs/g1.inference/1/output.schema.json",
+  "reading": [
+    "Development fixtures: their answers are published here. They are for regression and for comparing models, and are never issued as tasks of the profile or counted (docs/production-increment-1.md 3, P93).",
+    "An acceptance fixture set is made new for a run and committed by one root before the first task is issued; its references are revealed after the deliveries are bound to their workers. Each fixture's salt makes its reference commitment; here the salts are public because the answers are.",
+    "The documents are made for the test and name no real person or organization."
+  ],
+  "fixtures": [
+    {
+      "id": "dev-001",
+      "document": "INVOICE\n\nNorthwind Traders Pte Ltd\nInvoice No. NW-2026-0417\nDate: 14 March 2026\n\nBill to: Contoso Logistics\n\nDescription                     Amount\nFreight forwarding, March       SGD 1,250.00\n\nTotal due: SGD 1,250.00\nPayable within 30 days.",
+      "reference": {
+        "title": "INVOICE",
+        "issuer": "Northwind Traders Pte Ltd",
+        "date": "2026-03-14",
+        "amount": 1250,
+        "currency": "SGD",
+        "reference": "NW-2026-0417",
+        "parties": [
+          "Northwind Traders Pte Ltd",
+          "Contoso Logistics"
+        ]
+      },
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "id": "dev-002",
+      "document": "Receipt of payment\n\nIssued by: Blue Harbour Cafe\nReference: R-88213\n2026-01-03\n\nTwo coffees and one sandwich\nTotal: EUR 14.50\nPaid by card. Thank you.",
+      "reference": {
+        "title": "Receipt of payment",
+        "issuer": "Blue Harbour Cafe",
+        "date": "2026-01-03",
+        "amount": 14.5,
+        "currency": "EUR",
+        "reference": "R-88213",
+        "parties": [
+          "Blue Harbour Cafe"
+        ]
+      },
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "id": "dev-003",
+      "document": "MEMORANDUM OF UNDERSTANDING\n\nBetween Alder Research Institute and the Municipality of Kettle Falls\n\nThis memorandum, reference MOU/KF/07, records the parties' intention to cooperate on a water-quality survey during 2026. No payment is due under it.\n\nSigned on 2025-11-30.",
+      "reference": {
+        "title": "MEMORANDUM OF UNDERSTANDING",
+        "issuer": null,
+        "date": "2025-11-30",
+        "amount": null,
+        "currency": null,
+        "reference": "MOU/KF/07",
+        "parties": [
+          "Alder Research Institute",
+          "Municipality of Kettle Falls"
+        ]
+      },
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000003"
+    },
+    {
+      "id": "dev-004",
+      "document": "Purchase Order\n\nFrom: Hikari Components KK   To: Meridian Robotics Ltd\nPO number 7731-A\nOrdered 2026-02-28\n\n40 x servo bracket, JPY 96,000 in total.\nDeliver to Meridian Robotics Ltd, Dock 4.",
+      "reference": {
+        "title": "Purchase Order",
+        "issuer": "Hikari Components KK",
+        "date": "2026-02-28",
+        "amount": 96000,
+        "currency": "JPY",
+        "reference": "7731-A",
+        "parties": [
+          "Hikari Components KK",
+          "Meridian Robotics Ltd"
+        ]
+      },
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000004"
+    },
+    {
+      "id": "dev-005",
+      "document": "Notice of Assessment\n\nTax Office of the Canton of Vale\nAssessment reference 2025/44/9912\nDate of issue: 2026-04-02\nTaxpayer: Mira Ostrowski\n\nAmount assessed: GBP 3,480.25\nDue 2026-05-31.",
+      "reference": {
+        "title": "Notice of Assessment",
+        "issuer": "Tax Office of the Canton of Vale",
+        "date": "2026-04-02",
+        "amount": 3480.25,
+        "currency": "GBP",
+        "reference": "2025/44/9912",
+        "parties": [
+          "Tax Office of the Canton of Vale",
+          "Mira Ostrowski"
+        ]
+      },
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000005"
+    },
+    {
+      "id": "dev-006",
+      "document": "Quotation\n\nGranite Peak Surveying\nQuote Q-2026-015 for Olive Street Cooperative\nValid until 2026-06-30\n\nTopographic survey of lot 12: USD 2,100\nThe quotation is dated 2026-05-12.",
+      "reference": {
+        "title": "Quotation",
+        "issuer": "Granite Peak Surveying",
+        "date": "2026-05-12",
+        "amount": 2100,
+        "currency": "USD",
+        "reference": "Q-2026-015",
+        "parties": [
+          "Granite Peak Surveying",
+          "Olive Street Cooperative"
+        ]
+      },
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000000006"
+    }
+  ]
+}

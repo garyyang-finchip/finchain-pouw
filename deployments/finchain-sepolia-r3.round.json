@@ -1,0 +1,90 @@
+{
+  "schema": "finchain-pouw.round/1",
+  "name": "finchain-sepolia-r3",
+  "round": "R3",
+  "status": "draft: the operation package fills in the parties, the epochs and the tender before the round",
+  "environment": "public-testnet",
+  "labels": [
+    "third-party-pilot",
+    "third-party-integration"
+  ],
+  "deployment": {
+    "name": "finchain-sepolia-r2b",
+    "manifest": "deployments/finchain-sepolia-r2b.json",
+    "manifestSha256": "0845e85c7a7555fdbb30c798b5491ed57d1343fbb80ef351b7185368b5a69804",
+    "chainId": 85422,
+    "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+    "tenderContract": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908",
+    "genesisTime": 1795923000,
+    "epochDuration": 7200
+  },
+  "epochs": {
+    "first": null,
+    "last": null
+  },
+  "params": {
+    "version": 2,
+    "values": {
+      "activeFromEpoch": "1",
+      "budgetBase": "1000000000000000000000",
+      "halvingInterval": "8",
+      "splitG0Bps": "1000",
+      "workerCapBps": "2500",
+      "operatorCapBps": "5000",
+      "minBountyWei": "100000000000000",
+      "maxSubsidizedPerDemander": "3",
+      "maxSubsidizedPerPair": "1",
+      "subsidizeDeclaredRelated": false
+    },
+    "sha256": "be1abcb08659d797d47bd89cc71f03579fa8c8ebbd846fe70abb7854123a4611"
+  },
+  "budget": {},
+  "parties": {
+    "demander": {
+      "address": null,
+      "operator": 1,
+      "kind": "wallet",
+      "note": "a plain wallet made for the round, under the operator of round R2b's parties (docs/r3-plan.md 2, P88)"
+    },
+    "worker": {
+      "address": null,
+      "operator": 2,
+      "kind": "wallet",
+      "thirdParty": true,
+      "note": "the third party's own account; it runs no node, installs no FOGA and writes no client (A89)"
+    },
+    "steward": {
+      "address": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+      "note": "the existing steward of the deployment, kept for this permissioned pilot (A89)"
+    }
+  },
+  "operatorsDiffer": [
+    [
+      "demander",
+      "worker"
+    ]
+  ],
+  "tender": {
+    "acceptance": "demander",
+    "verifier": null,
+    "asset": "native",
+    "minBountyWei": "100000000000000",
+    "tokenId": null,
+    "note": "a new test tender of the round, the demander its acceptance authority (P89); the World's hashlock verifier is the alternative, named here as the verifier when the operation package chooses it"
+  },
+  "steward": {
+    "scope": [
+      "The steward is one key in a file on E05, kept for this permissioned pilot of non-redeemable test points (A89).",
+      "It can admit an address and withdraw an admission, declare the operator of an address, register a parameter version and pause recording; each takes effect from the epoch after its transaction.",
+      "It cannot edit a recorded receipt, a status, a total or an allocation.",
+      "Every steward transaction of the round is recorded with its hash in the round's evidence.",
+      "This is not the governance of a public operation (docs/r3-plan.md 7)."
+    ]
+  },
+  "reading": [
+    "A round file is a view of a deployment that is used again, not a manifest: the deployment's records and labels stay as they are, and this round's records take this file's environment and labels.",
+    "The labels describe where the round's configuration comes from. The operator of a party, the relation of two parties and the eligibility of a receipt are the chain's, read from it; no label adds to or takes from them.",
+    "params binds the parameter version with every one of its values; sha256 is the SHA-256 of the values' canonical text. A version number and a budget alone do not tell a version from a later one registered under the same number with other values.",
+    "budget may name, per epoch, the test points the round expects the policy to compute for it; the check reads the policy's own figure. Non-redeemable test points, of a test; no rule of issuance."
+  ]
+}

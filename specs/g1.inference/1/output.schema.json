@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:g1.inference/1/output",
+  "title": "g1.inference version 1: the output of a structured extraction",
+  "description": "One JSON object extracted from one document. x-kind names the kind of each field for the evaluator's checks: span (text copied from the document), number, date (YYYY-MM-DD) or enum. The output is delivered in canonical form (RFC 8785) and may not exceed outputLimitBytes.",
+  "x-task-class": "structured-extraction/1",
+  "x-output-limit-bytes": 4096,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "issuer", "date", "amount", "currency", "reference", "parties"],
+  "properties": {
+    "title": { "type": "string", "x-kind": "span", "minLength": 1, "maxLength": 200, "description": "the document's own title or heading" },
+    "issuer": { "type": ["string", "null"], "x-kind": "span", "maxLength": 200, "description": "who issued the document" },
+    "date": { "type": ["string", "null"], "x-kind": "date", "description": "the document's date" },
+    "amount": { "type": ["number", "null"], "x-kind": "number", "description": "the principal amount the document states" },
+    "currency": { "type": ["string", "null"], "x-kind": "enum", "enum": ["USD", "EUR", "GBP", "JPY", "CNY", "SGD", null], "description": "the currency of amount" },
+    "reference": { "type": ["string", "null"], "x-kind": "span", "maxLength": 100, "description": "the document's reference or identifier" },
+    "parties": { "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "type": "string", "x-kind": "span", "minLength": 1, "maxLength": 120 }, "description": "the parties the document names, in order of first appearance" }
+  }
+}

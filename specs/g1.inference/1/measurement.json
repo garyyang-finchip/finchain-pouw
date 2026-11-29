@@ -1,0 +1,27 @@
+{
+  "schema": "finchain-pouw.measurement-rule/1",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "version": 1,
+  "status": "development: the figures are those of the example of docs/production-service.md 5 and are locked, with the counter, when the model is chosen (P92)",
+  "weightScale": 1000000,
+  "inputWeight": 250000,
+  "outputWeight": 1000000,
+  "inputLimit": 8000,
+  "outputLimit": 1000,
+  "rounding": "one division at the end, rounded down",
+  "counter": {
+    "name": "stand-in",
+    "revision": "0",
+    "statement": "a stand-in: not a model's tokenizer, and no count it gives is a count of any model's tokens"
+  },
+  "canonicalization": {
+    "text": "text/1",
+    "result": "result/1",
+    "task": "task/1"
+  },
+  "template": null,
+  "reading": [
+    "units = 0 unless the delivery was accepted under the published checks and counts under the contribution rules; otherwise floor((min(input_tokens, inputLimit) * inputWeight + min(canonical_delivery_tokens, outputLimit) * outputWeight) / weightScale)."
+  ]
+}

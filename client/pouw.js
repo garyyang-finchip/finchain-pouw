@@ -13,6 +13,8 @@ const m2 = require("./lib/manifest2");
 const r2 = require("./lib/report2");
 const c2 = require("./lib/client2");
 const permitLib = require("./lib/permit");
+const roundLib = require("./lib/round");
+const t2 = require("./lib/tender2");
 
 const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
 
@@ -35,8 +37,31 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        delegate sends (default: the permit's delegate). No key, nothing sent;
                                        exit 0 accepted, 2 refused by the ledger, 3 the block is before the
                                        genesis, 4 the endpoint cannot serve a read at the block
+  pouw round-check --round <file>      the read-only check of a round before its first work: the parties'
+                   [--phase ready|tender] admissions and operators in each of its epochs, the parameter
+                   [--token-id <n>]      version with every value, the budget, the steward; in the tender
+                                       phase also the tender named. One block, its hash asked for again;
+                                       exit 0 ready, 2 not ready, 5 the log could not be replayed in full
+  pouw tender mint --bounty-eth <x> --label <s> [--acceptance-authority <address>] [--judgment-window <s>]
+                                       mint a tender the key owns, with the key as acceptance authority
+                                       unless a verifier is named; nothing is funded yet
+  pouw tender fund <tokenId> --amount-eth <x> [--add]
+                                       fund the escrow; nothing is sent when it holds the amount already
+  pouw tender submit <tokenId> --result-hash <h> | --result-text <s> [--result-uri <u>]
+                                       submit a fulfilment as the key (the worker's side); nothing is sent
+                                       when the key has one on the tender already
+  pouw tender accept <tokenId> <submissionId>
+                                       accept a submission as the acceptance authority, and record whether
+                                       the bounty was paid to the fulfiller or credited in the contract
+  pouw tender read <tokenId>           everything about a tender at one block, for anyone: owner,
+                                       authorities, terms, escrow, submissions, payment, the ledger's receipt
 
   --manifest <path>    deployment manifest                       (or POUW_MANIFEST)
+  --round <path>       ledger v2: the round file (schema finchain-pouw.round/1) this run is made under. It
+                       binds the manifest by its SHA-256, the chain and the ledger, and is refused with
+                       another manifest; the records then carry the round's environment and labels
+                       and name the round. status, verify, audit, work, bridge, round-check, tender
+  --tender-contract <address>  tender: the ERC-8414 contract (default: the manifest's)
   --rpc <url>          JSON-RPC endpoint                          (or POUW_RPC, else the manifest's rpc)
   --key-file <path>    file with the private key, for work, bridge and seal   (or POUW_KEY_FILE)
   --account <address>  work, bridge: act through this contract account, by its execute(target, value, data).
@@ -77,7 +102,7 @@ identity is a contract account takes part only when that account is the sender.`
 
 function parse(argv) {
   const opts = { _: [] };
-  const flags = new Set(["json", "help", "require-sealed"]);
+  const flags = new Set(["json", "help", "require-sealed", "add"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith("--")) { opts._.push(a); continue; }
@@ -113,6 +138,11 @@ async function open(opts, { signer = false, pinned = false } = {}) {
     throw new Error("--account is for the kernel: on ledger v2 an account takes part through a delegate under its permit (--permit), or by its own key; the direct entry through an account's execute is not built in this client");
   }
   if (!isV2 && (opts.permit !== undefined || opts.permits !== undefined)) throw new Error("--permit and --permits are for a deployment of ledger v2");
+  if (!isV2 && opts.round !== undefined) throw new Error("--round is for a deployment of ledger v2");
+  // a round binds the manifest before anything is read or sent, and the records take its view
+  const round = opts.round === undefined ? null : roundLib.readRound(opts.round);
+  if (round !== null) roundLib.bindRound(round, manifestPath, manifest);
+  const deployment = round === null ? manifest : roundLib.deploymentView(manifest, round);
   // the output's place is taken before anything is read or sent: a path that exists or cannot be
   // created is refused with nothing sent
   if (isV2 && opts.out !== undefined) output = c2.reserveOutput(opts.out);
@@ -129,8 +159,8 @@ async function open(opts, { signer = false, pinned = false } = {}) {
   // an audit and a check take their block before anything else is read, the connection included
   const pin = pinned ? await g.pinBlock(provider, tag) : null;
   const connect = isV2 ? a2.connect : g.connect;
-  const ctx = await connect(manifest, runner, { tag, logChunk: opts["log-chunk"] ?? process.env.POUW_LOG_CHUNK, pin });
-  if (isV2) { ctx.manifest = manifest; ctx.v2 = true; }
+  const ctx = await connect(deployment, runner, { tag, logChunk: opts["log-chunk"] ?? process.env.POUW_LOG_CHUNK, pin });
+  if (isV2) { ctx.manifest = manifest; ctx.v2 = true; ctx.round = round; }
   return { ctx, rpc, provider, signer: signer ? runner : null };
 }
 
@@ -273,8 +303,10 @@ async function status2(opts, ctx) {
     domain: ctx.domain, genesisTime: ctx.genesisTime, epochDuration: ctx.epochDuration, started: await ctx.policy.started(), paused: await ctx.policy.paused(),
     ...(m.supersedes ? { supersedes: m.supersedes } : {}),
   };
+  const view = ctx.deployment ?? m;
+  out.environment = view.environment; out.labels = view.labels ?? []; if (view.round) out.round = view.round;
   const lines = [
-    `${out.deployment ?? "deployment"} (${[out.environment ?? "environment unspecified", ...(m.labels ?? [])].join(", ")}) on chain ${out.chainId}: ledger v2`,
+    `${out.deployment ?? "deployment"} (${[view.environment ?? "environment unspecified", ...(view.labels ?? [])].join(", ")}) on chain ${out.chainId}: ledger v2${view.round ? `, round ${view.round.name}` : ""}`,
     `  ledger ${out.ledger}  policy ${out.policy}`,
     `  epochs of ${out.epochDuration} s from ${new Date(Number(out.genesisTime) * 1000).toISOString()}${out.paused ? "  PAUSED" : ""}`,
     ...(m.supersedes ? [`  supersedes ${m.supersedes.name} (ledger ${m.supersedes.ledger})`] : []),
@@ -342,7 +374,7 @@ const differencesText = (r) => (r.differences.length > 0 ? `\n  DIFFERS: the rec
 
 async function audit2(opts, ctx, rpc, epoch) {
   const report = await a2.auditEpoch(ctx, epoch, { requireSealed: Boolean(opts["require-sealed"]), permits: givenPermits(opts) });
-  const record = r2.auditRecord(ctx, report, { deployment: ctx.manifest, rpc });
+  const record = r2.auditRecord(ctx, report, { deployment: ctx.deployment ?? ctx.manifest, rpc });
   emitRecord(opts, record, r2.auditText(ctx, report));
   return c2.auditExitStatus(report);
 }
@@ -350,8 +382,9 @@ async function audit2(opts, ctx, rpc, epoch) {
 async function verify2(opts, ctx, rpc) {
   const result = await m2.verifyDeployment(ctx);
   const m = ctx.manifest;
+  const view = ctx.deployment ?? m;
   const record = g.withHashes(g.jsonable({
-    schema: "finchain-pouw.ledger-v2.deployment-check/1", environment: m.environment ?? "unspecified", labels: m.labels ?? [], deployment: m.name ?? "unnamed",
+    schema: "finchain-pouw.ledger-v2.deployment-check/1", environment: view.environment ?? "unspecified", labels: view.labels ?? [], deployment: m.name ?? "unnamed", ...(view.round ? { round: view.round } : {}),
     chainId: ctx.chainId, ledger: ctx.address, snapshot: g.snapshotOf(result.pin), snapshotTag: result.pin.tag, snapshotFinality: result.pin.finality,
     observedAt: result.pin.observedAt, endpointHost: (() => { try { return new URL(rpc).host; } catch { return "unknown"; } })(),
     recordedAt: new Date().toISOString(), client: CLIENT, ok: result.ok, epoch: result.epoch, started: result.started, steward: result.info.steward,
@@ -380,8 +413,9 @@ async function checkPermit(opts) {
       + `and the ledger takes no permit before it (NotStarted): check again once the ${ctx.tag ?? "finalized"} block's time has reached ${new Date(Number(ctx.genesisTime) * 1000).toISOString()}; nothing was recorded`);
   }
   const m = ctx.manifest;
+  const view = ctx.deployment ?? m;
   const record = g.withHashes(g.jsonable({
-    schema: "finchain-pouw.ledger-v2.permit-check/2", environment: m.environment ?? "unspecified", labels: m.labels ?? [], deployment: m.name ?? "unnamed",
+    schema: "finchain-pouw.ledger-v2.permit-check/2", environment: view.environment ?? "unspecified", labels: view.labels ?? [], deployment: m.name ?? "unnamed", ...(view.round ? { round: view.round } : {}),
     chainId: ctx.chainId, ledger: ctx.address, endpointHost: (() => { try { return new URL(rpc).host; } catch { return "unknown"; } })(),
     recordedAt: new Date().toISOString(), client: CLIENT, ...r,
     reading: [
@@ -399,11 +433,80 @@ async function checkPermit(opts) {
   return r.accepted ? 0 : 2;
 }
 
+/// The read-only check of a round at one block (docs/r3-plan.md 5, P87). No key, nothing sent.
+async function roundCheck(opts) {
+  if (opts.round === undefined) throw new Error("round-check needs --round <file>");
+  const phase = opts.phase ?? "ready";
+  if (!["ready", "tender"].includes(phase)) throw new Error("--phase is ready or tender");
+  if (opts["token-id"] !== undefined && !/^\d+$/.test(opts["token-id"])) throw new Error("--token-id is a whole number");
+  const tokenId = opts["token-id"] === undefined ? null : BigInt(opts["token-id"]);
+  const { ctx, rpc } = await open(opts, { pinned: true });
+  if (!ctx.v2) throw new Error("round-check is for a deployment of ledger v2");
+  const result = await roundLib.roundCheck(ctx, ctx.round, { phase, tokenId, pin: ctx.pin, tenderState: t2.tenderState });
+  const record = roundLib.checkRecord(ctx, ctx.round, result, { rpc, client: CLIENT });
+  emitRecord(opts, record, roundLib.checkText(ctx, ctx.round, result));
+  return result.ok ? 0 : result.history !== "complete" ? 5 : 2;
+}
+
+/// A tender from either side: mint, fund, submit, accept, each one transaction; read, none.
+async function tender(opts) {
+  const step = need(opts._[1], "tender step (mint, fund, submit, accept or read)");
+  const eth = (name) => { const v = need(opts[name], `--${name}`); if (!/^\d+(\.\d+)?$/.test(v)) throw new Error(`--${name} is an amount in ETH, such as 0.001`); return ethers.parseEther(v); };
+  const whole = (v, what) => { if (!/^\d+$/.test(v ?? "")) throw new Error(`${what} is a whole number`); return BigInt(v); };
+  const host = { node: process.version, platform: `${process.platform}/${process.arch}` };
+  if (step === "read") {
+    const tokenId = whole(need(opts._[2], "tokenId"), "tokenId");
+    const { ctx, rpc } = await open(opts, { pinned: true });
+    if (!ctx.v2) throw new Error("tender is for a deployment of ledger v2");
+    const parties = ctx.round ? { demander: ctx.round.round.parties.demander.address, worker: ctx.round.round.parties.worker.address } : {};
+    const state = await t2.tenderState(ctx, opts["tender-contract"] ?? null, tokenId, ctx.pin, parties);
+    await g.recheck(ctx.provider, ctx.pin);
+    emitRecord(opts, t2.readRecord(ctx, state, ctx.pin, { rpc }), t2.readText(state, ctx.pin));
+    return state.exists ? 0 : 2;
+  }
+  if (!["mint", "fund", "submit", "accept"].includes(step)) throw new Error(`unknown tender step ${step}: mint, fund, submit, accept or read`);
+  // what the step is given is checked before anything is read or sent
+  const given = {};
+  if (step === "mint") {
+    given.bounty = eth("bounty-eth"); given.label = need(opts.label, "--label");
+    given.judgmentWindow = opts["judgment-window"] === undefined ? 3600 : Number(whole(opts["judgment-window"], "--judgment-window"));
+    if (opts["acceptance-authority"] !== undefined && !ethers.isAddress(opts["acceptance-authority"])) throw new Error("--acceptance-authority is an address");
+  } else {
+    given.tokenId = whole(need(opts._[2], "tokenId"), "tokenId");
+    if (step === "fund") given.amount = eth("amount-eth");
+    if (step === "submit") given.resultHash = t2.resultHashOf({ resultHash: opts["result-hash"] ?? null, resultText: opts["result-text"] ?? null });
+    if (step === "accept") given.submissionId = whole(need(opts._[3], "submissionId"), "submissionId");
+  }
+  const { ctx, signer, rpc } = await open(opts, { signer: true });
+  if (!ctx.v2) throw new Error("tender is for a deployment of ledger v2");
+  const common = { tenderContract: opts["tender-contract"] ?? null, onEvent };
+  // under a round, the key must be the party whose step this is: nothing else is sent for it
+  const must = (role) => {
+    const p = ctx.round?.round.parties[role];
+    if (p && p.address !== null && ethers.getAddress(p.address) !== signer.address) throw new Error(`under the round ${ctx.round.round.name} the ${role} is ${p.address}; the key given is ${signer.address}; nothing was sent`);
+  };
+  let r;
+  if (step === "mint") {
+    must("demander");
+    const authority = opts["acceptance-authority"] ?? (ctx.round?.round.tender.acceptance === "verifier" ? ctx.round.round.tender.verifier : null);
+    r = await t2.mint(ctx, signer, { ...common, bounty: given.bounty, label: given.label, acceptanceAuthority: authority ?? null, judgmentWindow: given.judgmentWindow });
+  } else if (step === "fund") {
+    r = await t2.fund(ctx, signer, { ...common, tokenId: given.tokenId, amount: given.amount, add: Boolean(opts.add) });
+  } else if (step === "submit") {
+    must("worker");
+    r = await t2.submit(ctx, signer, { ...common, tokenId: given.tokenId, resultHash: given.resultHash, resultURI: opts["result-uri"] ?? null });
+  } else {
+    r = await t2.accept(ctx, signer, { ...common, tokenId: given.tokenId, submissionId: given.submissionId });
+  }
+  emitRecord(opts, t2.runRecord(ctx, r, { rpc, host }), t2.runText(r));
+  return 0;
+}
+
 async function main() {
   const opts = parse(process.argv.slice(2));
   const command = opts._[0];
   if (opts.help || !command) { console.log(USAGE); return opts.help ? 0 : 1; }
-  const commands = { status, work, bridge, seal, audit, verify, "check-permit": checkPermit };
+  const commands = { status, work, bridge, seal, audit, verify, "check-permit": checkPermit, "round-check": roundCheck, tender };
   if (!commands[command]) throw new Error(`unknown command ${command}\n\n${USAGE}`);
   return (await commands[command](opts)) ?? 0;
 }

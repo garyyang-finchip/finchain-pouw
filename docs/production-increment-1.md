@@ -1,6 +1,8 @@
 # The first production increment: the build
 
-Status: **design, release 0.2.5. Nothing of it is built yet.** The increment and its profile are
+Status: **design, release 0.2.5; the components of release 0.2.6 are built and tested
+(`decisions.md` 28; rows L71 to L77). Nothing is on chain and no model is connected.** The
+increment and its profile are
 adopted as design (`production-service.md`; `decisions.md` A70); its independent components may be
 built now (A79, A86), and on 2026-11-29 the owner adopted, on the advisor's recommendations, that
 this line runs beside round R3 and that the model is chosen from a comparison of candidates, one
@@ -52,8 +54,8 @@ reserve.
 
 | Release | What |
 | --- | --- |
-| 0.2.6 | Off chain: the specification files - instruction, schema, canonicalization - under `specs/g1.inference/1/`; the development fixture set; the evaluator; the measurement interface with the stand-in counter; the envelope, its builder and its checks; the recount; the operating report and the reconciliation records. Each with tests and new rows of the matrix |
-| 0.2.7 | On chain and in the client: the profile's module, which shows that a delivery is a member of the committed set and was issued by a named demander; the acceptance route of section 5; the client's audit re-deciding the module's receipts (section 5); the reference worker and demander; the rehearsal of the whole on a development network with the stand-in. The ledger's frozen interfaces stay as they are |
+| 0.2.6 | Built. Off chain: the specification files - the instruction, the output schema, the canonical forms `text/1`, `result/1` and `task/1` - under `specs/g1.inference/1/`, with measurement rule version 1 and its stand-in counter; the development fixture set of six, each with its content key, its reference commitment and the set's root; the evaluator C1 to C3 with its published reasons; the measurement interface, every count naming its counter and origin, the stand-in labelled wherever its count goes; the envelope, its builder and its check; the recount from the content, with `unauditable` where content is missing (`client/lib/inference/`, rows L71 to L74). The economic records: the work record, the operating report and the consolidation (`specs/economics/1/`, `client/lib/economics/`, rows L75 to L77). The canonical form of a result writes numbers as RFC 8785 does, so that an amount of 14.5 can be delivered (P99) |
+| 0.2.7 | On chain and in the client, together (P101): the profile's acceptance path with its enforced timing - the commitment before the deadline, the reveal after it, the reference revealed after the reveals - so that no party has to rely on the other's patience; the profile's module, which shows that a delivery is a member of the committed set, was issued by a named demander and settled by that path; the client's audit re-deciding the module's receipts the same way (section 5); the adapter; the reference worker and demander; the rehearsal of the whole on a development network with the stand-in. A default tender's `Accepted` does not qualify a delivery under the profile. The ledger's frozen interfaces stay as they are |
 | a later package | the candidates of the model and their comparison, for the owner's choice; then the counting version locked |
 | the run | acceptance 1 on Finchain Sepolia, under an operation package of its own |
 

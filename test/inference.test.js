@@ -1,0 +1,241 @@
+"use strict";
+
+// The off-chain components of the g1.inference profile that do not depend on the model
+// (docs/production-increment-1.md 1, 2; P92): the task identities and the fixture sets, the
+// evaluator C1 to C3, the measurement interface with its labelled stand-in, the envelope with its
+// check, and the recount. No chain, no key, no model.
+
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { expect } = require("chai");
+const { ethers } = require("ethers");
+const task = require("../client/lib/inference/task");
+const { evaluate, schemaViolations, decimalOf, isDate } = require("../client/lib/inference/evaluate");
+const measure = require("../client/lib/inference/measure");
+const envelope = require("../client/lib/inference/envelope");
+const { recount } = require("../client/lib/inference/recount");
+const { canonicalize } = require("../client/lib/canonical");
+
+const root = path.join(__dirname, "..");
+const DEV = path.join(root, "specs", "g1.inference", "1", "fixtures-dev.json");
+const spec = task.loadSpec();
+const rule = measure.loadRule();
+const devSet = task.loadFixtureSet(DEV, spec);
+const f1 = devSet.fixtures[0];
+const answer = (ref) => JSON.stringify(ref);
+
+describe("g1.inference: the components that do not depend on the model", () => {
+  it("names a task by its content alone: the same document under another instruction is another task, and a set is committed by one root (L71)", () => {
+    const a = task.taskDescription(spec, f1.document);
+    expect(a.description).to.deep.equal({ taskClass: "structured-extraction/1", instruction: spec.instructionHash, schema: spec.schemaHash, document: task.keccak(task.normalizeText(f1.document)) });
+    expect(a.contentKey).to.equal(task.keccak(canonicalize(a.description)));
+    // white space and NFC do not make another task; one character of text does; another instruction does
+    expect(task.taskDescription(spec, `  ${f1.document.replace(/\n/g, "\n\n  ")}  `).contentKey).to.equal(a.contentKey);
+    expect(task.taskDescription(spec, f1.document.replace("INVOICE", "Invoice")).contentKey).to.not.equal(a.contentKey);
+    expect(task.taskDescription({ ...spec, instructionHash: task.keccak("another instruction") }, f1.document).contentKey).to.not.equal(a.contentKey);
+    expect(task.normalizeText("Caf\u0065\u0301  x\t\ny ")).to.equal("Caf\u00e9 x y"); // NFC: e + combining acute becomes one code point
+    // the work id of one order on chain
+    const id = task.workId(85422n, "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908", 7n, 1n);
+    expect(id).to.equal(ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "address", "uint256", "uint256"], [85422n, "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908", 7n, 1n])));
+    expect(task.workId(85422n, "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908", 7n, 2n)).to.not.equal(id);
+    // the development set: six fixtures, each with its key, commitment and leaf; one root; the answers public
+    expect(devSet.kind).to.equal("development");
+    expect(devSet.fixtures).to.have.length(6);
+    expect(new Set(devSet.fixtures.map((f) => f.contentKey)).size).to.equal(6);
+    expect(f1.commitment).to.equal(task.referenceCommitment(f1.reference, f1.salt));
+    expect(f1.leaf).to.equal(task.leafOf(f1.contentKey, f1.commitment));
+    expect(devSet.root).to.equal(task.fixtureRoot(devSet.fixtures.map((f) => f.leaf)));
+    expect(task.fixtureRoot([f1.leaf])).to.equal(f1.leaf);
+    expect(task.fixtureRoot([])).to.equal(ethers.ZeroHash);
+    // the root changes with any leaf, and the order of the leaves does not matter
+    const leaves = devSet.fixtures.map((f) => f.leaf);
+    expect(task.fixtureRoot([...leaves].reverse())).to.equal(devSet.root);
+    expect(task.fixtureRoot([...leaves.slice(1), ethers.id("other")])).to.not.equal(devSet.root);
+    expect(task.memberOf(devSet, f1.contentKey.toUpperCase().replace("0X", "0x"))).to.equal(f1);
+    expect(task.memberOf(devSet, ethers.id("nothing"))).to.equal(null);
+    // a retired key is marked; the same task twice in one set is refused
+    const retired = task.loadFixtureSet(DEV, spec, { retired: [f1.contentKey] });
+    expect(retired.fixtures.map((f) => f.retired)).to.deep.equal([true, false, false, false, false, false]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pouw-fixtures-"));
+    try {
+      const twice = path.join(dir, "twice.json");
+      const set = JSON.parse(fs.readFileSync(DEV, "utf8"));
+      set.fixtures = [set.fixtures[0], { ...set.fixtures[0], id: "dev-001-again", document: `  ${set.fixtures[0].document}` }];
+      fs.writeFileSync(twice, JSON.stringify(set));
+      expect(() => task.loadFixtureSet(twice, spec)).to.throw("the same task twice in one set");
+      // an acceptance set carries commitments, not answers, until the reveal
+      const sealed = path.join(dir, "acceptance.json");
+      set.fixtures = devSet.fixtures.slice(0, 2).map((f) => ({ id: f.id, document: f.document, reference: null, referenceCommitment: f.commitment }));
+      set.kind = "acceptance";
+      fs.writeFileSync(sealed, JSON.stringify(set));
+      const acceptance = task.loadFixtureSet(sealed, spec);
+      expect(acceptance.fixtures.map((f) => f.commitment)).to.deep.equal(devSet.fixtures.slice(0, 2).map((f) => f.commitment));
+      expect(acceptance.root).to.equal(task.fixtureRoot(devSet.fixtures.slice(0, 2).map((f) => f.leaf)));
+      set.fixtures = [{ id: "x", document: "a document", reference: null }];
+      fs.writeFileSync(sealed, JSON.stringify(set));
+      expect(() => task.loadFixtureSet(sealed, spec)).to.throw("neither a reference nor a referenceCommitment");
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("evaluates a delivery: C1 format, C2 grounding, C3 reference, one published reason, no partial acceptance (L72)", () => {
+    // the reference answer of every development fixture passes all three checks
+    for (const f of devSet.fixtures) {
+      const r = evaluate(spec, { delivered: answer(f.reference), document: f.document, reference: f.reference });
+      expect([f.id, r.verdict, r.reason]).to.deep.equal([f.id, "accepted", null]);
+      expect(r.canonicalHash).to.equal(task.canonicalResult(f.reference).hash);
+    }
+    const ok = evaluate(spec, { delivered: answer(f1.reference), document: f1.document, reference: f1.reference });
+    expect([ok.checks.C1.ok, ok.checks.C2.ok, ok.checks.C3.ok]).to.deep.equal([true, true, true]);
+    // the same answer with other white space, key order and number spelling is the same canonical result
+    const spaced = `{ "parties": ["Northwind Traders Pte Ltd", "Contoso Logistics"], "reference": "NW-2026-0417", "currency": "SGD",\n "amount": 1250.0, "date": "2026-03-14", "issuer": "Northwind Traders Pte Ltd", "title": "INVOICE" }`;
+    const same = evaluate(spec, { delivered: spaced, document: f1.document, reference: f1.reference });
+    expect([same.verdict, same.canonical]).to.deep.equal(["accepted", ok.canonical]);
+    // C1: not JSON; not one object; a missing field; a wrong type; an extra field; an enum outside the list; over the limit
+    const c1 = (text) => { const r = evaluate(spec, { delivered: text, document: f1.document, reference: f1.reference }); return [r.reason, r.checks.C1?.ok ?? null, r.checks.C2, r.checks.C3]; };
+    expect(c1("not json")).to.deep.equal(["invalid-json", false, null, null]);
+    expect(c1("[1,2]")).to.deep.equal(["schema-violation", false, null, null]);
+    expect(c1(answer({ ...f1.reference, title: undefined }))[0]).to.equal("schema-violation");
+    expect(c1(answer({ ...f1.reference, amount: "1250" }))[0]).to.equal("schema-violation");
+    expect(c1(answer({ ...f1.reference, note: "extra" }))[0]).to.equal("schema-violation");
+    expect(c1(answer({ ...f1.reference, currency: "CHF" }))[0]).to.equal("schema-violation");
+    expect(c1(answer({ ...f1.reference, parties: ["Contoso Logistics", "Contoso Logistics"] }))[0]).to.equal("schema-violation");
+    const long = answer({ ...f1.reference, reference: "x".repeat(101) });
+    expect(c1(long)[0]).to.equal("schema-violation"); // maxLength first
+    const tiny = { ...spec, outputLimitBytes: 50 };
+    expect(evaluate(tiny, { delivered: answer(f1.reference), document: f1.document }).reason).to.equal("over-limit");
+    // C2: a span that is not in the document; a date that is not one; a number that is not finite is not JSON anyway
+    const c2 = (value) => { const r = evaluate(spec, { delivered: answer(value), document: f1.document, reference: f1.reference }); return [r.reason, r.checks.C1?.ok, r.checks.C2?.ok ?? null, r.checks.C3]; };
+    expect(c2({ ...f1.reference, issuer: "Southwind Traders" })).to.deep.equal(["ungrounded-value", true, false, null]);
+    expect(c2({ ...f1.reference, parties: ["Northwind Traders Pte Ltd", "Nobody"] })[0]).to.equal("ungrounded-value");
+    expect(c2({ ...f1.reference, date: "2026-02-30" })[0]).to.equal("ungrounded-value");
+    expect(c2({ ...f1.reference, date: "14 March 2026" })[0]).to.equal("ungrounded-value");
+    // a span found with other white space in the document is grounded
+    expect(c2({ ...f1.reference, issuer: "Northwind   Traders\nPte Ltd" })[0]).to.equal(null);
+    // C3: a grounded value that is not the reference's; null where the reference has a value; the number 1250 and 1250.0 agree
+    const c3 = (value) => { const r = evaluate(spec, { delivered: answer(value), document: f1.document, reference: f1.reference }); return [r.reason, r.checks.C2?.ok, r.checks.C3?.ok ?? null]; };
+    expect(c3({ ...f1.reference, title: "Total due" })).to.deep.equal(["reference-mismatch", true, false]);
+    expect(c3({ ...f1.reference, issuer: null })).to.deep.equal(["reference-mismatch", true, false]);
+    expect(c3({ ...f1.reference, amount: 1250.0 })[0]).to.equal(null);
+    expect(c3({ ...f1.reference, amount: 1250.001 })[0]).to.equal("reference-mismatch");
+    expect(c3({ ...f1.reference, parties: ["Contoso Logistics", "Northwind Traders Pte Ltd"] })[0]).to.equal("reference-mismatch");
+    // without a reference: C1 and C2 decided, C3 pending
+    const pending = evaluate(spec, { delivered: answer(f1.reference), document: f1.document });
+    expect([pending.verdict, pending.checks.C3]).to.deep.equal(["accepted-pending-reference", null]);
+    // the worker's outcome: a refusal or a late delivery is rejected before any check
+    expect(evaluate(spec, { delivered: "", document: f1.document, outcome: "refused" }).reason).to.equal("refused");
+    expect(evaluate(spec, { delivered: answer(f1.reference), document: f1.document, outcome: "late" }).reason).to.equal("late");
+    // the helpers
+    expect([decimalOf(1250), decimalOf(1250.0), decimalOf(14.5), decimalOf(-0)]).to.deep.equal(["1250", "1250", "14.5", "0"]);
+    expect([isDate("2026-03-14"), isDate("2026-13-01"), isDate("2026-3-4")]).to.deep.equal([true, false, false]);
+    expect(schemaViolations({ type: "integer" }, 1.5)).to.have.length(1);
+  });
+
+  it("measures with a named counter, labels the stand-in in every count, and computes the units of rule version 1 (L73)", () => {
+    expect(rule.schema).to.equal("finchain-pouw.measurement-rule/1");
+    expect([rule.weightScale, rule.inputWeight, rule.outputWeight, rule.inputLimit, rule.outputLimit]).to.deep.equal([1000000, 250000, 1000000, 8000, 1000]);
+    // the example of production-service.md 5
+    expect(measure.units(rule, { inputTokens: 6000, canonicalDeliveryTokens: 310, accepted: true, counts: true })).to.equal(1810n);
+    expect(measure.units(rule, { inputTokens: 6000, canonicalDeliveryTokens: 310, accepted: false, counts: true })).to.equal(0n);
+    expect(measure.units(rule, { inputTokens: 6000, canonicalDeliveryTokens: 310, accepted: true, counts: false })).to.equal(0n);
+    // the limits bound both terms; one division, rounded down
+    expect(measure.units(rule, { inputTokens: 80000, canonicalDeliveryTokens: 5000, accepted: true, counts: true })).to.equal(3000n);
+    expect(measure.units(rule, { inputTokens: 3, canonicalDeliveryTokens: 0, accepted: true, counts: true })).to.equal(0n);
+    expect(measure.units(rule, { inputTokens: 7, canonicalDeliveryTokens: 1, accepted: true, counts: true })).to.equal(2n);
+    // the counter interface: a name, a revision, a non-negative integer
+    const words = measure.counter({ name: "words", revision: "1", count: (t) => (t.match(/\S+/g) ?? []).length });
+    expect(words.count("one two  three")).to.deep.equal({ count: 3, counter: { name: "words", revision: "1", standIn: false }, origin: "public-counter" });
+    expect(() => measure.counter({ name: "bad", revision: "1", count: () => -1 }).count("x")).to.throw("not a non-negative integer");
+    expect(() => measure.counter({ name: "bad", revision: 1, count: () => 1 })).to.throw("a counter has a name");
+    // the stand-in: deterministic, and labelled wherever its count goes
+    const s = measure.standInCounter;
+    expect(s.count("abcd")).to.deep.equal({ count: 1, counter: { name: "stand-in", revision: "0", standIn: true }, origin: "stand-in" });
+    expect(s.count("abcde").count).to.equal(2);
+    expect(s.statement).to.include("not a model's tokenizer");
+    const u = measure.usage(rule, s, { inputText: "x".repeat(400), canonicalText: "y".repeat(40), generatedTokens: measure.reported(120, "provider-report", { by: "a provider" }) });
+    expect([u.input_tokens.count, u.canonical_delivery_tokens.count, u.generated_tokens, u.cached_input_tokens]).to.deep.equal([100, 10, { count: 120, counter: null, origin: "provider-report", by: "a provider" }, null]);
+    expect(u.reading.some((l) => l.includes("not a model's tokenizer"))).to.equal(true);
+    expect(() => measure.reported(1, "stand-in")).to.throw("provider-report or operator-count");
+    expect(measure.usage(rule, words, { inputText: "a b", canonicalText: null }).reading.some((l) => l.includes("not a model's tokenizer"))).to.equal(false);
+  });
+
+  it("builds the envelope of a delivery, checks every hash it states, and recounts it from the content (L74)", () => {
+    const chainId = 31337n; const contract = "0x00000000000000000000000000000000000000a1";
+    const worker = "0x00000000000000000000000000000000000000b1"; const demander = "0x00000000000000000000000000000000000000c1";
+    const delivered = answer(f1.reference);
+    const evaluation = evaluate(spec, { delivered, document: f1.document, reference: f1.reference });
+    const inputText = `${spec.instruction}\n${JSON.stringify(spec.schema)}\n${f1.document}`;
+    const usage = measure.usage(rule, measure.standInCounter, { inputText, canonicalText: evaluation.canonical, generatedTokens: measure.reported(300, "operator-count") });
+    const make = (over = {}) => envelope.build({
+      chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 1"),
+      tender: { contract, tokenId: 7n, submissionId: 1n }, worker, demander, operators: { worker: 2, demander: 1 }, document: f1.document,
+      supply: { form: "stand-in", provider: { class: "none" }, facts: [{ what: "a stand-in produced the output", status: "declared" }] },
+      usage, delivered, evaluation, requestedAt: "2026-12-01T00:00:00Z", deliveredAt: "2026-12-01T00:00:05Z",
+      settlementPath: "demander-acceptance", funding: { modelServiceFundedBy: "the worker's Holder", route: "by hand" },
+      payment: { bounty: { asset: "native", amount: 2000000000000000n, payer: demander, recipient: worker, state: "paid" }, modelCost: null, gas: null },
+      availability: { access: "public", kept: { where: "the repository", until: "2027-01-01" } }, ...over,
+    });
+    const env = make();
+    expect(env.schema).to.equal("finchain-pouw.envelope/1");
+    expect(env.work.contentKey).to.equal(f1.contentKey);
+    expect(env.work.workId).to.equal(task.workId(chainId, contract, 7n, 1n));
+    expect(env.delivery.deliveredHash).to.equal(task.keccak(delivered));
+    expect(env.delivery.canonicalHash).to.equal(evaluation.canonicalHash);
+    expect(env.envelopeHash).to.equal(envelope.envelopeHash(env));
+    expect(env.statements.some((s) => s.includes("stand-ins"))).to.equal(true);
+    expect(env.verification.evidence.find((e) => e.proposition === "execution").class).to.equal("none");
+    expect(JSON.stringify(env)).to.not.include("sk-");
+    // the canonical text of the envelope is stable: the same inputs give the same hash
+    expect(make().envelopeHash).to.equal(env.envelopeHash);
+    // the check: a consistent envelope has no findings; each tampering is found
+    expect(envelope.checkEnvelope(env)).to.deep.equal([]);
+    const tampered = (change) => { const e = JSON.parse(JSON.stringify(env)); change(e); return envelope.checkEnvelope(e).map((f) => f.what); };
+    expect(tampered((e) => { e.delivery.deliveredText = e.delivery.deliveredText.replace("1250", "1251"); })).to.include.members(["envelopeHash", "delivery.deliveredHash", "delivery.canonicalText", "delivery.canonicalHash"]);
+    expect(tampered((e) => { e.work.contentKey = ethers.id("other"); })).to.include.members(["envelopeHash", "work.contentKey"]);
+    expect(tampered((e) => { e.work.tender.submissionId = "2"; })).to.include.members(["work.workId"]);
+    expect(tampered((e) => { e.usage.input_tokens.origin = "public-counter"; })).to.include.members(["usage.input_tokens.origin"]);
+    expect(tampered((e) => { e.statements = []; })).to.include.members(["statements"]);
+    expect(tampered((e) => { e.verification.verdict = "accepted"; e.verification.checks.C3 = { ok: false }; })).to.include.members(["verification.verdict"]);
+    expect(tampered((e) => { e.supply.facts.push({ what: "key", status: "declared", value: "sk-abcdefghijklmnop" }); })).to.include.members(["secrets"]);
+    expect(() => make({ supply: { form: "magic" } })).to.throw("supply.form");
+    expect(() => make({ payment: { bounty: { asset: "native", amount: 1n, payer: demander, recipient: worker, state: "received" } } })).to.throw("payment.bounty.state");
+    expect(() => make({ availability: { access: "secret" } })).to.throw("availability.access");
+
+    // the recount from the content: consistent, a member of the set, the counts again, the units
+    const counters = { "stand-in@0": measure.standInCounter };
+    const r = recount({ envelope: env, content: { document: f1.document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters });
+    expect(r.findings).to.deep.equal([]);
+    expect(r.integrity).to.deep.equal([]);
+    expect(r.membership).to.include({ member: true, fixture: "dev-001", commitmentMatches: true, retired: false });
+    expect(r.evaluation.verdict).to.equal("accepted");
+    expect(r.counts).to.deep.equal({ input_tokens: usage.input_tokens.count, canonical_delivery_tokens: usage.canonical_delivery_tokens.count, counter: { name: "stand-in", revision: "0", standIn: true } });
+    expect(r.units).to.equal(measure.units(rule, { inputTokens: usage.input_tokens.count, canonicalDeliveryTokens: usage.canonical_delivery_tokens.count, accepted: true, counts: true }));
+    expect([r.counting, r.qualification]).to.deep.equal([{ countedBefore: false, counts: true, reason: null }, "qualified"]);
+    expect(r.reading.some((l) => l.includes("not a model's tokenizer"))).to.equal(true);
+    // the key counted before: a duplicate contribution, zero units, the facts kept
+    const dup = recount({ envelope: env, content: { document: f1.document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters, countedBefore: new Set([f1.contentKey.toLowerCase()]) });
+    expect([dup.counting.reason, dup.units, dup.qualification]).to.deep.equal(["duplicate-contribution", 0n, "not qualified"]);
+    // a retired fixture; a document that is no member of the set
+    const ret = recount({ envelope: env, content: { document: f1.document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters, retired: new Set([f1.contentKey.toLowerCase()]) });
+    expect([ret.counting.reason, ret.findings.map((f) => f.what)]).to.deep.equal(["retired-fixture", ["retired"]]);
+    const stranger = make({ document: "Another document entirely" });
+    const notMember = recount({ envelope: stranger, content: { document: "Another document entirely", inputText }, spec, rule, set: devSet, counters });
+    expect(notMember.membership.member).to.equal(false);
+    expect(notMember.counting.reason).to.equal("not-a-task-unit");
+    expect(notMember.findings.map((f) => f.what)).to.include("membership");
+    // the content differs from what the envelope names: the key, the verdict and the counts are findings
+    const other = recount({ envelope: env, content: { document: devSet.fixtures[1].document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters });
+    expect(other.findings.map((f) => f.what)).to.include.members(["contentKey from the document", "taskDescription.document", "verdict"]);
+    expect(other.qualification).to.equal("differs");
+    // the counter the envelope names is not at hand, or the document: unauditable, qualification withheld
+    const noCounter = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters: {} });
+    expect([noCounter.missing, noCounter.counts, noCounter.qualification]).to.deep.equal([["counter stand-in@0"], null, "unauditable: withheld"]);
+    const noDocument = recount({ envelope: env, content: {}, spec, rule, set: devSet, counters });
+    expect(noDocument.missing).to.include("document");
+    expect(noDocument.qualification).to.equal("unauditable: withheld");
+    // a reference the set did not commit to
+    const wrongRef = recount({ envelope: env, content: { document: f1.document, reference: { ...f1.reference, amount: 1 }, inputText }, spec, rule, set: devSet, counters });
+    expect(wrongRef.membership.commitmentMatches).to.equal(false);
+    expect(wrongRef.findings.map((f) => f.what)).to.include("reference commitment of dev-001");
+  });
+});

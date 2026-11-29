@@ -1,11 +1,12 @@
 # Round R3 on Finchain Sepolia: the design
 
-Status: **design, release 0.2.5. Not an operation package: nothing in it is run, deployed, signed
-or sent.** The direction is the owner's, adopted on 2026-11-29 on the advisor's recommendations
-(`decisions.md` A89); the choices of form that the direction leaves open are this repository's,
-marked P85 to P91, each in force once ruled. The operation package of the round is written when
-its third party is known, from this design and the tools of release 0.2.6, and is reviewed before
-any of its steps is taken.
+Status: **design, release 0.2.5, with the tools built in release 0.2.6 and the corrections of the
+advisor's review of 0.2.5 applied (`decisions.md` 28). Not an operation package: nothing in it is
+run, deployed, signed or sent.** The direction is the owner's, adopted on 2026-11-29 on the
+advisor's recommendations (`decisions.md` A89); the choices of form that the direction leaves open
+are this repository's, marked P85 to P91 and P98, each in force once ruled. The operation package
+of the round is written when its third party is known, from this design and the tools of release
+0.2.6, and is reviewed before any of its steps is taken.
 
 ## 1. What the round shows, and what it does not
 
@@ -65,14 +66,22 @@ round file of its own, `deployments/finchain-sepolia-r3.round.json`, schema
   (`0845e85c7a7555fdbb30c798b5491ed57d1343fbb80ef351b7185368b5a69804`) and by the ledger's address;
 - gives the round's own environment and labels (`public-testnet`, `third-party-pilot`,
   `third-party-integration`), which the records and the reader take in place of the manifest's;
-- names the epochs of the round, the parameter version and the budget it expects in them, and the
-  parties with the operator each is to be declared under;
+- names the epochs of the round, the parties with the operator each is to be declared under, and
+  the parameter version it expects in those epochs with every one of its values and the SHA-256 of
+  their canonical text - a version number and a budget alone do not tell a version from one
+  registered later under the same number with other values;
 - holds the steward's scope of section 7.
 
 The same ledger used again is not written as a deployment that supersedes itself: the round file
-is a view of the deployment, not a manifest. The client of release 0.2.6 takes it with `--round`
-on `status`, `verify`, `audit`, `work` and `bridge`, refuses it when the manifest given is not the
-one it binds, and the hosted workflow gets the same input.
+is a view of the deployment, not a manifest. The client of release 0.2.6 takes it with `--round` on
+`status`, `verify`, `audit`, `work`, `bridge`, `round-check` and `tender`, refuses it when the
+manifest given is not the one it binds, and the hosted workflow gets the same input
+(`ledger-v2.md` 13.3). The labels describe where the round's configuration comes from and nothing
+else: the operator of a party, the relation of two parties and the eligibility of a receipt are
+the chain's, read from it, and every record under a round says so. The committed file
+(`deployments/finchain-sepolia-r3.round.json`) binds the deployment and version 2's values and
+leaves the parties, the epochs and the tender null for the operation package to fill in; the
+check of a draft says what is missing instead of guessing.
 
 ## 4. The budget: computed first, reset only if needed
 
@@ -108,16 +117,27 @@ An admission and an operator declaration take effect from the epoch after the tr
 makes them (`setAdmission`, `declareOperator`: `nextEpoch()`), so two transactions on either side
 of an epoch's end take effect in different epochs. `pouw verify` checks the deployment - code,
 sources, clock, modules, guards - and none of the round's new state. Before the round's first
-work, a read-only check at a finalized block (`pouw round-check`, release 0.2.6) establishes:
+work, a read-only check at a finalized block (`pouw round-check`, release 0.2.6) establishes, in
+two phases:
 
-- the third party admitted, and declared under operator 2, for every epoch of the round;
-- the demander admitted, and declared under operator 1, for those epochs;
-- the parameter version and the budget of those epochs those the round file names;
-- the tender: its owner the demander, its acceptance authority as section 6 sets it, its asset the
-  native one and its bounty at least the parameter version's minimum (0.0001 ETH in version 2);
-- that no party's operator is the same as another's where the round needs them to differ.
+- the `ready` phase, before the tender is made: the third party admitted, and declared under
+  operator 2, for every epoch of the round; the demander admitted, and declared under operator 1,
+  for those epochs; the parameter version of those epochs the round file's, with every value, and
+  the budget read; the steward the round's and recording not paused; that no party's operator is
+  the same as another's where the round needs them to differ;
+- the `tender` phase, after the tender is minted and funded, against its real id: its owner the
+  demander, its acceptance authority as section 6 sets it, its asset the native one, its bounty at
+  least the parameter version's minimum (0.0001 ETH in version 2), its deadlines not before the
+  round's last epoch, its escrow holding the bounty, its submissions the worker's if any, and -
+  once accepted - whether the bounty was paid or credited and whether the ledger has the receipt.
 
-Its record carries the block, read once, as the permit check's does.
+Everything is read at one finalized block and the block's hash is asked for again after the last
+read. For an epoch that has begun the state is the state in force; for an epoch that has not, it
+is what the policy's log had registered for it at the block - a plan, which a later transaction of
+the steward can change until the epoch begins; a run that sends checks the state again when it
+sends. A state that does not hold, a history that could not be replayed in full and a read the
+endpoint could not serve are reported apart (exit 2, 5 and 4). Its record carries the block, read
+once, as the permit check's does (`ledger-v2.md` 13.3).
 
 ## 6. The tender, and what its receipt will say (P89)
 
@@ -132,10 +152,17 @@ submission whose hash matches the demander's committed answer, as in the busines
 2026-11-13; it shows a machine settlement, and needs a task whose answer the third party can
 produce. The operation package says which.
 
-The third party has no command for its side of a tender today: `scripts/round.js` drives both sides
-for two wallets one operator holds. Release 0.2.6 adds the worker's side - read the tender, submit
-a fulfilment, read the settlement and the payment - and the demander's - mint, fund, accept - as
-commands of the client.
+Before release 0.2.6 the third party had no command for its side of a tender: `scripts/round.js`
+drove both sides for two wallets one operator holds. Release 0.2.6 adds both sides as commands of
+the client (`ledger-v2.md` 13.3): the demander's `pouw tender mint` and `fund`, the worker's
+`pouw tender submit`, the demander's `pouw tender accept`, and `pouw tender read` for anyone. Each
+step finds where the tender stands and sends nothing that is done, and only the worker's own
+submission is ever looked for. Accepted and paid are two facts: `accept` and `read` say whether the
+bounty went to the worker's address or was credited in the contract because the address did not
+take it, from the contract's events and its credit balance. A test tender allows one completion,
+so a pending submission by a stranger holds its one slot until it is judged or released; the
+operation package has the demander reject such a submission before the worker submits, and the
+check lists it as `other` (P98).
 
 What the G1 receipt will say is observed, not presumed. The ledger calls it `declared-related`
 when the worker's operator is the demander's or the judge's (`GenesisLedgerV2._judgeG1`). With the
@@ -182,17 +209,22 @@ windows and the finalized block decide.
 
 ## 10. The acceptance table, proposed
 
-| Row | What is accepted | On what evidence |
-| --- | --- | --- |
-| C1 | The parties | the round check: the third party and the demander admitted and declared under operators 2 and 1 for the round's epochs; the round file's binding to the manifest |
-| C2 | The third party's control | its address made on its own machine, its key never held by the operator; its transactions sent from its account by the reference client it ran; the funding of its gas, if any, recorded |
-| C3 | The G0 jobs | the third party's receipts in two epochs, the second recomputing the first, each with its run record from the third party's machine |
-| C4 | The tender | minted, funded, delivered, accepted and paid on chain; the bounty arriving in the third party's account |
-| C5 | The G1 receipt | confirmed by the demander; the worker of record the third party; the relation and eligibility as the ledger gave them, with the judge's operator read before |
-| C6 | No double entry | a job run again finds its receipt and sends nothing |
-| C7 | The figures | the ledger's and the audits' allocation, with the third party under operator 2 |
-| C8 | The audits | E05 and the hosted runner, `--require-sealed`, agreeing; the third party's own audit, if made, agreeing, and named as the worker's |
-| C9 | The steward | every steward transaction of the round listed with its hash; the third party's statement that it was told the steward's powers |
+Each row says whether the round executes it, inherits it from round R2b, or does not execute it;
+the operation package keeps the three apart in its own table.
+
+| Row | What is accepted | On what evidence | Executed, inherited or not executed |
+| --- | --- | --- | --- |
+| C1 | The parties | the `ready` phase of the round check: the third party and the demander admitted and declared under operators 2 and 1 for the round's epochs, the parameter values hashed, the steward the round's; the round file's binding to the manifest | executed (`round-check`, L67, L68) |
+| C2 | The third party's control | its address made on its own machine, its key never held by the operator; its transactions sent from its account by the reference client it ran; the funding of its gas, if any, recorded | executed; the client's records name the sending key and say nothing about which program decided |
+| C3 | The G0 jobs | the third party's receipts in two epochs, the second recomputing the first, each with its run record from the third party's machine | executed (`work --round`) |
+| C4 | The tender | minted, funded, delivered, accepted on chain, and the bounty paid to the third party's address - or credited, which the record says and the round does not count as paid; the `tender` phase of the check | executed (`tender`, L69) |
+| C5 | The G1 receipt | confirmed by the demander; the worker of record the third party; the relation and eligibility as the ledger gave them, with the judge's operator read before | executed (`bridge --round`) |
+| C6 | No double entry | a job run again, and each tender step run again, finds what is done and sends nothing | executed (L69; the client's existing rule for `work` and `bridge`) |
+| C7 | The figures | the ledger's and the audits' allocation, with the third party under operator 2 | executed (`audit --round`, L70) |
+| C8 | The audits | E05 and the hosted runner, `--require-sealed`, agreeing; the third party's own audit, if made, agreeing, and named as the worker's | executed (the workflow's `round` input) |
+| C9 | The steward | every steward transaction of the round listed with its hash; the third party's statement that it was told the steward's powers | executed; the scope in the round file |
+| - | The deployment's code, sources, clock, modules and guards | `pouw verify` of round R2b and of this round | inherited from round R2b and read again under the round |
+| - | The failure drills of the matrix on Sepolia | - | not executed in this round (`roadmap.md` 3 names them for R3; they are scheduled apart) |
 
 ## 11. What is decided and what is proposed
 

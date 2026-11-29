@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:economics/1/operating-report",
+  "title": "Operating report, version 1",
+  "description": "One entity, one period: the service operating ledger, the contribution ledger and the incentive ledger with per-work-type sub-ledgers, the fixed outputs, the funding kept apart, and the nature of every figure's source. A missing figure is missing, never zero. See consolidation.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "entity",
+    "period",
+    "currency",
+    "byWorkType",
+    "serviceOperatingLedger",
+    "contributionLedger",
+    "incentiveLedger",
+    "outputs",
+    "funding",
+    "keptApart",
+    "sources",
+    "missing"
+  ],
+  "properties": {
+    "schema": {
+      "const": "finchain-pouw.economics.operating-report/1"
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "operator"
+      ],
+      "properties": {
+        "operator": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      }
+    },
+    "currency": {
+      "type": "string",
+      "description": "the management unit of the report; no claim that the chain has such an asset"
+    },
+    "byWorkType": {
+      "type": "object"
+    },
+    "serviceOperatingLedger": {
+      "type": "object"
+    },
+    "contributionLedger": {
+      "type": "object"
+    },
+    "incentiveLedger": {
+      "type": "object"
+    },
+    "outputs": {
+      "type": "object",
+      "required": [
+        "qualifiedDeliveryRate",
+        "deliveryTime",
+        "retryCost",
+        "fullCostPerQualifiedDelivery",
+        "marginalContribution",
+        "serviceOperatingProfit",
+        "cashAvailable",
+        "subsidyDependence"
+      ]
+    },
+    "funding": {
+      "type": "object",
+      "required": [
+        "customerRevenue",
+        "projectProcurement",
+        "holderCapital",
+        "startupSubsidy"
+      ]
+    },
+    "keptApart": {
+      "type": "object",
+      "required": [
+        "apiCreditBought",
+        "apiCreditConsumed",
+        "gpuPurchase",
+        "gpuDepreciation",
+        "bondPrincipal",
+        "bondCarrying",
+        "platformTokenProceeds",
+        "platformTokenHeld"
+      ]
+    },
+    "sources": {
+      "type": "object"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reading": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
