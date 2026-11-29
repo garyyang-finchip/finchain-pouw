@@ -1,0 +1,310 @@
+{
+  "schema": "finchain-pouw.ledger-v2.audit/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "policy": "0x4706599ee07452A4d102139411dA5796D6D8940f",
+  "domain": "0x3727d18380a10ef47a6f1c1a2e7e1223ae58567c9f5e9c4a9ad4ac41b633bbdf",
+  "factDomain": "0x1c242d804a94e5f064fa0426b360b7b286091f67011fd1852faf5f57063e0abe",
+  "epoch": "1",
+  "epochStart": "1795930200",
+  "epochEnd": "1795937400",
+  "snapshot": {
+    "number": 762108,
+    "hash": "0x93e5ce680638365ef5b5d0c7000587493e887132b48c7be28a012757f81a9fe8",
+    "timestamp": "1795938888"
+  },
+  "snapshotTag": "finalized",
+  "snapshotFinality": "finalized",
+  "observedAt": "2026-11-29T08:15:53.389Z",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-11-29T08:15:54.767Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.2.3"
+  },
+  "ok": true,
+  "agrees": true,
+  "complete": true,
+  "findings": [],
+  "undecided": [],
+  "mode": "standard",
+  "paramsVersion": 2,
+  "params": {
+    "activeFromEpoch": "1",
+    "budgetBase": "1000000000000000000000",
+    "halvingInterval": "8",
+    "splitG0Bps": "1000",
+    "workerCapBps": "2500",
+    "minBountyWei": "100000000000000",
+    "maxSubsidizedPerDemander": "3",
+    "maxSubsidizedPerPair": "1",
+    "subsidizeDeclaredRelated": false,
+    "operatorCapBps": "5000"
+  },
+  "budget": "1000000000000000000000",
+  "pools": {
+    "g0": "100000000000000000000",
+    "g1": "900000000000000000000"
+  },
+  "seed": "0x8650bc31f99715cde05dddd864a64616e2148198af44d520ae6a2b6244fced18",
+  "digest": "0x344ace2ded7ea8e18e105be6e4ce11364181a04d1a9a7211f958fb79cf212991",
+  "receiptCount": "2",
+  "measured": {
+    "g0": "20",
+    "g1": "0"
+  },
+  "subsidized": {
+    "g0": "20",
+    "g1": "0"
+  },
+  "subject": "0xc40e76a321cb5be5600e815bd789286cb2490d906c71ccd409e25d27c49c0985",
+  "sealed": true,
+  "closeRecord": {
+    "present": true,
+    "block": 761775,
+    "blockTimestamp": "1795938222",
+    "txHash": "0x40c47ae61189ee027f6eab7f2df7c0247771802e417bbed70b1b97e1586e612a",
+    "logIndex": 0
+  },
+  "allocated": "50000000000000000000",
+  "unallocated": "950000000000000000000",
+  "tableHash": "0x1be732818d713b76ae6402fcdcb2a891ed5ad8abf2a5f41480f69d34b66c2d55",
+  "table": [
+    {
+      "worker": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+      "operator": 1,
+      "admitted": true,
+      "receipts": 1,
+      "measured": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "subsidized": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "allocation": "25000000000000000000",
+      "allocationG0": "25000000000000000000",
+      "allocationG1": "0"
+    },
+    {
+      "worker": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+      "operator": 1,
+      "admitted": true,
+      "receipts": 1,
+      "measured": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "subsidized": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "allocation": "25000000000000000000",
+      "allocationG0": "25000000000000000000",
+      "allocationG1": "0"
+    }
+  ],
+  "operators": [
+    {
+      "operator": 1,
+      "addresses": [
+        "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+        "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1"
+      ],
+      "subsidized": {
+        "g0": "20",
+        "g1": "0"
+      },
+      "share": {
+        "g0": "50000000000000000000",
+        "g1": "0"
+      },
+      "capped": {
+        "g0": true,
+        "g1": false
+      },
+      "allocated": {
+        "g0": "50000000000000000000",
+        "g1": "0"
+      },
+      "allocation": "50000000000000000000"
+    }
+  ],
+  "undeclaredAddresses": 0,
+  "entries": {
+    "direct": 0,
+    "delegated": 2,
+    "byTransaction": {
+      "the-entry": 2
+    },
+    "byPermitEvidence": {
+      "permit-in-the-transaction": 2
+    },
+    "bySignatureEvidence": {
+      "contract-account-not-asked-again": 2
+    }
+  },
+  "permits": {
+    "supplied": [],
+    "foreign": [],
+    "unusable": []
+  },
+  "guards": [
+    {
+      "account": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+      "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+      "version": "1",
+      "fromEpoch": "0",
+      "codeHash": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3",
+      "codeAtBlock": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    },
+    {
+      "account": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+      "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+      "version": "1",
+      "fromEpoch": "0",
+      "codeHash": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3",
+      "codeAtBlock": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    }
+  ],
+  "facts": {
+    "recorded": 0,
+    "byEvidence": {
+      "derived-from-the-source": 2
+    }
+  },
+  "g1": {
+    "receipts": 0,
+    "subsidized": 0,
+    "byRelation": {},
+    "bySettlement": {},
+    "subsidizedByRelation": {},
+    "subsidizedBySettlement": {},
+    "byAuthorityEvidence": {},
+    "withFactRecorded": 0
+  },
+  "observations": [],
+  "receipts": [
+    {
+      "id": "4",
+      "pool": "g0",
+      "profileId": "0xdec3f522528aaf6d1777efe39ac7f7af94d70b92afe7a9f5cafe60a2fead6a4a",
+      "worker": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+      "counterparty": "0x0000000000000000000000000000000000000000",
+      "operator": 1,
+      "role": "unclassified",
+      "unit": "none",
+      "contentKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "workId": "0x74f235b23851029a2278f3b2afb7f6b53bc62aa8ea6e72b40a284d7c18a7a728",
+      "contributionId": "0xeae5dde36c0b14921912bb8bfc38dd8d73002ac2ba3c734a19c89c0d240a4d36",
+      "verdict": "accepted",
+      "eligibility": "eligible",
+      "relation": "none-found",
+      "gmuMeasured": "10",
+      "gmuSubsidized": "10",
+      "duplicateOf": "0",
+      "blockNumber": 758805,
+      "txHash": "0x98f66bfed4eebe34ce380c1017f86f4730040d730471575fae4a4928ce074f35",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "delegated",
+        "participant": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+        "sender": "0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92",
+        "origin": "0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92",
+        "authorization": "0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73",
+        "transaction": "the-entry",
+        "accountHasCodeAtBlock": true,
+        "guard": {
+          "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+          "version": "1",
+          "fromEpoch": "0"
+        },
+        "permit": {
+          "evidence": "permit-in-the-transaction",
+          "account": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+          "delegate": "0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92",
+          "scope": "3",
+          "notBeforeEpoch": "0",
+          "notAfterEpoch": "2",
+          "nonce": "0",
+          "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+          "guardBindingVersion": "1",
+          "accountAtUse": "with-code"
+        },
+        "signature": "contract-account-not-asked-again"
+      }
+    },
+    {
+      "id": "5",
+      "pool": "g0",
+      "profileId": "0xdec3f522528aaf6d1777efe39ac7f7af94d70b92afe7a9f5cafe60a2fead6a4a",
+      "worker": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+      "counterparty": "0x0000000000000000000000000000000000000000",
+      "operator": 1,
+      "role": "unclassified",
+      "unit": "none",
+      "contentKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "workId": "0x770e0e55f03e00c3b69ff184ca5876b54e905ca980f128ddbad5ed81b923e453",
+      "contributionId": "0x9a0258589500d4427bb582d89a4c05f15f9ee69c409db16c540e9cbe931f49da",
+      "verdict": "accepted",
+      "eligibility": "eligible",
+      "relation": "none-found",
+      "gmuMeasured": "10",
+      "gmuSubsidized": "10",
+      "duplicateOf": "0",
+      "blockNumber": 758869,
+      "txHash": "0xa6a7c3ee010677f569f215bf8f7657e9cdbad7680b29b27b2f44072478ed312a",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "delegated",
+        "participant": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+        "sender": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+        "origin": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+        "authorization": "0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c",
+        "transaction": "the-entry",
+        "accountHasCodeAtBlock": true,
+        "guard": {
+          "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+          "version": "1",
+          "fromEpoch": "0"
+        },
+        "permit": {
+          "evidence": "permit-in-the-transaction",
+          "account": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+          "delegate": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+          "scope": "1",
+          "notBeforeEpoch": "0",
+          "notAfterEpoch": "2",
+          "nonce": "0",
+          "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+          "guardBindingVersion": "1",
+          "accountAtUse": "with-code"
+        },
+        "signature": "contract-account-not-asked-again"
+      }
+    }
+  ],
+  "reading": [
+    "Test points are the value of a function of the ledger; nothing was issued, credited or made claimable.",
+    "An accepted receipt of the audit function shows a present address and a conforming submission, not an amount of computation.",
+    "relation none-found means no declared relation, not independence. The operator cap binds the addresses that the policy attributes to one declared operator; it does not find a party that declares several operators, or none.",
+    "A settled tender is evidence of a settlement confirmed by its owner or under its owner's permit, not of independent demand.",
+    "A receipt entered through a delegate names the digest of a permit. Where the delegate's own transaction is the entry's call, the permit is read from that call and the whole call is held to the receipt; where the call went through another contract and the permit was given to this run, the record holds the given permit against the receipt; otherwise the record holds the digest and nothing about the permit.",
+    "The ledger asked a contract account for its signature when the receipt was recorded; this run did not ask again. Whether an account had code at that moment is not in the block that was read: which of the ledger's two rules a permit passed is inferred from the permit and the frozen rules - a permit without a guard passes for an account without code only, one with a guard for an account with code only - and the account's code at the snapshot is reported beside it and decides nothing.",
+    "A receipt listed under undecided was not re-decided: its work is of a function or a module this client does not read. Its recorded status is in the totals as recorded, and complete is false. complete says that the work of every receipt was re-decided within what this client reads; it does not say that the authorization behind each receipt was shown, which each receipt's entry says for itself.",
+    "The ledger reads a tender as it stands when it is confirmed; observations list what the tender's log shows about the moment it settled.",
+    "The tender's log shows the authority that was registered before an acceptance. It does not establish who carried out a verification; where the authority changed in the acceptance's own transaction the record says evidence-insufficient and concludes nothing about a party.",
+    "A work fact is what anyone had the module read from a settled tender; it is no receipt, and it counts nothing.",
+    "Everything was read at the one block named in snapshot; sealed and closeRecord are as of that block.",
+    "Every party of this deployment belongs to one operator: the deployment as a whole is a controlled self-test, whatever the mode of an epoch."
+  ],
+  "resultHash": "61fd8d59c5840d0fd6de4db688dd6a5bd9f55ead7139672bde89d6a86a062b66",
+  "reportHash": "e8824c2fc782ad2e8c7c5bf09dde709ec742ecaf907d6d312c6717d73d429498"
+}

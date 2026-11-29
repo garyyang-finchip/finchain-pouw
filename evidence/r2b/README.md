@@ -6,9 +6,10 @@ under permits their owners sign. Records are labelled `public-testnet`, `control
 `cell-account-integration`.
 
 This file is the index. It says what each record is and where it came from, and gives every file's
-SHA-256. **The round is in progress: ledger v2 is deployed and verified, and both permits are
-signed; no work has been sent under them, and no epoch has begun.** Records are added as each step
-of the operation package is taken; none is replaced.
+SHA-256. **The round's run is done: ledger v2 was deployed and verified, both permits were signed,
+and epochs 0 and 1 were worked through the delegates, sealed and audited (MATCH). The hosted
+runner's verification and audits (step 9) are still to come, and the round is not accepted.**
+Records are added as each step of the operation package is taken; none is replaced.
 
 ## 1. The preflight, 2026-11-28 (`preflight-20261128/`)
 
@@ -100,6 +101,8 @@ signature, and no FOGA service was stopped or restarted.
 | File | What it is |
 | --- | --- |
 | `verify-and-unsigned-permits.transcript.txt` | the owner's terminal on E05: the endpoint reading, the verification with its 53 checks, and the two unsigned permits made |
+| `chain-reading-20261128T145301Z.json` | `finchain-pouw.chain-reading/1`: the endpoint reading of that terminal, finalized block 730812, 1,284 s behind the latest |
+| `verify-20261128T145301Z.json` | `finchain-pouw.ledger-v2.deployment-check/1`: the verification, `ok`, the six contracts' code and the 53 checks at finalized block 730812 |
 | `permit-og.unsigned.json`, `permit-cell-b.unsigned.json` | `finchain-pouw.signed-statement/1`, each with its typed data and digest and no signature: what was reviewed before signing |
 | `og-signing.transcript.txt` | the owner's terminal on E06: a clone at `3c48477` apart from the FOGA services, the address check, the signature, the check of digest and signer, the record's SHA-256 and the record |
 | `permit-og.json` | the OG's permit, signed |
@@ -110,15 +113,79 @@ signature, and no FOGA service was stopped or restarted.
 
 Each JSON record here was rebuilt from the output pasted from its host and equals, byte for byte,
 the SHA-256 computed there, which each transcript shows. The JSON records of the endpoint reading
-and of the verification are added with the records of the run; their SHA-256 on E05 is in
-`verify-and-unsigned-permits.transcript.txt`:
+and of the verification, `chain-reading-20261128T145301Z.json` (`finchain-pouw.chain-reading/1`)
+and `verify-20261128T145301Z.json` (`finchain-pouw.ledger-v2.deployment-check/1`, `ok`, 53 checks
+at finalized block 730812), were pasted on 2026-11-29 and added with the records of the run; their
+SHA-256 on E05 is in `verify-and-unsigned-permits.transcript.txt`.
+
+## 5. The run, 2026-11-29 (`run-20261129/`)
+
+All on E05, from the repository at `b00ed1c`, whose code is that of `3c48477`; times are UTC+8.
+
+| When | Step | What the chain and the records show |
+| --- | --- | --- |
+| 11:55 | 4, the permits | The finalized block 754189 (03:30:50Z) past the genesis. The three checks at it - the OG's for submit-g0 and confirm-tender, cell-b's for submit-g0 - each `ACCEPTED` in epoch 0: the account with code, the signature key the owner wallet, the guard at binding 1 allowing it. Each names the SHA-256 of the signed permit it read, `4ca1abdc...` and `87d82dfd...` |
+| 11:56 to 12:05 | 5, epoch 0 | Both funds checks COVERED by `getL1FeeUpperBound`, with the delegates' balances. The OG's audit job: `openEpoch` and `submitG0For`, blocks 754951 and 755035, receipt 1. cell-b's: block 755090, receipt 2. The OG's confirmation of tender 5, submission 1: block 755162, receipt 3, cell-b's account as worker, `declared-related`, `delivered-before-genesis`, 50 GMU measured and none subsidized. The OG's job again (B5): `alreadyRecorded`, receipt 1 and the contribution id of the first run, no transaction |
+| 14:02 to 14:09 | 6, epoch 1 | The finalized block 758034 (05:39:00Z) past the end of epoch 0; both funds checks COVERED. Each run first recomputed epoch 0 at the finalized block - 3 receipts, agreeing and complete, the table hash of the audit of epoch 0. The OG's: `openEpoch` and `submitG0For`, blocks 758763 and 758805, receipt 4. cell-b's: block 758869, receipt 5 |
+| 15:48 | 7, the seals | The steward's `seal 0`, block 761694, and `seal 1`, block 761775, each confirmed |
+| 16:16 | 7, the audits | At finalized block 762108, which holds both: `audit 0` and `audit 1` with `--require-sealed`, each MATCH, `ok`, agreeing, complete and sealed, no finding and nothing undecided |
+
+The close record of epoch 0 is in block 758763, in the transaction of the OG's `openEpoch` of
+epoch 1: the ledger seals the epoch before when it opens an epoch, if that one is not sealed yet.
+The steward's `seal 0` came after it, found epoch 0 sealed and recorded nothing; the close record of
+epoch 1 is the steward's `seal 1`. Each audit names its own close record.
+
+| Epoch | Mode | Receipts | GMU measured G0 / G1 | GMU subsidized G0 / G1 | Each cell | Allocated | Unallocated |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | controlled-self-test | 3: two audit jobs, one confirmation, all delegated | 20 / 50 | 20 / 0 | 10 GMU in G0; 25 points | 50 of 1000 | 950 |
+| 1 | standard | 2: two audit jobs, delegated | 20 / 0 | 20 / 0 | 10 GMU in G0; 25 points | 50 of 1000 | 950 |
+
+These are the figures that section 7 of the operation package expects. In both audits every entry
+is `delegated`: its participant the cell's account, its sender and origin the cell's delegate, its
+authorization the digest of the cell's permit, the guard
+`0x898644471a222Fd8EDd6aaB54476dE37ACE3a730` at binding 1, the operator 1; the table hash is
+`0x1be732818d713b76ae6402fcdcb2a891ed5ad8abf2a5f41480f69d34b66c2d55` in both. The OG's delegate
+sent nonces 0 to 4 and cell-b's nonces 0 and 1; the FOGA nodes' keys sent nothing.
+
+| File | What it is |
+| --- | --- |
+| `permit-checks.transcript.txt` | the owner's terminal: the variables, the endpoint reading past the genesis, the three permit checks |
+| `permit-check-og-submit.json`, `permit-check-og-confirm.json`, `permit-check-cell-b-submit.json` | `finchain-pouw.ledger-v2.permit-check/2`, one for each check |
+| `epoch-0.transcript.txt` | the owner's terminal: the status, the funds checks and the four commands of step 5 |
+| `funds-delegate-og-epoch0-20261129T035609Z.json`, `funds-delegate-cell-b-epoch0-20261129T035609Z.json` | `finchain-pouw.chain-reading/1` with each delegate's balance, before epoch 0's work |
+| `run-work-og-0.json`, `run-work-cell-b-0.json`, `run-bridge-og-0.json`, `run-work-og-0-repeat.json` | `finchain-pouw.ledger-v2.run/2`: the run records of step 5, the last the repeat of B5 |
+| `epoch-1.transcript.txt` | the owner's terminal: the endpoint reading past the end of epoch 0, the status, the funds checks and the two commands of step 6 |
+| `funds-delegate-og-epoch1-20261129T060309Z.json`, `funds-delegate-cell-b-epoch1-20261129T060309Z.json` | the funds checks before epoch 1's work |
+| `run-work-og-1.json`, `run-work-cell-b-1.json` | the run records of step 6, each with its recomputation of epoch 0 |
+| `seal-and-audit.transcript.txt` | the owner's terminal: a first attempt at the seals that stopped before reading a key, the seals, the endpoint reading past them, the two audits |
+| `audit-epoch-0.json`, `audit-epoch-1.json` | `finchain-pouw.ledger-v2.audit/1` with `--require-sealed`, at finalized block 762108 |
+
+Each JSON record here was rebuilt from the output pasted from E05 and equals, byte for byte, the
+SHA-256 computed there:
 
 ```
-35119d8c1250565c4e4b1ddcf828d7276abdff2fa623c8d87830f2e4c39956cd  chain-reading-20261128T145301Z.json
-5930e363d7777680654c3c59a80d61887daed340db21898dd466c8c269c2924b  verify-20261128T145301Z.json
+92fc391f6c5165c53903aa819910b6ab83b1bde5fbee6bddd289b91643a53ef5  permit-check-og-submit.json
+78f45683fbf9211c1a1fbd5be66c228490508a1690fd57faa258fe9fdecca7e5  permit-check-og-confirm.json
+d156bed633b57b463e718a06c13e9ba29f86b03b3f8c6702fac320128b957297  permit-check-cell-b-submit.json
+d2f283875304a47559f1a85a652a4acea77c92a1c98cb67bcc71b489a0d72ed5  funds-delegate-og-epoch0-20261129T035609Z.json
+b8d6ae7357b3e290b1c238fad43793cfca7b24864492d19c72fe55d66ed446c4  funds-delegate-cell-b-epoch0-20261129T035609Z.json
+c6a45e6774143f312444d9a459f57d9a4636b0d3cdf4a800826e24ef05b5bd42  funds-delegate-og-epoch1-20261129T060309Z.json
+26795244b5050f24a6d81a512d9dc9025019fd84e856639c966bdac67caf2d8d  funds-delegate-cell-b-epoch1-20261129T060309Z.json
+74199dfef2fe3d04584b87f94f3f4f7942fe76331a78549630d4af5a58a6973b  run-work-og-0.json
+53467f363f71ae8e5c5886fca59776ca7409512f9b58c99512ed6b07b2c790d2  run-work-cell-b-0.json
+5eefed7a06fdf47aceae9ec8c431690e1caa2c9542a99855a5bffd3ad990a3f8  run-bridge-og-0.json
+e9619d217e602b7c345b4d2328289ec08ff7e62927b0b66114cf608442268049  run-work-og-0-repeat.json
+f84aab1082cc8b2670ef106ffbe5ede34286b34297403ed30fff75611cfa8e52  run-work-og-1.json
+d2a915481d22eacda4e66a0b949604e638ecc4a84954069d48393ed753b3bb98  run-work-cell-b-1.json
+f019f0e4bc877149eb4f133f2b5924e25a6677c6fc6d5964c1a567660597ccb9  audit-epoch-0.json
+33ea79e4ec0e1fa28a80e7beecc437f8afe62268d9872db45b54a1401eb9c8cc  audit-epoch-1.json
 ```
 
-## 5. Every file's SHA-256
+Rows B1 to B7 of the operation package's acceptance table name evidence that is now in this
+directory and the ones before it; row B8 is the hosted runner's. Whether the round is accepted is
+for the advisor's review and the owner's adoption; this file records what was run.
+
+## 6. Every file's SHA-256
 
 ```
 b6680c516efe76b372b7ff59a4ae1ed40ae8747ed96a7d092ecc7e7b458c8580  deploy-20261128/deploy-run.transcript.txt
@@ -133,12 +200,14 @@ dbe595c83b8fc11e332129a715f9c274b60afc3b261006750575fcbdd574f72e  deploy-2026112
 d5f52cc722e130c263f6bf6ab6b209a8a865780d64ea24b27f0f8ba3e481523d  deploy-reviewed-r2b.sh
 407ebb017934e3e7d16cb40af2bf70419ba38638aece74a54acbeef807e9bbe8  permits-20261128/cell-b-key-location.transcript.txt
 af601b03df62121d6c362103222c916a540815f3aa7ab65b14393249582f7609  permits-20261128/cell-b-signing.transcript.txt
+35119d8c1250565c4e4b1ddcf828d7276abdff2fa623c8d87830f2e4c39956cd  permits-20261128/chain-reading-20261128T145301Z.json
 3351a38c0d20a31e7cb45d80b98cf45c14e27950b83601fcfa66348be1196637  permits-20261128/identity-check-signing-20261128T150031Z.json
 230d21c9f63a1b2dc909aeb75e139b6c6a7fce82ba884723223d8ceb75e8833e  permits-20261128/og-signing.transcript.txt
 87d82dfdecdf193d42f85273b9ca2aec95339bb09fde6328215893739218831e  permits-20261128/permit-cell-b.json
 1eb958c6c1e26383513563566ee4f018a3a10a827ff6fbd1e938b36f55afd38a  permits-20261128/permit-cell-b.unsigned.json
 4ca1abdc18e595296e99d54cf2076e42ed4430dbf1936717b26591c4b0202fea  permits-20261128/permit-og.json
 f6e0f74ff1c38b87dc6695129bb376b59f7a8147ed6834f29ddc46802fd036dc  permits-20261128/permit-og.unsigned.json
+5930e363d7777680654c3c59a80d61887daed340db21898dd466c8c269c2924b  permits-20261128/verify-20261128T145301Z.json
 673c011685465eef0db2347c1b5a09d5653fad725072ff6c2ccfab18f4f5740c  permits-20261128/verify-and-unsigned-permits.transcript.txt
 3be5d769c8f6302c786dfef109c987cae8d60832e56ddfe2c7609231f0ce555e  preflight-20261128/cell-probe.json
 c1b2471fbee6ee59bdc93d951ba8e2a71f36440a4dcf23aa4b1b2845df7515bf  preflight-20261128/chain-reading-preflight.json
@@ -151,4 +220,23 @@ dbf5ec42225f85c787d51b006057abe1be404e2c862c65534aeb9de23601bce4  preflight-2026
 dd9c64fffca2233abb86d150632f13fc9ddd879b00e52b6bab97fb8c3491005f  preflight-20261128/plan-20261129T0330Z.txt
 93e71197b81701f6a912ba892bc4a178481752033834188855462f21904bc3a8  preflight-20261128/plan-A.txt
 35171260401a11366bca965015a619a993c2bb8b118fa2a67b52861e0c58a73b  preflight-20261128/steward-funding.transcript.txt
+f019f0e4bc877149eb4f133f2b5924e25a6677c6fc6d5964c1a567660597ccb9  run-20261129/audit-epoch-0.json
+33ea79e4ec0e1fa28a80e7beecc437f8afe62268d9872db45b54a1401eb9c8cc  run-20261129/audit-epoch-1.json
+d7a8e9812f51cf706b153325a90dee33b93eebb2fa83b460c10d8b8087b909b2  run-20261129/epoch-0.transcript.txt
+c6094e238a95d3a1713342e1fbf7dee72f936a745ee675ff8de85a625ec78c85  run-20261129/epoch-1.transcript.txt
+b8d6ae7357b3e290b1c238fad43793cfca7b24864492d19c72fe55d66ed446c4  run-20261129/funds-delegate-cell-b-epoch0-20261129T035609Z.json
+26795244b5050f24a6d81a512d9dc9025019fd84e856639c966bdac67caf2d8d  run-20261129/funds-delegate-cell-b-epoch1-20261129T060309Z.json
+d2f283875304a47559f1a85a652a4acea77c92a1c98cb67bcc71b489a0d72ed5  run-20261129/funds-delegate-og-epoch0-20261129T035609Z.json
+c6a45e6774143f312444d9a459f57d9a4636b0d3cdf4a800826e24ef05b5bd42  run-20261129/funds-delegate-og-epoch1-20261129T060309Z.json
+d156bed633b57b463e718a06c13e9ba29f86b03b3f8c6702fac320128b957297  run-20261129/permit-check-cell-b-submit.json
+78f45683fbf9211c1a1fbd5be66c228490508a1690fd57faa258fe9fdecca7e5  run-20261129/permit-check-og-confirm.json
+92fc391f6c5165c53903aa819910b6ab83b1bde5fbee6bddd289b91643a53ef5  run-20261129/permit-check-og-submit.json
+00f7e8dd615e0377ba848a6f83cb50ab73078b6d0343e1339e6bd8fa23f3206c  run-20261129/permit-checks.transcript.txt
+5eefed7a06fdf47aceae9ec8c431690e1caa2c9542a99855a5bffd3ad990a3f8  run-20261129/run-bridge-og-0.json
+53467f363f71ae8e5c5886fca59776ca7409512f9b58c99512ed6b07b2c790d2  run-20261129/run-work-cell-b-0.json
+d2a915481d22eacda4e66a0b949604e638ecc4a84954069d48393ed753b3bb98  run-20261129/run-work-cell-b-1.json
+e9619d217e602b7c345b4d2328289ec08ff7e62927b0b66114cf608442268049  run-20261129/run-work-og-0-repeat.json
+74199dfef2fe3d04584b87f94f3f4f7942fe76331a78549630d4af5a58a6973b  run-20261129/run-work-og-0.json
+f84aab1082cc8b2670ef106ffbe5ede34286b34297403ed30fff75611cfa8e52  run-20261129/run-work-og-1.json
+d69eecc64bd9d37f8a4a8fbea139e15440b5e6e72b21a01548735a50c48385cb  run-20261129/seal-and-audit.transcript.txt
 ```

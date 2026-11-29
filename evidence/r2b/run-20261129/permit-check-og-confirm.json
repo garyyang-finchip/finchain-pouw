@@ -1,0 +1,75 @@
+{
+  "schema": "finchain-pouw.ledger-v2.permit-check/2",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-11-29T03:55:01.116Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.2.3"
+  },
+  "block": {
+    "number": 754189,
+    "hash": "0x4bb726c0bca2c410b5131b00ec37be342de599f4d6945b5d1cd8ccbb244196c7",
+    "timestamp": "1795923050",
+    "finality": "finalized",
+    "observedAt": "2026-11-29T03:55:00.605Z",
+    "hashRechecked": true
+  },
+  "epoch": "0",
+  "beforeGenesis": false,
+  "permit": {
+    "digest": "0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73",
+    "account": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+    "delegate": "0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92",
+    "scope": [
+      "submit-g0",
+      "confirm-tender"
+    ],
+    "notBeforeEpoch": "0",
+    "notAfterEpoch": "2",
+    "nonce": "0",
+    "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+    "guardBindingVersion": "1",
+    "signatureKey": "0x5Fee42D697975f6154164b29371c1c447F56fb4E",
+    "declaredSigner": "0x5Fee42D697975f6154164b29371c1c447F56fb4E",
+    "recordSha256": "4ca1abdc18e595296e99d54cf2076e42ed4430dbf1936717b26591c4b0202fea"
+  },
+  "sender": "0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92",
+  "operation": [
+    "confirm-tender"
+  ],
+  "accountHasCode": true,
+  "accepted": true,
+  "digestReturned": "0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73",
+  "refused": null,
+  "gasEstimate": "212425",
+  "gasEstimateUnavailable": null,
+  "guard": {
+    "account": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1",
+    "code": true,
+    "accountVersion": 3,
+    "presentedBindings": 1,
+    "clauses": 1,
+    "verdict": 1,
+    "aid": "0x2Bb91282D6E8B2Fd1a6f82d76fD0226086E39e42",
+    "aidReadable": true,
+    "aidState": 1,
+    "allows": true,
+    "reasons": []
+  },
+  "reading": [
+    "Read-only: no key was read and no transaction was sent. The permit was checked at the block named, as the ledger checks it when its delegate sends: the caller, the scope, the epochs, the nonce and the revocation, the account's signature (ERC-1271 for an account with code) and the guard, each under the ledger's own gas bound.",
+    "This is the path of the valid permit. The probe's measurement of the refusal of a foreign signature is another path and does not stand for it. A check is of its block: the chain can change after it, and the transaction is then decided by the ledger.",
+    "gasEstimate is the endpoint's estimate of the whole view call, asked with the block's number as the block parameter of eth_estimateGas, before the hash was asked for again; it is not the gas left to the callee. Where the endpoint gives none at that block, it is null and gasEstimateUnavailable says why; the check does not depend on it.",
+    "A read the endpoint could not serve at the block stops the check (exit 4) and is never recorded as the ledger's refusal; a refusal is the contract's own answer."
+  ],
+  "resultHash": "8bbbb93d70655392104db84ac96e7fdaea207aaf9df9eb4b13171094ebf174d8",
+  "reportHash": "7401a6c692f8fe16505a21d6476109dcdfacb8d78671eecc92cef1c498c4da2d"
+}

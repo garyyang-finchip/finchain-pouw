@@ -1,0 +1,46 @@
+# E05, 2026-11-29 14:02 to 14:09 UTC+8, as pasted by the owner, in a new terminal: the endpoint reading that shows the finalized block past the end of epoch 0 (block 758034, 05:39:00Z), the status, the funds checks of the two delegates, and the two commands of step 6. The prompt is written `$`.
+
+$ cd ~/finchip/finch/finchain-pouw
+$ O=out/finchain-sepolia-r2b; K=~/pouw-keys/finchain-sepolia-r2b
+$ PO=evidence/r2b/permits-20261128/permit-og.json; PC=evidence/r2b/permits-20261128/permit-cell-b.json
+$ node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T06:02:43.435Z
+  latest     block 758652, 2026-11-29T05:59:36Z
+  finalized  block 758034, 2026-11-29T05:39:00Z: 1236 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000007142166960271 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+$ T=$(date -u +%Y%m%dT%H%M%SZ)
+$ node client/pouw.js status --manifest $O/manifest.json
+$ node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92 --gas 4113185 --txs 5 --out $O/funds-delegate-og-epoch1-$T.json \
+ && node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E --gas 2709258 --txs 4 --out $O/funds-delegate-cell-b-epoch1-$T.json \
+ && node client/pouw.js work --epoch 1 --manifest $O/manifest.json --permit $PO --key-file $K/delegate-og.key --out $O/run-work-og-1.json \
+ && node client/pouw.js work --epoch 1 --manifest $O/manifest.json --permit $PC --key-file $K/delegate-cell-b.key --out $O/run-work-cell-b-1.json; echo "exit $?"
+finchain-sepolia-r2b (public-testnet, controlled-self-test, cell-account-integration) on chain 85422: ledger v2
+  ledger 0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C  policy 0x4706599ee07452A4d102139411dA5796D6D8940f
+  epochs of 7200 s from 2026-11-29T03:30:00.000Z
+  supersedes finchain-sepolia-r2 (ledger 0x7180CdDA4aE494f551d196146E6fcCB717675F1a)
+  epoch 1 (not opened), ends 2026-11-29T07:30:00.000Z, parameters v2
+  budget 1000.0 (G0 100.0, G1 900.0); receipts 0; subsidized GMU G0 0 G1 0
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T06:03:09.849Z
+  latest     block 758718, 2026-11-29T06:01:48Z
+  finalized  block 758034, 2026-11-29T05:39:00Z: 1368 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000006905815831514 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+  0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92: holds 0.001991843887880169 ETH; 4113185 gas at the fee cap 0.00000411524981887 ETH, data fee of 5 transaction(s) 0.00003452907915757 ETH, with 50% on top 0.00005796649346466 ETH: COVERED
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T06:03:10.190Z
+  latest     block 758718, 2026-11-29T06:01:48Z
+  finalized  block 758034, 2026-11-29T05:39:00Z: 1368 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000006905815831514 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+  0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E: holds 0.001995976289660465 ETH; 2709258 gas at the fee cap 0.000002710618047516 ETH, data fee of 4 transaction(s) 0.000027623263326056 ETH, with 50% on top 0.000045500822060358 ETH: COVERED
+  submitted openEpoch: tx 0x36b6cf0ff64a4b334a3601cdb021a0ad193f83b1d74d36c6239f8c0bdc95678e from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 3
+  confirmed openEpoch: tx 0x36b6cf0ff64a4b334a3601cdb021a0ad193f83b1d74d36c6239f8c0bdc95678e from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 3 in block 758763
+  submitted submitG0For: tx 0x98f66bfed4eebe34ce380c1017f86f4730040d730471575fae4a4928ce074f35 from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 4
+  confirmed submitG0For: tx 0x98f66bfed4eebe34ce380c1017f86f4730040d730471575fae4a4928ce074f35 from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 4 in block 758805
+epoch 1: 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1 audited epoch 0 (3 receipts), sent as the delegate 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92 under the permit 0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73 of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1; receipt 4 accepted, eligible, GMU 10/10; 2 transaction(s), the last 0x98f66bfed4eebe34ce380c1017f86f4730040d730471575fae4a4928ce074f35
+  label delegated-by-owner-permit
+  submitted submitG0For: tx 0xa6a7c3ee010677f569f215bf8f7657e9cdbad7680b29b27b2f44072478ed312a from 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E, nonce 1
+  confirmed submitG0For: tx 0xa6a7c3ee010677f569f215bf8f7657e9cdbad7680b29b27b2f44072478ed312a from 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E, nonce 1 in block 758869
+epoch 1: 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB audited epoch 0 (3 receipts), sent as the delegate 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E under the permit 0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c of 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB; receipt 5 accepted, eligible, GMU 10/10; 1 transaction(s), the last 0xa6a7c3ee010677f569f215bf8f7657e9cdbad7680b29b27b2f44072478ed312a
+  label delegated-by-owner-permit
+exit 0

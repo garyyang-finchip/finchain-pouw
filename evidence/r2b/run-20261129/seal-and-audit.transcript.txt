@@ -1,0 +1,60 @@
+# E05, 2026-11-29 15:37 to 16:16 UTC+8, as pasted by the owner. First, the two seal commands given in a new terminal where O and K were not set: each stopped opening `/manifest.json`, before any key was read, and nothing was sent. Then the variables set and the seals by the steward; the endpoint reading that shows the finalized block (762108) past both seal transactions; and the two audits of step 7. The prompt is written `$`.
+
+$ node client/pouw.js seal 0 --manifest $O/manifest.json --key-file $K/steward.key; echo "exit $?"
+$ node client/pouw.js seal 1 --manifest $O/manifest.json --key-file $K/steward.key; echo "exit $?"
+pouw: ENOENT: no such file or directory, open '/manifest.json'
+exit 1
+pouw: ENOENT: no such file or directory, open '/manifest.json'
+exit 1
+$ O=out/finchain-sepolia-r2b; K=~/pouw-keys/finchain-sepolia-r2b
+$ PO=evidence/r2b/permits-20261128/permit-og.json; PC=evidence/r2b/permits-20261128/permit-cell-b.json
+$ node client/pouw.js seal 0 --manifest $O/manifest.json --key-file $K/steward.key; echo "exit $?"
+$ node client/pouw.js seal 1 --manifest $O/manifest.json --key-file $K/steward.key; echo "exit $?"
+epoch 0 sealed; tx 0xf5e2e40cb80a3a91f9c58b9f26cde5ebaf624e21726ee9c89fc6fb1be8b9f51a, block 761694
+exit 0
+epoch 1 sealed; tx 0x40c47ae61189ee027f6eab7f2df7c0247771802e417bbed70b1b97e1586e612a, block 761775
+exit 0
+$ node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T08:15:00.700Z
+  latest     block 762612, 2026-11-29T08:11:36Z
+  finalized  block 762108, 2026-11-29T07:54:48Z: 1008 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000009348674690906 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+$ node client/pouw.js audit 0 --require-sealed --manifest $O/manifest.json --out $O/audit-epoch-0.json; echo "exit $?"
+$ node client/pouw.js audit 1 --require-sealed --manifest $O/manifest.json --out $O/audit-epoch-1.json; echo "exit $?"
+epoch 0  MATCH  mode controlled-self-test  settled block 762108
+  read at block 762108 0x93e5ce680638365ef5b5d0c7000587493e887132b48c7be28a012757f81a9fe8 (finalized), block time 2026-11-29T07:54:48.000Z, observed 2026-11-29T08:15:47.390Z
+  close record in block 758763, tx 0x36b6cf0ff64a4b334a3601cdb021a0ad193f83b1d74d36c6239f8c0bdc95678e
+  public-testnet: controlled-self-test, cell-account-integration
+  parameters v1  budget 1000.0 (G0 100.0, G1 900.0)  share cap 25% per address, 50% per operator
+  receipts 3: 0 direct, 3 through a delegate (permit {"permit-in-the-transaction":3})
+  measured GMU G0 20 G1 50  subsidized GMU G0 20 G1 0
+  digest  0x33b8a4bbbce45f95f486d8f71905b4efca09804b69d5af4fb0c4cd849ca9902a
+  subject 0xd62f938ae0cb7743ed2f30006116ab92590410946f646ad08b506c0b6abc4832
+  table   0x1be732818d713b76ae6402fcdcb2a891ed5ad8abf2a5f41480f69d34b66c2d55  allocated 50.0  unallocated 950.0
+
+  worker                                      op   adm GMU s/m G0 GMU s/m G1  test points
+  0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB  1    yes 10/10      0/50        25.0
+  0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1  1    yes 10/10      0/0         25.0
+
+  by declared operator, under the operator cap:
+    operator 1: 2 address(es), 50.0 test points
+exit 0
+epoch 1  MATCH  mode standard  settled block 762108
+  read at block 762108 0x93e5ce680638365ef5b5d0c7000587493e887132b48c7be28a012757f81a9fe8 (finalized), block time 2026-11-29T07:54:48.000Z, observed 2026-11-29T08:15:53.389Z
+  close record in block 761775, tx 0x40c47ae61189ee027f6eab7f2df7c0247771802e417bbed70b1b97e1586e612a
+  public-testnet: controlled-self-test, cell-account-integration
+  parameters v2  budget 1000.0 (G0 100.0, G1 900.0)  share cap 25% per address, 50% per operator
+  receipts 2: 0 direct, 2 through a delegate (permit {"permit-in-the-transaction":2})
+  measured GMU G0 20 G1 0  subsidized GMU G0 20 G1 0
+  digest  0x344ace2ded7ea8e18e105be6e4ce11364181a04d1a9a7211f958fb79cf212991
+  subject 0xc40e76a321cb5be5600e815bd789286cb2490d906c71ccd409e25d27c49c0985
+  table   0x1be732818d713b76ae6402fcdcb2a891ed5ad8abf2a5f41480f69d34b66c2d55  allocated 50.0  unallocated 950.0
+
+  worker                                      op   adm GMU s/m G0 GMU s/m G1  test points
+  0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB  1    yes 10/10      0/0         25.0
+  0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1  1    yes 10/10      0/0         25.0
+
+  by declared operator, under the operator cap:
+    operator 1: 2 address(es), 50.0 test points
+exit 0

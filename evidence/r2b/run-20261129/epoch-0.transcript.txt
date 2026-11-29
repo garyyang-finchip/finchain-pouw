@@ -1,0 +1,45 @@
+# E05, 2026-11-29 11:56 to 12:05 UTC+8, as pasted by the owner, in the terminal of `permit-checks.transcript.txt`: the status, the funds checks of the two delegates with their balances, and the four commands of step 5 - the OG's audit job, cell-b's, the OG's confirmation of tender 5, submission 1, and the OG's job run again (B5). The prompt is written `$`.
+
+$ T=$(date -u +%Y%m%dT%H%M%SZ)
+$ node client/pouw.js status --manifest $O/manifest.json
+$ node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92 --gas 4113185 --txs 5 --out $O/funds-delegate-og-epoch0-$T.json \
+ && node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422 --address 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E --gas 2709258 --txs 4 --out $O/funds-delegate-cell-b-epoch0-$T.json \
+ && node client/pouw.js work --epoch 0 --manifest $O/manifest.json --permit $PO --key-file $K/delegate-og.key --out $O/run-work-og-0.json \
+ && node client/pouw.js work --epoch 0 --manifest $O/manifest.json --permit $PC --key-file $K/delegate-cell-b.key --out $O/run-work-cell-b-0.json \
+ && node client/pouw.js bridge 5 1 --epoch 0 --manifest $O/manifest.json --permit $PO --key-file $K/delegate-og.key --out $O/run-bridge-og-0.json \
+ && node client/pouw.js work --epoch 0 --manifest $O/manifest.json --permit $PO --key-file $K/delegate-og.key --out $O/run-work-og-0-repeat.json; echo "exit $?"
+finchain-sepolia-r2b (public-testnet, controlled-self-test, cell-account-integration) on chain 85422: ledger v2
+  ledger 0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C  policy 0x4706599ee07452A4d102139411dA5796D6D8940f
+  epochs of 7200 s from 2026-11-29T03:30:00.000Z
+  supersedes finchain-sepolia-r2 (ledger 0x7180CdDA4aE494f551d196146E6fcCB717675F1a)
+  epoch 0 (not opened), ends 2026-11-29T05:30:00.000Z, parameters v1 (controlled self-test)
+  budget 1000.0 (G0 100.0, G1 900.0); receipts 0; subsidized GMU G0 0 G1 0
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T03:56:10.523Z
+  latest     block 754878, 2026-11-29T03:53:48Z
+  finalized  block 754189, 2026-11-29T03:30:50Z: 1378 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000019166236664169 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+  0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92: holds 0.002 ETH; 4113185 gas at the fee cap 0.00000411524981887 ETH, data fee of 5 transaction(s) 0.000095831183320845 ETH, with 50% on top 0.000149919649709573 ETH: COVERED
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T03:56:10.854Z
+  latest     block 754878, 2026-11-29T03:53:48Z
+  finalized  block 754189, 2026-11-29T03:30:50Z: 1378 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000019166236664169 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+  0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E: holds 0.002 ETH; 2709258 gas at the fee cap 0.000002710618047516 ETH, data fee of 4 transaction(s) 0.000076664946656676 ETH, with 50% on top 0.000119063347056288 ETH: COVERED
+  submitted openEpoch: tx 0x0d44d293f640bae1429a37139fef3f4b527b9f7afea10794a779a8684a5ed275 from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 0
+  confirmed openEpoch: tx 0x0d44d293f640bae1429a37139fef3f4b527b9f7afea10794a779a8684a5ed275 from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 0 in block 754951
+  submitted submitG0For: tx 0xe8a1983519085c7bf3fdf09fb8ea917e1dcd4dcea99ace911b9b7efb331969bc from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 1
+  confirmed submitG0For: tx 0xe8a1983519085c7bf3fdf09fb8ea917e1dcd4dcea99ace911b9b7efb331969bc from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 1 in block 755035
+epoch 0: 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1 audited the deployment's configuration, sent as the delegate 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92 under the permit 0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73 of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1; receipt 1 accepted, eligible, GMU 10/10; 2 transaction(s), the last 0xe8a1983519085c7bf3fdf09fb8ea917e1dcd4dcea99ace911b9b7efb331969bc
+  label delegated-by-owner-permit
+  submitted submitG0For: tx 0xd2e70891a99c4f671469ea0db158ba96175f85afedf1bbbb1a9059dd3dd8b12d from 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E, nonce 0
+  confirmed submitG0For: tx 0xd2e70891a99c4f671469ea0db158ba96175f85afedf1bbbb1a9059dd3dd8b12d from 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E, nonce 0 in block 755090
+epoch 0: 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB audited the deployment's configuration, sent as the delegate 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E under the permit 0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c of 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB; receipt 2 accepted, eligible, GMU 10/10; 1 transaction(s), the last 0xd2e70891a99c4f671469ea0db158ba96175f85afedf1bbbb1a9059dd3dd8b12d
+  label delegated-by-owner-permit
+  submitted confirmFor: tx 0xfae3832e87abfc73769f86c8a01373a8febdb0e4160d5c45ba2aa08b58925120 from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 2
+  confirmed confirmFor: tx 0xfae3832e87abfc73769f86c8a01373a8febdb0e4160d5c45ba2aa08b58925120 from 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, nonce 2 in block 755162
+receipt 3 in epoch 0: tender 5, submission 1 of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1, confirmed as the delegate 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92 under the permit 0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73 of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1 for the worker 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB; accepted, delivered-before-genesis, GMU 0/50, relation declared-related; tx 0xfae3832e87abfc73769f86c8a01373a8febdb0e4160d5c45ba2aa08b58925120
+  label delegated-by-owner-permit
+epoch 0: the audit job of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1 is recorded already, receipt 1 (accepted, eligible, GMU 10/10), delegated-by-owner-permit; nothing was sent
+  label delegated-by-owner-permit
+exit 0

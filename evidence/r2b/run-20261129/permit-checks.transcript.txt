@@ -1,0 +1,29 @@
+# E05 (ip-172-31-27-236), 2026-11-29 11:54 to 11:55 UTC+8, as pasted by the owner: the variables of docs/r2b-operation.md set in the repository at `b00ed1c`, the endpoint reading that shows the finalized block past the genesis (block 754189, 03:30:50Z), and the three permit checks at that block. The prompt is written `$`. No key was read.
+
+$ cd ~/finchip/finch/finchain-pouw
+$ O=out/finchain-sepolia-r2b; K=~/pouw-keys/finchain-sepolia-r2b
+$ PO=evidence/r2b/permits-20261128/permit-og.json; PC=evidence/r2b/permits-20261128/permit-cell-b.json
+$ node scripts/chain-reading.js --rpc https://rpc.finchain.one --chain-id 85422
+chain 85422, endpoint rpc.finchain.one, observed 2026-11-29T03:54:29.233Z
+  latest     block 754812, 2026-11-29T03:51:36Z
+  finalized  block 754189, 2026-11-29T03:30:50Z: 1246 s behind the latest
+  fee cap    0.001000502 gwei (maxFeePerGas 0.001000502 gwei, maxPriorityFeePerGas 0.001 gwei, gasPrice 0.001000251 gwei)
+  data fee   at most 0.000023719118913524 ETH for a transaction of 2000 bytes (getL1FeeUpperBound)
+$ node client/pouw.js check-permit --manifest $O/manifest.json --permit $PO --operation submit-g0 --out $O/permit-check-og-submit.json; echo "exit $?"
+permit 0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73 of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1 for 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, submit-g0: ACCEPTED
+  read at block 754189 0x4bb726c0bca2c410b5131b00ec37be342de599f4d6945b5d1cd8ccbb244196c7 (finalized, 2026-11-29T03:30:50.000Z), epoch 0; the hash asked for again after every read
+  account with code; signature key 0x5Fee42D697975f6154164b29371c1c447F56fb4E; guard 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 binding 1, which would allow it
+  gas estimate of the view call at that block 212378
+exit 0
+$ node client/pouw.js check-permit --manifest $O/manifest.json --permit $PO --operation confirm-tender --out $O/permit-check-og-confirm.json; echo "exit $?"
+permit 0x1c0e5ec865dba3a7dedc3b05618b17919a9c6d9030cb5ff4637ebf6a5e3b1b73 of 0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1 for 0x928Fa5F1155d05E23c827bd31CdF42E5f621ff92, confirm-tender: ACCEPTED
+  read at block 754189 0x4bb726c0bca2c410b5131b00ec37be342de599f4d6945b5d1cd8ccbb244196c7 (finalized, 2026-11-29T03:30:50.000Z), epoch 0; the hash asked for again after every read
+  account with code; signature key 0x5Fee42D697975f6154164b29371c1c447F56fb4E; guard 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 binding 1, which would allow it
+  gas estimate of the view call at that block 212425
+exit 0
+$ node client/pouw.js check-permit --manifest $O/manifest.json --permit $PC --operation submit-g0 --out $O/permit-check-cell-b-submit.json; echo "exit $?"
+permit 0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c of 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB for 0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E, submit-g0: ACCEPTED
+  read at block 754189 0x4bb726c0bca2c410b5131b00ec37be342de599f4d6945b5d1cd8ccbb244196c7 (finalized, 2026-11-29T03:30:50.000Z), epoch 0; the hash asked for again after every read
+  account with code; signature key 0x7dCE041276791F2371EA2e77F99119f22D32cd81; guard 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 binding 1, which would allow it
+  gas estimate of the view call at that block 212378
+exit 0

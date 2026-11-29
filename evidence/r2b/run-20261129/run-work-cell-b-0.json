@@ -1,0 +1,111 @@
+{
+  "schema": "finchain-pouw.ledger-v2.run/2",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-11-29T04:03:14.626Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.2.3"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "command": "work",
+  "given": {
+    "sendingKey": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+    "permit": {
+      "digest": "0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c",
+      "account": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+      "delegate": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+      "scope": [
+        "submit-g0"
+      ],
+      "notBeforeEpoch": "0",
+      "notAfterEpoch": "2",
+      "nonce": "0",
+      "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+      "guardBindingVersion": "1",
+      "signatureKey": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+      "declaredSigner": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+      "recordSha256": "87d82dfdecdf193d42f85273b9ca2aec95339bb09fde6328215893739218831e"
+    }
+  },
+  "transactions": [
+    {
+      "step": "submitG0For",
+      "txHash": "0xd2e70891a99c4f671469ea0db158ba96175f85afedf1bbbb1a9059dd3dd8b12d",
+      "from": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+      "nonce": 0,
+      "status": "confirmed",
+      "block": 755090,
+      "gasUsed": "667372"
+    }
+  ],
+  "alreadyRecorded": false,
+  "label": "delegated-by-owner-permit",
+  "participant": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+  "sender": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+  "origin": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+  "permit": {
+    "digest": "0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c",
+    "account": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+    "delegate": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+    "scope": [
+      "submit-g0"
+    ],
+    "notBeforeEpoch": "0",
+    "notAfterEpoch": "2",
+    "nonce": "0",
+    "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+    "guardBindingVersion": "1",
+    "signatureKey": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+    "declaredSigner": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+    "recordSha256": "87d82dfdecdf193d42f85273b9ca2aec95339bb09fde6328215893739218831e"
+  },
+  "epoch": "0",
+  "receiptId": "2",
+  "contributionId": "0x87737f4205d360bebcfb5de57b75b3ef14e970428f8a3b7b5b0aaf8f094e9d9c",
+  "txHash": "0xd2e70891a99c4f671469ea0db158ba96175f85afedf1bbbb1a9059dd3dd8b12d",
+  "block": 755090,
+  "gasUsed": "667372",
+  "recordedIn": "this run's transaction",
+  "receipt": {
+    "worker": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+    "counterparty": "0x0000000000000000000000000000000000000000",
+    "sender": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+    "authorization": "0xc5e867116fe59e87cb3cd11dc5f61baa311e86528239573c50f1f1fce38acd5c"
+  },
+  "status": {
+    "verdict": "accepted",
+    "eligibility": "eligible",
+    "relation": "none-found",
+    "gmuMeasured": "10",
+    "gmuSubsidized": "10"
+  },
+  "differences": [],
+  "work": {
+    "audited": null,
+    "subject": "0x5710e32d283e23632916388cf4b41a251bd34888ad6a86913d84f86eebea53cf",
+    "receipts": 0,
+    "tableHash": null,
+    "agrees": true,
+    "complete": true
+  },
+  "reading": [
+    "This run sent the transactions listed, each written down when the endpoint took it and again with its outcome; the last recorded the receipt.",
+    "The receipt was entered by its sender under the participant's permit, whose digest is its authorization: when it was recorded the ledger checked the permit and, for an account with code, that the account accepted the signature and its guard. That an account accepts a signature does not show that only its current owner could make it.",
+    "Participant, sender and origin are recorded apart: the participant is the worker or the demander of record, the sender called the entry, the origin is the transaction's top-level sender.",
+    "Of the permit given, signatureKey is the key whose ECDSA signature the record holds, recovered from it (null when the signature is not one), and declaredSigner is what the record's signer field says, which the signature does not bind; the client refuses a record where the two differ.",
+    "This record says which run of the reference client sent the transactions, started by whoever holds the sending key. It is no evidence that the participant's own software initiated the work, or of who ran a model."
+  ],
+  "resultHash": "c62635b9bb19288d746ad691547afca1bbb7cd16c5f40adcf2606e44e6b31b7f",
+  "reportHash": "9a1b7940e856f375a944832d68449452f23051b8cacb654cf7adf81506a99e63"
+}

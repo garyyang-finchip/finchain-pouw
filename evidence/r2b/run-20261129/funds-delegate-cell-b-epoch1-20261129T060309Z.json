@@ -1,0 +1,52 @@
+{
+  "schema": "finchain-pouw.chain-reading/1",
+  "endpointHost": "rpc.finchain.one",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.2.3"
+  },
+  "recordedAt": "2026-11-29T06:03:10.363Z",
+  "chainId": "85422",
+  "observedAt": "2026-11-29T06:03:10.190Z",
+  "latest": {
+    "number": 758718,
+    "timestamp": "1795932108"
+  },
+  "finalized": {
+    "number": 758034,
+    "timestamp": "1795930740"
+  },
+  "finalityLagSeconds": "1368",
+  "fees": {
+    "maxFeePerGas": "1000502",
+    "maxPriorityFeePerGas": "1000000",
+    "gasPrice": "1000251",
+    "feeCap": "1000502"
+  },
+  "dataFee": {
+    "oracle": "0x420000000000000000000000000000000000000F",
+    "txBytes": 2000,
+    "perTransaction": "6905815831514",
+    "how": "getL1FeeUpperBound",
+    "unavailable": null
+  },
+  "coverage": {
+    "address": "0x1d7823CFb6891bb2aDc5F6D86081FD37C818b63E",
+    "fundsAssumed": false,
+    "funds": "1995976289660465",
+    "gas": "2709258",
+    "transactions": "4",
+    "marginPercent": "50",
+    "value": "0",
+    "execution": "2710618047516",
+    "data": "27623263326056",
+    "needed": "30333881373572",
+    "withMargin": "45500822060358",
+    "covered": true
+  },
+  "reading": [
+    "Every value is the endpoint's answer at its latest block when it was asked; the finalized block is the one it named then. It holds for now only.",
+    "feeCap is maxFeePerGas where the endpoint gives one, else gasPrice: what a transaction sent now would carry, and what its sender must hold per unit of its gas limit.",
+    "The data fee is the GasPriceOracle's upper bound for a transaction of txBytes; it is not the fee of a particular transaction."
+  ]
+}

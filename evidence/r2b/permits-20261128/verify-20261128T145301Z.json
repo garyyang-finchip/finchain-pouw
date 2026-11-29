@@ -1,0 +1,322 @@
+{
+  "schema": "finchain-pouw.ledger-v2.deployment-check/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "snapshot": {
+    "number": 730812,
+    "hash": "0xfd5c4c7f46e4bbd506a9198851ed16e5759e6578ad6701608852769da9cf4399",
+    "timestamp": "1795876296"
+  },
+  "snapshotTag": "finalized",
+  "snapshotFinality": "finalized",
+  "observedAt": "2026-11-28T14:53:02.305Z",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-11-28T14:53:03.334Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.2.3"
+  },
+  "ok": true,
+  "epoch": "0",
+  "started": false,
+  "steward": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+  "paused": false,
+  "supersedes": {
+    "name": "finchain-sepolia-r2",
+    "chainId": 85422,
+    "ledger": "0x7180CdDA4aE494f551d196146E6fcCB717675F1a",
+    "manifestSha256": "9f54bf479a98db7739ad760b2c5bf07dfc634b36b6dd596cfa955de76d912f4a"
+  },
+  "code": {
+    "GenesisPolicyV2": {
+      "address": "0x4706599ee07452A4d102139411dA5796D6D8940f",
+      "contract": "GenesisPolicyV2",
+      "codeHash": "0x539142ee2853626d5fd2146f6e0dd4643926f8da0099d049c07f4847946b4fcf"
+    },
+    "SeedSource": {
+      "address": "0x0Fa6Cd8709d862f98614E4Fe9C24153Be2C61C07",
+      "contract": "L1BlockSeedSource",
+      "codeHash": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f"
+    },
+    "GenesisLedgerV2": {
+      "address": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+      "contract": "GenesisLedgerV2",
+      "codeHash": "0xcb21e0598c7bea9d7cb617235eb0c9357c5b8cc7ce4487d38ba4dd4c9edb3f67"
+    },
+    "AuditV1": {
+      "address": "0xCA72E87349Aa837DA04130aCd3879Fc3A76f8489",
+      "contract": "AuditV1",
+      "codeHash": "0x4977a3f228a063e535fb5af462b3fb58c35e20674c0f43271188d095d69fd198"
+    },
+    "TenderAdapter8414V2": {
+      "address": "0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A",
+      "contract": "TenderAdapter8414V2",
+      "codeHash": "0xe695fa9e66c7ec3bfac914163998615192ee0ad4180ab27bc019570556730318"
+    },
+    "FogaCellGuard": {
+      "address": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+      "contract": "FogaCellGuard",
+      "codeHash": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    }
+  },
+  "checks": [
+    {
+      "what": "the manifest is of schema finchain-pouw.deployment/2",
+      "ok": true,
+      "detail": "finchain-pouw.deployment/2"
+    },
+    {
+      "what": "GenesisPolicyV2: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "GenesisPolicyV2"
+    },
+    {
+      "what": "GenesisPolicyV2 at 0x4706599ee07452A4d102139411dA5796D6D8940f: the code on chain is this repository's build of GenesisPolicyV2 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "GenesisPolicyV2: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x539142ee2853626d5fd2146f6e0dd4643926f8da0099d049c07f4847946b4fcf"
+    },
+    {
+      "what": "GenesisPolicyV2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x6ecf132427245178935f2fa67e3d51a1c355228d61a2c54802cd9ac9dd29712f: status 1, contract 0x4706599ee07452A4d102139411dA5796D6D8940f, block 718288"
+    },
+    {
+      "what": "SeedSource: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "L1BlockSeedSource"
+    },
+    {
+      "what": "SeedSource at 0x0Fa6Cd8709d862f98614E4Fe9C24153Be2C61C07: the code on chain is this repository's build of L1BlockSeedSource (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "SeedSource: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f"
+    },
+    {
+      "what": "SeedSource: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x58be9c204582f9fbec422085e72c7db2173e407e1412dce1c9977035659ba70e: status 1, contract 0x0Fa6Cd8709d862f98614E4Fe9C24153Be2C61C07, block 718289"
+    },
+    {
+      "what": "GenesisLedgerV2: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "GenesisLedgerV2"
+    },
+    {
+      "what": "GenesisLedgerV2 at 0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C: the code on chain is this repository's build of GenesisLedgerV2 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "GenesisLedgerV2: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0xcb21e0598c7bea9d7cb617235eb0c9357c5b8cc7ce4487d38ba4dd4c9edb3f67"
+    },
+    {
+      "what": "GenesisLedgerV2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x3c858436095994b23cb09986976828cc5e4a4a5f9ce872c0923a0ddcd67cd6a9: status 1, contract 0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C, block 718290"
+    },
+    {
+      "what": "AuditV1: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "AuditV1"
+    },
+    {
+      "what": "AuditV1 at 0xCA72E87349Aa837DA04130aCd3879Fc3A76f8489: the code on chain is this repository's build of AuditV1 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "AuditV1: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x4977a3f228a063e535fb5af462b3fb58c35e20674c0f43271188d095d69fd198"
+    },
+    {
+      "what": "AuditV1: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x4c156f758e52b6efd133d767fa0ede469c6a991af85e01475ffa87f3cb665564: status 1, contract 0xCA72E87349Aa837DA04130aCd3879Fc3A76f8489, block 718291"
+    },
+    {
+      "what": "TenderAdapter8414V2: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "TenderAdapter8414V2"
+    },
+    {
+      "what": "TenderAdapter8414V2 at 0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A: the code on chain is this repository's build of TenderAdapter8414V2 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "TenderAdapter8414V2: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0xe695fa9e66c7ec3bfac914163998615192ee0ad4180ab27bc019570556730318"
+    },
+    {
+      "what": "TenderAdapter8414V2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x2739fe9d55988b981b00f5ba9c2c2ec47aa93b3f42e64c9703fa9e15acf1355a: status 1, contract 0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A, block 718292"
+    },
+    {
+      "what": "FogaCellGuard: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "FogaCellGuard"
+    },
+    {
+      "what": "FogaCellGuard at 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730: the code on chain is this repository's build of FogaCellGuard (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "FogaCellGuard: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    },
+    {
+      "what": "FogaCellGuard: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0xda9e7ce849ae8b782f330cc24bdf85f144622e690d91148071e05db6690fd3c5: status 1, contract 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730, block 718293"
+    },
+    {
+      "what": "the manifest names every contract of the deployment and records its code",
+      "ok": true
+    },
+    {
+      "what": "the manifest names where each log starts: at or before the block its contract was deployed in, and not after this block",
+      "ok": true,
+      "detail": "deployBlock 718288, policy 718288 (deployed in 718288), ledger 718290 (deployed in 718290), tender 61392; this block 730812"
+    },
+    {
+      "what": "the tenders' log starts where the manifest says the ERC-8414 contract was deployed",
+      "ok": true,
+      "detail": "tenderDeployBlock 61392, external.taskToken8414.deployBlock 61392"
+    },
+    {
+      "what": "the tenders' log holds the ERC-8414 contract's whole history: it starts no later than the contract's first block",
+      "ok": true,
+      "detail": "no code at block 61391: all of its history is at or after block 61392"
+    },
+    {
+      "what": "the ledger is the manifest's GenesisLedgerV2",
+      "ok": true,
+      "detail": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C"
+    },
+    {
+      "what": "the ledger's policy is the manifest's GenesisPolicyV2",
+      "ok": true,
+      "detail": "0x4706599ee07452A4d102139411dA5796D6D8940f"
+    },
+    {
+      "what": "the ledger's seed source is the manifest's SeedSource",
+      "ok": true,
+      "detail": "0x0Fa6Cd8709d862f98614E4Fe9C24153Be2C61C07"
+    },
+    {
+      "what": "the ledger answers at this block as it did when the connection was made",
+      "ok": true
+    },
+    {
+      "what": "the policy's clock is the manifest's",
+      "ok": true,
+      "detail": "genesis 1795923000, epochs of 7200 s"
+    },
+    {
+      "what": "the audit function reads this ledger",
+      "ok": true
+    },
+    {
+      "what": "the audit function is audit-v1",
+      "ok": true
+    },
+    {
+      "what": "the adapter reports to this ledger",
+      "ok": true
+    },
+    {
+      "what": "the adapter reads the manifest's ERC-8414 contract",
+      "ok": true,
+      "detail": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908"
+    },
+    {
+      "what": "the adapter records under g1.tender",
+      "ok": true
+    },
+    {
+      "what": "the manifest records the ERC-8414 contract's code",
+      "ok": true
+    },
+    {
+      "what": "the ERC-8414 contract's code is what it was when the adapter was pointed at it",
+      "ok": true,
+      "detail": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+    },
+    {
+      "what": "epoch 0: the g0.ref profile's function is the manifest's AuditV1",
+      "ok": true,
+      "detail": "0xCA72E87349Aa837DA04130aCd3879Fc3A76f8489"
+    },
+    {
+      "what": "epoch 0: the g1.tender profile's adapter is the manifest's TenderAdapter8414V2",
+      "ok": true,
+      "detail": "0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A"
+    },
+    {
+      "what": "the manifest records the guard of every account the policy bound one to",
+      "ok": true,
+      "detail": "2 account(s)"
+    },
+    {
+      "what": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1: the policy bound guard 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 as binding 1 from epoch 0, with the code hash the manifest records",
+      "ok": true,
+      "detail": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 from epoch 0, code hash 0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    },
+    {
+      "what": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1: the guard's code is the code it had when it was bound",
+      "ok": true,
+      "detail": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    },
+    {
+      "what": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1: the guard is the manifest's FogaCellGuard",
+      "ok": true
+    },
+    {
+      "what": "0x9F7647013499C44B7E0432F5E9e22E4Afd447aD1: the binding in force for epoch 0 is the manifest's",
+      "ok": true,
+      "detail": "binding 1 (0x898644471a222Fd8EDd6aaB54476dE37ACE3a730)"
+    },
+    {
+      "what": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB: the policy bound guard 0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 as binding 1 from epoch 0, with the code hash the manifest records",
+      "ok": true,
+      "detail": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730 from epoch 0, code hash 0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    },
+    {
+      "what": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB: the guard's code is the code it had when it was bound",
+      "ok": true,
+      "detail": "0xd8a6e1fa19c2d6a88270c28c3a91b909ef1242f4b1a162a721956a41f63214d3"
+    },
+    {
+      "what": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB: the guard is the manifest's FogaCellGuard",
+      "ok": true
+    },
+    {
+      "what": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB: the binding in force for epoch 0 is the manifest's",
+      "ok": true,
+      "detail": "binding 1 (0x898644471a222Fd8EDd6aaB54476dE37ACE3a730)"
+    },
+    {
+      "what": "it supersedes finchain-sepolia-r2: a ledger on the same chain, which is another ledger and has its code",
+      "ok": true,
+      "detail": "0x7180CdDA4aE494f551d196146E6fcCB717675F1a on chain 85422; the SHA-256 of its manifest is a commitment, not checked against that file here"
+    }
+  ],
+  "resultHash": "a2e6b3c609c54f5c593797ee4d6f453d0d5697cf05e5fe4c59e661b9fdef6cf5",
+  "reportHash": "36a31b89a5729d726dad9bb3d4822b5801baa46e13eef578475b70e70eaa8c08"
+}
