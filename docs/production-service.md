@@ -7,10 +7,14 @@ This is the executor's plan for the first production profile: deliverable B of t
 and 6.3. Those sections state what a production profile has to decide; this document sets out the
 decisions for the first one, as the owner adopted them on the advisor's recommendations (A70).
 
-Nothing of the production profile is built, and nothing here changes round R2. What section 7
-asks of the ledger - the fields of a receipt, the two reasons and the one counting of a content
-key - is built in ledger v2, deployed on Finchain Sepolia for round R2b (`ledger-v2.md`); the
-profile itself, its module, its specification and its fixtures are not. The review of v0.1.4
+Nothing here changes round R2. What section 7 asks of the ledger - the fields of a receipt, the
+two reasons and the one counting of a content key - is built in ledger v2, deployed on Finchain
+Sepolia for round R2b (`ledger-v2.md`). Of the profile, the off-chain first version is built: the
+specification files, the development fixture set, the evaluator, the measurement, the envelope
+and the recount (release 0.2.6, `specs/g1.inference/1/`, `client/lib/inference/`), corrected after
+the advisor's review (release 0.2.7, `decisions.md` 29); its module on chain, its adapter and the
+qualified acceptance path are not built (release 0.2.8, P101), and no delivery has been recorded
+under the profile. The review of v0.1.4
 required corrections before this plan can serve as an implementation specification: to the
 measurement (section 5), to deduplication (section 7), to the scope of the first increment
 (sections 10 and 11), to what is said of an agent that buys (section 8), and to the way ERC-8506
@@ -231,6 +235,12 @@ version of the specification of this profile, and never silently. When the incre
 four schema files are copied here byte for byte with a notice, as the ERC-8414 contracts are
 (P31). Nothing in ERC-8506 and nothing in FOGA has to change.
 
+Status at release 0.2.7: the four schema files are not yet copied into this repository, no record
+of this repository has been validated against them, and the mapping of section 4.1's envelope to
+a Unit, a Grade, a Source and a Receipt of the standard is not written. The envelope of this
+repository (`finchain-pouw.envelope/2`) is a record of its own and is not a record of ERC-8506.
+The copy, the validation and the mapping are delivered with the module (release 0.2.8).
+
 The dependency is a light one and is kept so (A67). The pin names the owner's repository and a
 commit; it does not name the EIP repository, and nothing here depends on the standard's status or
 on its being merged there. No build, test or run of this repository fetches the standard: the
@@ -316,7 +326,13 @@ Every quantity is a non-negative integer. There is one division, at the end, rou
 measurement version fixes `weightScale`, `inputWeight`, `outputWeight`, `inputLimit`,
 `outputLimit`, the counter and its revision, the chat template, the canonicalization rule and the
 rounding; a change of any of them is another measurement version, and a delivery keeps the version
-it was measured under.
+it was measured under. The envelope binds the rule by content, not by name: it carries the SHA-256
+of the rule's schema, version and five values (`measure.ruleHash`), and a recount under a rule of
+the same name and version with another value is a mismatch, not a recount. The input the counter
+is given is a serialization the envelope commits to by name and by the hash of its text
+(`specification.inputSerialization`; `default/1` is the instruction, the schema's text and the
+document, each on its own line); a recount counts that text and no other, and a text handed to it
+that is not the committed one is not counted (release 0.2.7, V026-05).
 
 What the rule is built to prevent (`genesis-mining-mvp.md` 14.4; `architecture.md` 6.3): extra
 output cannot raise the count, because what is counted is the canonical accepted result and the
@@ -372,6 +388,18 @@ Three checks stay apart, and the first is not the others:
 Verification that is paid for is a later work role with its own assignment, identity, timing and
 budget (`genesis-mining-mvp.md` 14.5, 13.1). In the first increment the recount is run by a
 machine that is not the operator's, for no reward, as the audit of round R2 is.
+
+The recount's record (`finchain-pouw.recount/2`, release 0.2.7) answers each question on its own
+and lets none stand for another: the envelope's consistency with itself; its binding to the rule,
+the evaluator, the limits, the counter and the input serialization the recount uses, by content
+(an envelope that agrees with itself shows only that it was made under some rule); the membership
+of the committed fixture set; the quality under the published checks; the metering counted again
+on the committed input text with the counter named; the counting once, from the history of
+content keys the audit read; and the receipt on chain, which this recount does not read and says
+it does not. The delivery is `qualified` only when every dimension was decided and holds;
+`withheld` when one was not decided, naming it - no fixture set given, no history given, the
+counter not at hand, the content not obtained, the reference not revealed; `not qualified` when
+one was decided against. A dimension not decided never becomes a yes.
 
 ## 7. The contribution record, task units and duplicates
 

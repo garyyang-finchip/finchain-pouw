@@ -2572,3 +2572,99 @@ sample; the A framework (installation and acceptance of a node) and the B revisi
 payment and stress model) with its table of changes; Finchain's M5 document alignment as a
 delivery of that repository. Release 0.2.7 (P101). The operation package of round R3 when its
 third party is known.
+
+## 29. The corrections of the advisor's review of 0.2.6 (release 0.2.7)
+
+### 29.1 What this revision is
+
+The advisor reviewed revision 0.2.6 on 2026-11-30: the delivery's consistency passed - the upload
+tree byte for byte the baseline plus the delta, 189 tests, the rehearsal's 61 checks, the build
+reproduced - and the three new groups did not pass technical acceptance, on eight groups of
+reproducible problems, V026-01 to V026-08, each with a probe the advisor ran on an isolated local
+copy and whose observed output came with the review. The owner adopted the review and the order
+of its corrections on 2026-11-30 ("absorb it, start"): the tools of round R3 first (V026-01 to
+04), the production components (V026-05, 06), the economic records (V026-07, 08), the document
+corrections with them. This release is those corrections and nothing else; the on-chain module of
+the first increment (P101) moves to release 0.2.8. No contract, no build and no frozen interface
+changes; no receipt and no sealed evidence is touched; the committed round file of round R3
+changes one sentence of the steward's scope.
+
+The advisor's probes were not run here (they are the advisor's scripts, against an isolated copy);
+each case they observed was written again as a regression of this repository's own tests, with
+the failing input, the result on 0.2.6 as the advisor observed it, and the behaviour after the
+correction asserted. The rows L78 to L85 carry them; the cases the review changed in rows L69,
+L72, L74, L76 and L77 were rewritten.
+
+| Group | Problem on 0.2.6, as observed | Corrected as | Evidence |
+| --- | --- | --- | --- |
+| V026-01 | `work --round` with another admitted worker's key, in epoch 0 against a round of epochs 1 to 2, version 1 against the round's 999: exit 0, two transactions, a new receipt, the record with the round's label and no round member | every step that sends under `--round` is held to the round at the moment before its first transaction (`round.js sendGate`, P103): the file filled in, the party of record, the epoch and `--epoch`, the parameter values by hash, the admission and operator, the tender contract and the tender fixed; nothing sent otherwise, the constraints and the round's SHA-256 in every record | L78: the advisor's case as a subprocess, zero transactions; the control sends; part 4 of the rehearsal |
+| V026-02 | the workflow ran `round-check --phase ready` before the audit of a finished round, which fails on R3b (an epoch ended), so the hosted audit under a round (C8) could not run | the `review` phase: every epoch ended, the states during them, the tender confirmed; the escrow and the pause reported and deciding nothing; the workflow's `round_phase` input, `review` by default; a non-zero exit still stops the run | L79; the rehearsal's part 4 in the workflow's order (review, then audit) |
+| V026-03 | the same `mint` again made a second tender; `fund` re-funded a tender whose bounty was paid out; T6 failed on a stranger's rejected submission; the worker's new result after a rejection was answered with the old rejected submission as done | done as each step defines it (P104): a mint gone on from with `--resume` by its transaction's hash, receipt and events, a pending, unknown or failed transaction said apart, `--new` for another; a deposit by this key's `TenderFunded` event or the escrow, none into a complete tender without `--add`; a rejected submission of another address history (T6); the same result done, another a conflict, a new attempt after a rejection, `--again` for the same one; C6 narrowed to those rules | L80; part 4 of the rehearsal (`--resume`, a second `fund`) |
+| V026-04 | the second of two acceptances to one fulfiller, paid, was recorded as credited because the address's aggregate credit from the first was not zero | `payment.state` from the events of the accepting transaction alone; the aggregate credit reported as what it is; `withdrawn` only when the address's credit is zero after a withdrawal since; `evidence-insufficient` where the acceptance's event or its transaction cannot be read | L81: the advisor's receiver, credited then paid; read back at a block; withdrawn; the log range short |
+| V026-05 | the recount said `qualified` with no fixture set, with the counts taken out of the envelope, with another rule, evaluator and limits claimed, with the same rule name and another weight (829 units), and with a free input text counted (2049 units) | `finchain-pouw.recount/2`: every dimension decided on its own and none standing for another - integrity, binding by content (the rule's SHA-256, the evaluator, the limits, the counter, the input serialization by name and hash), membership, quality, metering on the committed text alone, counting from the history the audit read, the receipt on chain not verified and said so; `qualified` only when all decided and holding, `withheld` naming what was not decided, `not qualified` when one was decided against; the units only under the bound rule. The envelope turns to `finchain-pouw.envelope/2` with the rule's hash, the input serialization and the counts required of a completed delivery | L82: each of the advisor's cases, now withheld or not qualified; L74 |
+| V026-06 | `"constructor":42` passed C1; `const`, `anyOf` and `pattern` of the economic schemas were not enforced; `0` and `1e-13` equal under C3; a member twice kept the last; `new Array(1)` and `[1,,2]` canonicalized to wrong text; `1e400` threw; an amount took a Number past 2^53 | a strict reader (`client/lib/json.js`: no member twice, no number a double does not hold, no lone surrogate, each fault at its offset, C1 `invalid-json`); a validator of the subset the published schemas use with every keyword enforced and any other refusing the schema (`client/lib/jsonschema.js`), members the object's own; C3 compares doubles exactly and version 1 declares no tolerance; the result canonicalizer refuses an empty slot, a non-finite number, a lone surrogate and a value that is not a plain object; an amount is a decimal string, a bigint or a safe integer | L83, L72, L76; `canonicalization.md` 2, 4, 5 |
+| V026-07 | a test payment was revenue; a null attempt cost made the full cost the other costs' sum and an EUR cost was dropped; a missing subsidy made the dependence 0 and missing GMU 0; an unpaid bounty was an `onchain` procurement cost; a demander whose operator was not known, and a payment made by the entity's own address, were independent revenue | test payments listed and never revenue, their costs real; a cost not recorded or in a currency not converted makes the total missing with `costCoverage` naming what is not covered; the dependence missing unless both parts of the funding are stated; GMU and units missing where a record lacks them; a settled bounty the procurement cost with the record's own source, an unpaid one a commitment listed; demand relation and funding source judged apart - unattributed where an operator is not known, internal where the payer is the entity's, independent revenue by the payer's operator | L84 |
+| V026-08 | a record given twice counted twice; an internal payment offset on the revenue side only; a demander-only record in the entity's qualified deliveries; the operator `"1"` against `1` turned revenue to 0 and kept the delivery; the marginal contribution was the profit under another name | one version per request - the same record once, two differing records of one request a conflict listed under `alignment` and counted nowhere; a purchase whose `purchaseRef` names a payment inside the entity offset with it (`internalCostsOffset`); the delivery figures over the entity's own deliveries as worker, what it bought under `procurement`; the operator normalized to a whole number, text that is not one refused; `marginalContribution` `unavailable` until a classification of variable and fixed cost exists, the profit under one name | L85 |
+
+The document corrections of the same review, applied: the steward's powers in the round file
+listed by when each takes effect - an admission and a declaration from the next epoch, a parameter
+version from the epoch it names, a pause at once; "the recount from the envelopes alone" replaced
+by the recount's inputs (`production-increment-1.md` 1); the hashlock's binding to the worker
+stated as it is - the fulfiller of the submission is bound, the timing is what the module adds
+(`production-increment-1.md` 5); the status of the production profile stated as it is - the
+off-chain first version built and corrected, the module not built, no delivery recorded
+(`production-service.md`, head); the ERC-8506 pinned schemas, the Unit and Grade validation and
+the mapping listed as not delivered, and the envelope stated to be no record of ERC-8506
+(`production-service.md` 4.2); the unified idempotence claim of C6 narrowed to each step's rule,
+with the look-up of an unknown outcome before any retry (`r3-plan.md` 10); the scope of the
+rehearsal stated - 61 checks of 0.2.6 covered none of the R3 tools - and part 4 added, which runs
+them at the command line on the v2 deployment, a send the round does not allow and the review
+after the round included (72 checks, `finchain-pouw.local-run/5`); the eleven tests of 0.2.6
+mapped to functions, failure paths and outputs by the rows L78 to L85 and the rewritten rows.
+
+### 29.2 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P103 | Under `--round`, every step that sends is held to the round at the moment before its first transaction: the round file filled in, the party of record the round's for the step, the chain's epoch one of the round's (a tender step: the round not over) and `--epoch` one of them, the parameter version in force the round's with every value, the party admitted and under the round's operator, the tender contract the round's and the tender the round fixes - none before the mint, the fixed one after, the submission the round's worker's. Nothing is sent otherwise; the record carries the round's SHA-256 and the constraints with what the chain showed; the check and the transaction are two moments and the contract decides the transaction. The `review` phase of `round-check` is the check of a finished round for its audit, and the hosted audit runs it first | `ledger-v2.md` 13.3; `r3-plan.md` 5; L78, L79 |
+| P104 | A tender step is done as that step defines it: a mint is an operation of its own, gone on from with `--resume` by the transaction a run sent and never told from another mint by its label, `--new` minting another on purpose; a deposit is done by this key's deposit in the contract's events or the escrow holding the amount, and a complete tender is not deposited into again without `--add`; a submission is done when the same result is pending or accepted, another result while one is a conflict, after a rejection a new result a new attempt and the same result again only with `--again`; a payment's state is read from the events of its own accepting transaction, never from the address's aggregate credit | `ledger-v2.md` 13.3; `r3-plan.md` 6, 10; L80, L81 |
+| P105 | The recount decides each dimension on its own - integrity, binding by content, membership, quality, metering on the committed input text, counting from the audit's history, the receipt on chain - and is `qualified` only when every one is decided and holds; `withheld` names what was not decided and never becomes a yes. The envelope binds the measurement rule by its content hash and the input by its serialization's name and the hash of its text (`finchain-pouw.envelope/2`, `finchain-pouw.recount/2`; no record of version 1 was committed anywhere) | `production-service.md` 5, 6; L82 |
+| P106 | The inputs this client judges are read strictly and validated in full: a JSON text with a member twice, a number no double holds or a lone surrogate is not a value; the published schemas are enforced keyword by keyword and a schema with a keyword outside the enforced subset is refused rather than read in part; members are an object's own; a result's numbers are compared exactly under C3, with no tolerance in version 1; an economic amount is a decimal string, a bigint or an integer a double holds | `canonicalization.md` 2, 4, 5; L83, L76 |
+| P107 | The economic figures hold the three commitments of `consolidation.md` 4 in the implementation: a request counted once in one version and a conflict counted nowhere; both sides of a payment inside the entity offset; nothing derived from a missing figure, a cost not recorded or not converted making its total missing with the coverage named. Test payments, internal transfers and unattributed revenue are listed apart from independent revenue, which is shown by the payer's operator; a settled bounty is the procurement cost and an unpaid one a commitment; the delivery figures are the entity's own deliveries; the marginal contribution is unavailable until a cost classification exists | `consolidation.md` 3, 4; L84, L85 |
+
+P101's release number moves from 0.2.7 to 0.2.8; its content is unchanged. The direction the
+advisor gave on P98 to P102 (its review, section 5) is applied: P98 keeps the single-completion
+tender and the manual release with T6 and the retry corrected and the possibility of another hold
+disclosed; P99 keeps the JCS numbers with no tolerance added to C3; P100's figures are not
+presented as operating evidence; P101 waits for the module with the timing enforced; P102 stands
+as the operational definition of failure and extra-attempt cost, the full cost over every attempt,
+with the denominator and the missing propagation corrected.
+
+### 29.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 197 pass, none fails: the 189 of 0.2.6, of which L69, L72, L74, L76 and L77 were rewritten on the review, and eight new, the rows L78 to L85 |
+| The rows L1 to L85 | every row has a passing test that carries its id |
+| The contracts of the ledger, the builds and the compiled interfaces | byte for byte those of `e80b65f`; no contract added |
+| A clean copy | `npm ci`, `npm run local-run`: 72 of 72 checks, eleven of them the new part 4; its record is named in `evidence/README.md` |
+| The changes that should break the tests | 32 new ones, M214 to M245, all killed, and M207, M208 and M213 rewritten for the corrected code and killed: the gate not holding the party, the epoch, the parameter values or a file not filled in; the work record without the round; the review phase as the ready phase; a rejected stranger holding the tender; a mint without the look-up, a complete tender refunded, a conflict as done, a rejected submission as done, the payment from the aggregate credit, a transaction not known said done; the units under an unbound rule, no set as membership, the rule by name, a free input counted; an inherited name on the prototype, a member twice kept, a tolerance in C3, const and anyOf not enforced, an unsafe Number; a test payment as revenue, an unknown operator independent, an attempt without a cost as nothing, a cost in another currency dropped, two versions both counted, an internal purchase a cost, a bought delivery the entity's, an unpaid bounty a cost, the operator as text, the workflow's phase |
+| The probes of the review | not run here; each case rewritten as a regression with the input the advisor used and the outcome asserted (L78 to L85), the observed 0.2.6 outputs kept in the review package outside the repository |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+### 29.4 Recorded, not adopted
+
+The advisor's recommendations of 28.4 stand as recorded, the owner's rulings on the four classes
+of decision pending. The review of 0.2.6 adds none beyond them; its conditions for the real run of
+round R3 - a third party confirmed, the round file and its parameters filled in, these corrections
+reviewed, the operation package made - and for a production run - a qualified acceptance path, a
+model and a provider account, a controlled acceptance configuration - are conditions of those
+runs, not adoptions.
+
+### 29.5 What comes next
+
+The review of this release. Release 0.2.8 (P101), the module of the first increment with its
+audit, adapter, reference parties and rehearsal, which needs no third party and no model account.
+In parallel: the model comparison; the second increment's design; the A and B frameworks;
+Finchain's M5 document alignment. The operation package of round R3 when its third party is known
+and these corrections are reviewed.

@@ -75,7 +75,7 @@
   "steward": {
     "scope": [
       "The steward is one key in a file on E05, kept for this permissioned pilot of non-redeemable test points (A89).",
-      "It can admit an address and withdraw an admission, declare the operator of an address, register a parameter version and pause recording; each takes effect from the epoch after its transaction.",
+      "It can admit an address and withdraw an admission, and declare the operator of an address: each takes effect from the epoch after its transaction (nextEpoch). It can register a parameter version, which takes effect from the epoch the version names. It can pause and unpause recording, which takes effect at once (setPaused).",
       "It cannot edit a recorded receipt, a status, a total or an allocation.",
       "Every steward transaction of the round is recorded with its hash in the round's evidence.",
       "This is not the governance of a public operation (docs/r3-plan.md 7)."

@@ -6,10 +6,19 @@
 // settlement and bridging between two parties and is evidence of nothing else.
 //
 // Every step first looks at where the tender stands on chain and sends nothing that is done, and
-// every transaction is journaled the moment the endpoint takes it (client2.js sendTx). Accepted and
-// paid are two facts: an acceptance whose payout the fulfiller's address did not take is credited in
-// the contract and waits to be withdrawn (ERC-8414 PayoutCredited); the record says which.
+// every transaction is journaled the moment the endpoint takes it (client2.js sendTx). What "done"
+// is differs by step (P104): a mint is an operation of its own, recovered from the transaction a
+// run sent (`resume`) and never told from another mint by its label alone; a deposit is done when
+// this key's deposit is in the contract's events, and a complete tender is not deposited into
+// again by itself; a submission is done when the same result is pending or accepted, is in
+// conflict when another result is, and after a rejection a new result is a new attempt. Accepted
+// and paid are two facts: an acceptance whose payout the fulfiller's address did not take is
+// credited in the contract and waits to be withdrawn (ERC-8414 PayoutCredited); the record says
+// which, from the events of the accepting transaction and never from the address's aggregate
+// credit, which several acceptances share.
 "use strict";
+
+const fs = require("fs");
 
 const { ethers } = require("ethers");
 const g = require("./genesis");
@@ -72,45 +81,82 @@ function resultHashOf({ resultHash = null, resultText = null }) {
   throw new Error("a fulfilment commits to a result: give --result-hash or --result-text");
 }
 
-/// The id of the submission `fulfiller` made on a tender, if any: only that address's own is ever
-/// looked for, never the latest.
-async function submissionBy(contract, tokenId, fulfiller, overrides = {}) {
+/// The submissions `fulfiller` made on a tender, each with its result and status, oldest first:
+/// only that address's own are ever looked at, never the latest of anyone.
+async function submissionsBy(contract, tokenId, fulfiller, overrides = {}) {
   const count = await contract.submissionCountOf(tokenId, overrides);
-  let found = null;
-  for (let i = 1n; i <= count; i++) if (same((await contract.submissionOf(tokenId, i, overrides)).fulfiller, fulfiller)) found = i;
-  return found;
+  const out = [];
+  for (let i = 1n; i <= count; i++) {
+    const s = await contract.submissionOf(tokenId, i, overrides);
+    if (same(s.fulfiller, fulfiller)) out.push({ submissionId: i, resultHash: s.resultHash, status: STATUS_NAME[Number(s.status)] ?? String(s.status) });
+  }
+  return out;
 }
 
-/// Whether, and how, an accepted submission's bounty reached its fulfiller: from the contract's own
-/// events in the accepting transaction and after it, and from its credit balance - never from a
-/// balance of the address alone. `rc` is the accepting transaction's receipt when this run sent it;
-/// otherwise the events are read from the contract's log up to `toBlock`.
-async function paymentOf(ctx, contract, tokenId, submissionId, fulfiller, { rc = null, toBlock = null, overrides = {} } = {}) {
-  let accepted = null; let credited = null; const withdrawn = [];
-  if (rc) {
-    for (const l of rc.logs) {
-      if (l.address !== contract.target) continue;
-      let p = null; try { p = contract.interface.parseLog(l); } catch { p = null; }
-      if (!p) continue;
-      if (p.name === "FulfillmentAccepted" && p.args.tokenId === tokenId && p.args.submissionId === submissionId) accepted = { txHash: rc.hash, block: rc.blockNumber, reward: p.args.reward };
-      if (p.name === "PayoutCredited" && p.args.tokenId === tokenId && p.args.submissionId === submissionId) credited = { txHash: rc.hash, block: rc.blockNumber, amount: p.args.amount };
-    }
-  } else {
-    const to = toBlock ?? await ctx.provider.getBlockNumber();
-    const from = ctx.tenderFromBlock ?? ctx.fromBlock ?? 0;
-    for (const ev of await g.logs(ctx, contract, "FulfillmentAccepted", [tokenId, submissionId], from, to)) accepted = { txHash: ev.transactionHash, block: ev.blockNumber, reward: ev.args.reward };
-    for (const ev of await g.logs(ctx, contract, "PayoutCredited", [tokenId, submissionId], from, to)) credited = { txHash: ev.transactionHash, block: ev.blockNumber, amount: ev.args.amount };
-    for (const ev of await g.logs(ctx, contract, "PayoutWithdrawn", [tokenId, fulfiller], from, to)) withdrawn.push({ txHash: ev.transactionHash, block: ev.blockNumber, amount: ev.args.amount });
+/// The id of the submission `fulfiller` made on a tender, if any (the latest of its own).
+async function submissionBy(contract, tokenId, fulfiller, overrides = {}) {
+  const mine = await submissionsBy(contract, tokenId, fulfiller, overrides);
+  return mine.length === 0 ? null : mine[mine.length - 1].submissionId;
+}
+
+/// The events of the contract in one transaction's receipt, parsed.
+function eventsIn(contract, rc) {
+  const out = [];
+  for (const l of rc.logs) {
+    if (l.address !== contract.target) continue;
+    try { out.push(contract.interface.parseLog(l)); } catch { /* another contract's event, or not in the ABI */ }
   }
-  const credit = await contract.creditOf(tokenId, fulfiller, overrides);
+  return out;
+}
+
+/// Whether, and how, an accepted submission's bounty reached its fulfiller: from the events of the
+/// accepting transaction - this run's receipt when it sent it, otherwise the transaction the
+/// FulfillmentAccepted event names, read back - and never from the address's credit balance,
+/// which every acceptance credited to it shares (V026-04). The address's credit now is reported as
+/// what it is, an aggregate, and decides nothing about this acceptance.
+///   paid       - no PayoutCredited for this submission in the accepting transaction: the bounty
+///                went to the fulfiller's address in it
+///   credited   - PayoutCredited for this submission in that transaction, and no withdrawal of the
+///                address on this tender since: the amount waits for withdrawCredit
+///   withdrawn  - credited, and the address's credit on this tender is zero after a withdrawal
+///                since the credit: this amount, with every other, was withdrawn
+///   credited-withdrawn-partly - credited; withdrawals since, and credit still outstanding: which
+///                credits were withdrawn the aggregate does not tell
+///   evidence-insufficient - the acceptance's event or its transaction could not be read
+async function paymentOf(ctx, contract, tokenId, submissionId, fulfiller, { rc = null, toBlock = null, overrides = {} } = {}) {
+  let accepted = null; let credited = null; let evidence = null; const withdrawnSince = [];
+  const to = toBlock ?? await ctx.provider.getBlockNumber();
+  const from = ctx.tenderFromBlock ?? ctx.fromBlock ?? 0;
+  const inTx = (receipt) => {
+    for (const p of eventsIn(contract, receipt)) {
+      if (p.name === "FulfillmentAccepted" && p.args.tokenId === tokenId && p.args.submissionId === submissionId) accepted = { txHash: receipt.hash, block: receipt.blockNumber, reward: p.args.reward };
+      if (p.name === "PayoutCredited" && p.args.tokenId === tokenId && p.args.submissionId === submissionId) credited = { txHash: receipt.hash, block: receipt.blockNumber, amount: p.args.amount };
+    }
+  };
+  if (rc) inTx(rc);
+  else {
+    const found = await g.logs(ctx, contract, "FulfillmentAccepted", [tokenId, submissionId], from, to);
+    if (found.length === 0) evidence = `no FulfillmentAccepted event of submission ${submissionId} in the contract's log from block ${from} to ${to}`;
+    else {
+      const receipt = await ctx.provider.getTransactionReceipt(found[found.length - 1].transactionHash);
+      if (!receipt) evidence = `the accepting transaction ${found[found.length - 1].transactionHash} could not be read back`;
+      else inTx(receipt);
+    }
+  }
+  if (accepted !== null && credited !== null) {
+    for (const ev of await g.logs(ctx, contract, "PayoutWithdrawn", [tokenId, fulfiller], credited.block, to)) withdrawnSince.push({ txHash: ev.transactionHash, block: ev.blockNumber, amount: ev.args.amount });
+  }
+  const creditNow = await contract.creditOf(tokenId, fulfiller, overrides);
   let state;
-  if (accepted === null) state = "not-accepted";
-  else if (credited === null && credit === 0n) state = "paid";
-  else if (credit > 0n) state = "credited";
-  else state = withdrawn.length > 0 ? "withdrawn" : "credited-then-withdrawn-or-unread";
-  return { state, accepted, credited, withdrawn, creditNow: credit,
+  if (accepted === null) state = "evidence-insufficient";
+  else if (credited === null) state = "paid";
+  else if (withdrawnSince.length === 0) state = "credited";
+  else state = creditNow === 0n ? "withdrawn" : "credited-withdrawn-partly";
+  return { state, accepted, credited, withdrawnSince, creditNow, aggregate: "creditNow is the address's credit on this tender over every acceptance credited to it, and decides nothing about this one",
+    ...(evidence ? { evidence } : {}),
     meaning: { paid: "the bounty went to the fulfiller's address in the accepting transaction", credited: "the fulfiller's address did not take the payout; the amount is credited in the contract and waits for withdrawCredit",
-      withdrawn: "credited at the acceptance and withdrawn since", "not-accepted": "no acceptance", "credited-then-withdrawn-or-unread": "credited at the acceptance and no credit left; the withdrawal's event was not in the range read" }[state] };
+      withdrawn: "credited at the acceptance and withdrawn since (the address's credit on this tender is zero after the withdrawal)", "credited-withdrawn-partly": "credited at the acceptance; the address has withdrawn since and still has credit, and which credits were withdrawn the aggregate does not tell",
+      "evidence-insufficient": `whether the bounty was paid or credited could not be read: ${evidence ?? "the accepting transaction shows no acceptance of this submission"}` }[state] };
 }
 
 /// Everything about one tender at one block, for anyone: owner, authorities, terms, task, escrow,
@@ -156,9 +202,25 @@ async function tenderState(ctx, address, tokenId, pin, { demander = null, worker
 
 // ---------------------------------------------------------------- the four steps
 
+/// The tenders `owner` minted on the contract whose task hash is `taskHash` (a label's), from the
+/// contract's Transfer events from the zero address: what a mint under the same label finds.
+async function mintedBy(ctx, contract, owner, taskHash, toBlock = null) {
+  const to = toBlock ?? await ctx.provider.getBlockNumber();
+  const from = ctx.tenderFromBlock ?? ctx.fromBlock ?? 0;
+  const out = [];
+  for (const ev of await g.logs(ctx, contract, "Transfer", [ethers.ZeroAddress, owner], from, to)) {
+    const task = await contract.taskOf(ev.args.tokenId);
+    if (task.taskHash === taskHash) out.push({ tokenId: ev.args.tokenId, txHash: ev.transactionHash, block: ev.blockNumber });
+  }
+  return out;
+}
+
 /// Mint a tender: the sender owns it and is its update authority; the acceptance authority is the
-/// sender unless another is named (a verifier). The bounty is in the native asset.
-async function mint(ctx, signer, { tenderContract = null, bounty, acceptanceAuthority = null, judgmentWindow = 3600, label, submitBy = 0, settleBy = 0, onEvent, wait = 1 }) {
+/// sender unless another is named (a verifier). The bounty is in the native asset. A mint is an
+/// operation of its own: when the sender owns a tender under the same label already, nothing is
+/// sent unless `another` says a second one is meant - the first is gone on from with `resume`,
+/// from the record of the run that sent it, never by the label, which names no one operation.
+async function mint(ctx, signer, { tenderContract = null, bounty, acceptanceAuthority = null, judgmentWindow = 3600, label, submitBy = 0, settleBy = 0, another = false, onEvent, wait = 1 }) {
   if (!(bounty > 0n)) throw new Error("the bounty must be above zero");
   if (!label) throw new Error("a label names the tender in its task hash and URI: give --label");
   const contract = contractOf(ctx, tenderContract, signer);
@@ -166,39 +228,74 @@ async function mint(ctx, signer, { tenderContract = null, bounty, acceptanceAuth
   const judge = acceptanceAuthority === null ? signer.address : ethers.getAddress(acceptanceAuthority);
   const terms = { asset: ethers.ZeroAddress, rewardPerCompletion: bounty, maxCompletions: 1, submitBy, settleBy, epochLength: 0, maxCompletionsPerEpoch: 0, judgmentWindow };
   const taskHash = ethers.id(`${label}:task`);
+  const before = await mintedBy(ctx, contract, signer.address, taskHash);
+  if (before.length > 0 && !another) {
+    throw new Error(`${signer.address} owns ${before.length} tender(s) under the label ${label} already (${before.map((m) => `tender ${m.tokenId}, minted in tx ${m.txHash}`).join("; ")}): `
+      + "to go on from a mint a run of this client sent, give --resume with that run's record or journal; to mint another tender under the same label, give --new; nothing was sent");
+  }
   const args = [signer.address, signer.address, judge, ethers.id(`${label}:description`), taskHash, `urn:finchain-pouw:test-tender:${label}`, terms];
   await c2.dryRun(contract, "mintTask", args, run);
   const rc = await c2.sendTx(run, "mint", signer.address, () => contract.mintTask(...args), wait);
   const ev = g.eventOf(rc, contract, "Transfer");
   const tokenId = ev.args.tokenId;
-  return { command: "tender-mint", contract: contract.target, tokenId, owner: signer.address, acceptanceAuthority: judge, terms, taskHash, label, transactions: run.transactions, txHash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed, alreadyDone: false };
+  return { command: "tender-mint", contract: contract.target, tokenId, owner: signer.address, acceptanceAuthority: judge, terms, taskHash, label, mintedBefore: before.map((m) => m.tokenId),
+    transactions: run.transactions, txHash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed, alreadyDone: false };
 }
 
-/// Fund a tender's escrow with the native asset: nothing is sent when the escrow already holds at
-/// least `amount` (the step was done), unless `add` is set.
+/// Fund a tender's escrow with the native asset. Done when this key's deposit of the amount is in
+/// the contract's events (TenderFunded), or when the escrow holds the amount already; a tender
+/// that is complete - its completions at the maximum, the bounty paid out of the escrow - is not
+/// deposited into again because its escrow is low, and nothing is sent for it. `add` is an
+/// explicit further deposit, sent whatever the escrow holds.
 async function fund(ctx, signer, { tenderContract = null, tokenId, amount, add = false, onEvent, wait = 1 }) {
   tokenId = BigInt(tokenId);
   if (!(amount > 0n)) throw new Error("the amount must be above zero");
   const contract = contractOf(ctx, tenderContract, signer);
   const run = c2.newRun(onEvent);
   const before = await contract.escrowBalanceOf(tokenId);
-  const base = { command: "tender-fund", contract: contract.target, tokenId, funder: signer.address, amount, escrowBefore: before, transactions: run.transactions };
-  if (!add && before >= amount) return { ...base, escrowAfter: before, txHash: null, block: null, gasUsed: null, alreadyDone: true };
+  const terms = await contract.tenderTermsOf(tokenId);
+  const completions = await contract.completionsOf(tokenId);
+  const complete = terms.maxCompletions > 0n && completions >= terms.maxCompletions;
+  const base = { command: "tender-fund", contract: contract.target, tokenId, funder: signer.address, amount, escrowBefore: before, completions: `${completions}/${terms.maxCompletions || "unbounded"}`, transactions: run.transactions };
+  if (!add) {
+    const to = await ctx.provider.getBlockNumber();
+    const deposits = await g.logs(ctx, contract, "TenderFunded", [tokenId, signer.address], ctx.tenderFromBlock ?? ctx.fromBlock ?? 0, to);
+    const mine = deposits.find((ev) => ev.args.amount === amount);
+    if (mine) {
+      return { ...base, escrowAfter: before, txHash: null, block: null, gasUsed: null, alreadyDone: true,
+        done: { how: "this key deposited the amount before", txHash: mine.transactionHash, block: mine.blockNumber, escrowThen: mine.args.escrowBalance } };
+    }
+    if (complete) {
+      throw new Error(`tender ${tokenId} is complete (${completions}/${terms.maxCompletions}) and its escrow holds ${before} wei: the bounty was paid out of it, and a complete tender is not deposited into again because its escrow is low; `
+        + "a further deposit is --add, said on purpose; nothing was sent");
+    }
+    if (before >= amount) return { ...base, escrowAfter: before, txHash: null, block: null, gasUsed: null, alreadyDone: true, done: { how: "the escrow holds the amount already" } };
+  }
   await c2.dryRun(contract, "fundTask", [tokenId, amount, { value: amount }], run);
   const rc = await c2.sendTx(run, "fund", signer.address, () => contract.fundTask(tokenId, amount, { value: amount }), wait);
-  return { ...base, escrowAfter: await contract.escrowBalanceOf(tokenId), txHash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed, alreadyDone: false };
+  return { ...base, escrowAfter: await contract.escrowBalanceOf(tokenId), txHash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed, alreadyDone: false, ...(add ? { added: true } : {}) };
 }
 
-/// Submit a fulfilment as the worker: nothing is sent when the sender has one on the tender already.
-async function submit(ctx, signer, { tenderContract = null, tokenId, resultHash, resultURI = null, onEvent, wait = 1 }) {
+/// Submit a fulfilment as the worker. The sender's own submissions decide: the same result pending
+/// or accepted is done, and nothing is sent; another result while one is pending or accepted is a
+/// conflict, refused; after a rejection a new result is a new attempt, sent, and the same result
+/// again is sent only when `again` says so.
+async function submit(ctx, signer, { tenderContract = null, tokenId, resultHash, resultURI = null, again = false, onEvent, wait = 1 }) {
   tokenId = BigInt(tokenId);
   const contract = contractOf(ctx, tenderContract, signer);
   const run = c2.newRun(onEvent);
-  const existing = await submissionBy(contract, tokenId, signer.address);
-  const base = { command: "tender-submit", contract: contract.target, tokenId, fulfiller: signer.address, resultHash, transactions: run.transactions };
-  if (existing !== null) {
-    const s = await contract.submissionOf(tokenId, existing);
-    return { ...base, submissionId: existing, resultHash: s.resultHash, status: STATUS_NAME[Number(s.status)], txHash: null, block: null, gasUsed: null, alreadyDone: true };
+  const mine = await submissionsBy(contract, tokenId, signer.address);
+  const live = mine.filter((s) => s.status !== "rejected");
+  const rejected = mine.filter((s) => s.status === "rejected");
+  const base = { command: "tender-submit", contract: contract.target, tokenId, fulfiller: signer.address, resultHash, attempt: mine.length + 1, rejectedBefore: rejected.map((s) => s.submissionId), transactions: run.transactions };
+  if (live.length > 0) {
+    const s = live[live.length - 1];
+    if (s.resultHash === resultHash) return { ...base, attempt: mine.length, submissionId: s.submissionId, status: s.status, txHash: null, block: null, gasUsed: null, alreadyDone: true };
+    throw new Error(`submission ${s.submissionId} of ${signer.address} on tender ${tokenId} is ${s.status} with the result ${s.resultHash}; this run was given ${resultHash}: a second result is not sent while one is pending or accepted; nothing was sent`);
+  }
+  const sameRejected = rejected.find((s) => s.resultHash === resultHash);
+  if (sameRejected && !again) {
+    throw new Error(`submission ${sameRejected.submissionId} of ${signer.address} on tender ${tokenId} committed to this result and was rejected: a new attempt commits to another result, or --again sends the same one knowingly; nothing was sent`);
   }
   const uri = resultURI ?? `urn:finchain-pouw:result:${resultHash}`;
   await c2.dryRun(contract, "submitFulfillment", [tokenId, resultHash, uri], run);
@@ -226,6 +323,89 @@ async function accept(ctx, signer, { tenderContract = null, tokenId, submissionI
   return { ...base, status: "accepted", payment, txHash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed, alreadyDone: false };
 }
 
+// ---------------------------------------------------------------- going on from a run
+
+/// The transactions a previous run of this client wrote down: from its record (a JSON object with
+/// transactions) or from the journal it left when it stopped (one event per line).
+function transactionsOf(file) {
+  const text = fs.readFileSync(file, "utf8");
+  let value = null;
+  try { value = JSON.parse(text); } catch { value = null; }
+  if (value && typeof value === "object" && Array.isArray(value.transactions)) return { kind: "record", transactions: value.transactions };
+  const events = [];
+  for (const line of text.split("\n")) {
+    if (line.trim() === "") continue;
+    let ev; try { ev = JSON.parse(line); } catch { throw new Error(`${file}: neither a record of this client nor its journal (a line is not JSON)`); }
+    events.push(ev);
+  }
+  // the journal has each transaction when it was taken and again with its outcome: the last word on each
+  const byHash = new Map();
+  for (const ev of events) if (ev.step) byHash.set(`${ev.step}:${ev.txHash ?? ev.nonce}`, { step: ev.step, txHash: ev.txHash ?? null, from: ev.from, nonce: ev.nonce ?? null, status: ev.event === "submitted" ? "submitted" : ev.event });
+  return { kind: "journal", transactions: [...byHash.values()] };
+}
+
+/// Go on from a run that sent a step's transaction and did not finish (P104): the transaction the
+/// run wrote down is looked up by its hash, and what it did is read from its receipt and events.
+/// Nothing is sent. A transaction still pending, one the endpoint does not know whose nonce was
+/// used since, one whose nonce is still unused, and one that failed, are each said apart, so that
+/// what to do next - wait, look up the nonce, run again as a new operation - is the operator's
+/// decision and not this client's guess.
+async function resume(ctx, step, file, { tenderContract = null } = {}) {
+  const name = { mint: "mint", fund: "fund", submit: "submit", accept: "accept" }[step];
+  if (!name) throw new Error(`--resume is for mint, fund, submit or accept, not ${step}`);
+  const contract = contractOf(ctx, tenderContract, ctx.provider);
+  const { kind, transactions } = transactionsOf(file);
+  const sent = transactions.filter((t) => t.step === name && t.txHash);
+  if (sent.length === 0) {
+    throw new Error(`${file} (${kind}) names no transaction of a ${name} step with a hash: there is nothing to go on from, and a run without --resume is a new operation; nothing was sent`);
+  }
+  const t = sent[sent.length - 1];
+  const where = `tx ${t.txHash} (${name}, nonce ${t.nonce ?? "?"} of ${t.from ?? "?"}, from ${file})`;
+  const rc = await ctx.provider.getTransactionReceipt(t.txHash);
+  if (!rc) {
+    const pending = await ctx.provider.getTransaction(t.txHash);
+    if (pending) throw new Error(`${where} is known to the endpoint and not yet in a block: wait for it, or look it up; nothing was sent`);
+    if (t.from && t.nonce !== null && t.nonce !== undefined) {
+      const count = await ctx.provider.getTransactionCount(t.from);
+      if (count > Number(t.nonce)) throw new Error(`${where} is not known to the endpoint, and nonce ${t.nonce} of ${t.from} has been used since: the ${name} landed under another hash or was replaced; look up that nonce before anything is sent again; nothing was sent`);
+      throw new Error(`${where} is not known to the endpoint, and nonce ${t.nonce} of ${t.from} is still unused: the transaction was dropped; a run without --resume is a new operation; nothing was sent`);
+    }
+    throw new Error(`${where} is not known to the endpoint; look it up; nothing was sent`);
+  }
+  if (!same(rc.to, contract.target)) throw new Error(`${where} was sent to ${rc.to}, not to the tender contract ${contract.target}; nothing was sent`);
+  if (rc.status !== 1) throw new Error(`${where} failed in block ${rc.blockNumber}: the ${name} did not happen; a run without --resume is a new operation; nothing was sent`);
+  const events = eventsIn(contract, rc);
+  const recovered = { file, kind, txHash: rc.hash, block: rc.blockNumber, from: rc.from };
+  const common = { contract: contract.target, transactions: [], txHash: null, block: null, gasUsed: null, alreadyDone: true, recovered };
+  const one = (eventName) => {
+    const ev = events.find((e) => e.name === eventName);
+    if (!ev) throw new Error(`${where} shows no ${eventName} event of the tender contract: it was not a ${name}; nothing was sent`);
+    return ev;
+  };
+  if (name === "mint") {
+    const ev = one("Transfer");
+    const tokenId = ev.args.tokenId;
+    const terms = await contract.tenderTermsOf(tokenId);
+    const task = await contract.taskOf(tokenId);
+    return { command: "tender-mint", ...common, tokenId, owner: await contract.ownerOf(tokenId), acceptanceAuthority: await contract.acceptanceAuthorityOf(tokenId),
+      terms: { asset: terms.asset, rewardPerCompletion: terms.rewardPerCompletion, maxCompletions: terms.maxCompletions, submitBy: terms.submitBy, settleBy: terms.settleBy, epochLength: terms.epochLength, maxCompletionsPerEpoch: terms.maxCompletionsPerEpoch, judgmentWindow: terms.judgmentWindow },
+      taskHash: task.taskHash, label: null };
+  }
+  if (name === "fund") {
+    const ev = one("TenderFunded");
+    return { command: "tender-fund", ...common, tokenId: ev.args.tokenId, funder: ev.args.funder, amount: ev.args.amount, escrowBefore: ev.args.escrowBalance - ev.args.amount, escrowAfter: await contract.escrowBalanceOf(ev.args.tokenId),
+      done: { how: "this run's deposit was found by its transaction", txHash: rc.hash, block: rc.blockNumber, escrowThen: ev.args.escrowBalance } };
+  }
+  if (name === "submit") {
+    const ev = one("FulfillmentSubmitted");
+    const s = await contract.submissionOf(ev.args.tokenId, ev.args.submissionId);
+    return { command: "tender-submit", ...common, tokenId: ev.args.tokenId, fulfiller: ev.args.fulfiller, resultHash: ev.args.resultHash, resultURI: ev.args.resultURI, submissionId: ev.args.submissionId, status: STATUS_NAME[Number(s.status)] };
+  }
+  const ev = one("FulfillmentAccepted");
+  return { command: "tender-accept", ...common, tokenId: ev.args.tokenId, submissionId: ev.args.submissionId, judge: rc.from, fulfiller: ev.args.fulfiller, status: "accepted",
+    payment: await paymentOf(ctx, contract, ev.args.tokenId, ev.args.submissionId, ev.args.fulfiller, { rc }) };
+}
+
 // ---------------------------------------------------------------- the records
 
 const endpointHost = (rpc) => { try { return new URL(rpc).host; } catch { return "unknown"; } };
@@ -238,10 +418,14 @@ function runRecord(ctx, r, { rpc = "", recordedAt = new Date().toISOString(), ho
     chainId: ctx.chainId, ledger: ctx.address, endpointHost: endpointHost(rpc), recordedAt, client: CLIENT, ...(host ? { host } : {}),
     ...r,
     reading: [
-      r.alreadyDone ? "The step was done before this run, which found its state on chain and sent nothing." : "This run sent the transactions listed, each written down when the endpoint took it and again with its outcome.",
+      r.recovered ? `The step's transaction was sent by an earlier run and looked up by its hash from that run's ${r.recovered.kind}; this run read what it did and sent nothing.`
+        : r.alreadyDone ? "The step was done before this run, which found its state on chain and sent nothing." : "This run sent the transactions listed, each written down when the endpoint took it and again with its outcome.",
       "A test tender carries no task and settles a fixed result: what it exercises is settlement between two parties, and it is evidence of nothing else. The ledger's receipt of it is made by the bridge command and recorded apart.",
-      ...(r.payment ? ["Accepted and paid are two facts: payment.state says whether the bounty went to the fulfiller's address in the accepting transaction, or was credited in the contract because the address did not take it, from the contract's events and its credit balance."] : []),
+      ...(r.payment ? ["Accepted and paid are two facts: payment.state says whether the bounty went to the fulfiller's address in the accepting transaction, or was credited in the contract because the address did not take it, from the events of that transaction. creditNow is the address's credit on the tender over every acceptance credited to it, and decides nothing about this one."] : []),
+      ...(r.command === "tender-mint" && !r.alreadyDone ? ["A mint is an operation of its own: a run that sent one and stopped is gone on from with --resume and that run's record, never by minting again under the label."] : []),
+      ...(r.command === "tender-submit" && !r.alreadyDone && r.rejectedBefore.length > 0 ? [`This is attempt ${r.attempt} of the fulfiller on the tender; its earlier submission(s) ${r.rejectedBefore.join(", ")} were rejected and stay in the contract's record.`] : []),
       "Whoever holds the sending key started this run; the record does not say which program decided to do so.",
+      ...(r.roundConstraints ? require("./round").ROUND_READING : []),
     ],
   }));
 }
@@ -256,7 +440,7 @@ function readRecord(ctx, state, pin, { rpc = "", recordedAt = new Date().toISOSt
     reading: [
       "Read-only: nothing was sent. Everything was read at the one block named in snapshot, and the block's hash was asked for again after the last read.",
       "A submission's role says whose address made it - the round's worker, its demander, or another - and nothing about who ran a program.",
-      "Accepted and paid are two facts: an accepted submission's payment says whether the bounty went to the fulfiller's address, or was credited in the contract and waits to be withdrawn, from the contract's events and its credit balance.",
+      "Accepted and paid are two facts: an accepted submission's payment says whether the bounty went to the fulfiller's address, or was credited in the contract and waits to be withdrawn, from the events of the accepting transaction; the address's credit on the tender is an aggregate over every acceptance credited to it and decides nothing about one of them.",
       "receiptId is the ledger's receipt of the submission where its owner confirmed it (the bridge); null means not bridged at the block, not that it cannot be.",
     ],
   }));
@@ -267,9 +451,9 @@ const wei = (v) => `${ethers.formatEther(v)} ETH`;
 function runText(r) {
   const sent = r.alreadyDone ? "done before; nothing was sent" : `tx ${r.txHash}, block ${r.block}`;
   switch (r.command) {
-    case "tender-mint": return `tender ${r.tokenId} minted on ${r.contract} by ${r.owner}: bounty ${wei(r.terms.rewardPerCompletion)}, acceptance authority ${r.acceptanceAuthority}, judgment window ${r.terms.judgmentWindow} s; ${sent}`;
-    case "tender-fund": return `tender ${r.tokenId}: escrow ${wei(r.escrowBefore)} before, ${wei(r.escrowAfter)} after${r.alreadyDone ? " (held the amount already)" : ""}; ${sent}`;
-    case "tender-submit": return `tender ${r.tokenId}: submission ${r.submissionId} by ${r.fulfiller}, result ${r.resultHash}, ${r.status}; ${sent}`;
+    case "tender-mint": return `tender ${r.tokenId} minted on ${r.contract} by ${r.owner}: bounty ${wei(r.terms.rewardPerCompletion)}, acceptance authority ${r.acceptanceAuthority}, judgment window ${r.terms.judgmentWindow} s; ${r.recovered ? `sent by an earlier run, tx ${r.recovered.txHash}, block ${r.recovered.block}; nothing was sent now` : sent}`;
+    case "tender-fund": return `tender ${r.tokenId}: escrow ${wei(r.escrowBefore)} before, ${wei(r.escrowAfter)} after${r.alreadyDone ? ` (${r.done.how})` : ""}; ${r.recovered ? `sent by an earlier run, tx ${r.recovered.txHash}; nothing was sent now` : sent}`;
+    case "tender-submit": return `tender ${r.tokenId}: submission ${r.submissionId} by ${r.fulfiller}, result ${r.resultHash}, ${r.status}${r.rejectedBefore && r.rejectedBefore.length > 0 ? ` (attempt ${r.attempt}; rejected before: ${r.rejectedBefore.join(", ")})` : ""}; ${r.recovered ? `sent by an earlier run, tx ${r.recovered.txHash}; nothing was sent now` : sent}`;
     case "tender-accept": return `tender ${r.tokenId}: submission ${r.submissionId} of ${r.fulfiller} ${r.status} by ${r.judge}; payment ${r.payment.state} (${r.payment.meaning}); ${sent}`;
     default: return JSON.stringify(g.jsonable(r));
   }
@@ -289,4 +473,4 @@ function readText(state, pin) {
   return lines.join("\n");
 }
 
-module.exports = { ABI, RUN_SCHEMA, READ_SCHEMA, STATUS_NAME, contractOf, resultHashOf, submissionBy, paymentOf, tenderState, mint, fund, submit, accept, runRecord, readRecord, runText, readText };
+module.exports = { ABI, RUN_SCHEMA, READ_SCHEMA, STATUS_NAME, contractOf, resultHashOf, submissionBy, submissionsBy, mintedBy, paymentOf, tenderState, mint, fund, submit, accept, resume, transactionsOf, runRecord, readRecord, runText, readText };

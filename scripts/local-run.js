@@ -438,9 +438,10 @@ async function main() {
     parties: [
       { name: "a stand-in for a FOGA cell", address: cell, admitted: true, operator: 1, guard: "FogaCellGuard" },
       { key: "wallet-a", admitted: true, operator: 1 },
+      { key: "wallet-b", admitted: true, operator: 2 },
       { key: "delegate", fundEth: "0.005" },
     ],
-    notes: ["The parameters and profiles of round R2a with an operator cap, on ledger v2. One cell stand-in behind the cell guard, one wallet, and a delegate key funded for gas; all of one operator."],
+    notes: ["The parameters and profiles of round R2a with an operator cap, on ledger v2. One cell stand-in behind the cell guard, one wallet and a delegate key funded for gas, all of one operator; and a second wallet under another operator, the worker of part 4's round."],
   };
   const config3Path = path.join(OUT3, "config.json");
   c.writeJson(config3Path, config3);
@@ -574,16 +575,106 @@ async function main() {
   log("ledger v2 worked with the commands: the cell's audit job through its delegate, a wallet for itself, a tender through the delegate; audited and checked",
     { runs: runs3.length, audit: audit3.json?.resultHash, verify: verified3.json?.resultHash });
 
+  // ================================================================ 4. a round of R3's shape on the v2 deployment (0.2.7)
+  // A round file binds the v2 manifest: wallet-a the demander under operator 1, wallet-b the worker
+  // under operator 2, epoch 1 the round's one epoch. The client's R3 paths at the command line: the
+  // check before the work, a work the round does not allow (nothing sent), the worker's work under
+  // the round, the tender from either side under the round with its recovery, the bridge; then,
+  // after the epoch, the review of the round and the audit under it, in the order of the hosted
+  // workflow (.github/workflows/ci.yml).
+  console.log("");
+  console.log("4. a round of R3's shape on the v2 deployment");
+  const roundLib = require("../client/lib/round");
+  const status3 = must(await pouw3(["status"]), "pouw status (v2)").json;
+  const values3 = roundLib.normalParams(status3.epoch.params);
+  // the round file and the manifest are named by their paths under the repository, as the committed
+  // round file names its manifest: the records carry no path of the machine
+  const relative = (p) => path.relative(root, p);
+  const round3 = {
+    schema: roundLib.ROUND_SCHEMA, name: "local-run-r3", environment: "local-devnet", labels: ["third-party-pilot", "controlled-self-test"],
+    deployment: { name: manifest3.name, manifest: relative(manifest3Path), manifestSha256: roundLib.fileSha256(manifest3Path), chainId: Number(chainId), ledger: ledger3, tenderContract: taskToken.target },
+    epochs: { first: 1, last: 1 }, params: { version: Number(status3.epoch.paramsVersion), values: values3, sha256: roundLib.paramsSha256(values3) },
+    parties: { demander: { address: address["wallet-a"], operator: 1, kind: "wallet" }, worker: { address: address["wallet-b"], operator: 2, kind: "wallet" }, steward: { address: address.steward } },
+    operatorsDiffer: [["demander", "worker"]],
+    tender: { acceptance: "demander", verifier: null, asset: "native", minBountyWei: values3.minBountyWei, tokenId: null },
+  };
+  const round3File = path.join(OUT3, "round.json");
+  const round3Path = relative(round3File);
+  c.writeJson(round3File, round3);
+  const pouw4 = (args, key, extra = []) => pouw3(args, key, ["--round", round3Path, ...extra]);
+  const ready4 = await pouw4(["round-check", "--phase", "ready", "--out", path.join(OUT3, "round-check-ready.json")]);
+  check("round: pouw round-check --phase ready in the round's epoch: the parties admitted and under their operators, the parameter values hashed, the steward's, no epoch ended (exit status 0)",
+    ready4.status === 0 && ready4.json?.ok === true && ready4.json.phase === "ready" && ready4.json.checks.every((x) => x.ok !== false) && ready4.json.round.sha256 === roundLib.readRound(round3File).sha256);
+  const receipts4 = async () => (await pouw3(["status"])).json.epoch.receipts;
+  const before4 = await receipts4();
+  const nonceA4 = await provider.getTransactionCount(address["wallet-a"]);
+  const notWorker4 = await pouw4(["work"], "wallet-a", ["--epoch", "1"]);
+  check("round: pouw work --round by a key that is not the round's worker is refused at the round's constraints (S2), with nothing sent and no output kept",
+    notWorker4.status === 1 && notWorker4.stderr.includes("S2 the participant is the round's worker") && notWorker4.stderr.includes("nothing was sent")
+    && (await receipts4()) === before4 && (await provider.getTransactionCount(address["wallet-a"])) === nonceA4);
+  const outside4 = await pouw4(["work"], "wallet-b", ["--epoch", "0"]);
+  check("round: pouw work --round --epoch outside the round's epochs is refused before anything is read", outside4.status === 1 && outside4.stderr.includes("is not one of the round local-run-r3's epochs (1 to 1)"));
+  const work4 = await pouw4(["work"], "wallet-b", ["--epoch", "1", "--out", path.join(OUT3, "work-round.json")]);
+  check("round: pouw work --round by the round's worker in its epoch: sent, and the record carries the round's name and SHA-256, its labels and the constraints checked before the first transaction",
+    work4.status === 0 && work4.json?.round?.name === "local-run-r3" && work4.json.labels.join() === round3.labels.join() && work4.json.roundConstraints.ok === true
+    && work4.json.roundConstraints.checks.map((x) => x.id).join() === "S1,S2,S3,S3e,S4,S5a,S5b" && work4.json.label === "direct-by-key" && work4.json.participant === address["wallet-b"]
+    && work4.json.status.verdict === "accepted" && work4.json.work.audited === "0");
+  // the tender under the round, from either side
+  const mint4 = must(await pouw4(["tender", "mint", "--bounty-eth", "0.002", "--label", "local-run-r3"], "wallet-a"), "pouw tender mint --round").json;
+  const mintAgain4 = await pouw4(["tender", "mint", "--bounty-eth", "0.002", "--label", "local-run-r3"], "wallet-a");
+  c.writeJson(round3File, { ...round3, tender: { ...round3.tender, tokenId: Number(mint4.tokenId) } });
+  const mintFixed4 = await pouw4(["tender", "mint", "--bounty-eth", "0.002", "--label", "local-run-r3-2"], "wallet-a");
+  check("round: pouw tender mint --round by the demander mints the round's tender; a second mint under the same label is refused before sending, and once the round file fixes the tender no mint is allowed under the round (S6b)",
+    mint4.command === "tender-mint" && mint4.roundConstraints.ok === true && mintAgain4.status === 1 && mintAgain4.stderr.includes("under the label local-run-r3 already")
+    && mintFixed4.status === 1 && mintFixed4.stderr.includes("S6b the round fixes no tender yet"));
+  const fund4 = must(await pouw4(["tender", "fund", mint4.tokenId, "--amount-eth", "0.002"], "wallet-a"), "pouw tender fund --round").json;
+  const fundAgain4 = must(await pouw4(["tender", "fund", mint4.tokenId, "--amount-eth", "0.002"], "wallet-a"), "pouw tender fund --round (again)").json;
+  const fundWrong4 = await pouw4(["tender", "fund", String(BigInt(mint4.tokenId) + 1n), "--amount-eth", "0.002"], "wallet-a");
+  check("round: pouw tender fund deposits once: run again it finds this key's deposit in the contract's events and sends nothing; a tender the round does not fix is refused (S6b)",
+    fund4.alreadyDone === false && fundAgain4.alreadyDone === true && fundAgain4.done.txHash === fund4.txHash && fundAgain4.transactions.length === 0
+    && fundWrong4.status === 1 && fundWrong4.stderr.includes("S6b the tender is the one the round fixes"));
+  const tenderPhase4 = await pouw4(["round-check", "--phase", "tender", "--out", path.join(OUT3, "round-check-tender.json")]);
+  check("round: pouw round-check --phase tender against the tender the round file fixes: owned by the demander, the escrow holding the bounty, no submission (exit status 0)",
+    tenderPhase4.status === 0 && tenderPhase4.json?.ok === true && tenderPhase4.json.tender.tokenId === mint4.tokenId && tenderPhase4.json.checks.find((x) => x.id === "T4").ok === true);
+  const submit4 = must(await pouw4(["tender", "submit", mint4.tokenId, "--result-text", "the round's result"], "wallet-b"), "pouw tender submit --round").json;
+  const submitBy4 = await pouw4(["tender", "submit", mint4.tokenId, "--result-text", "somebody else's"], "wallet-a");
+  const accept4 = must(await pouw4(["tender", "accept", mint4.tokenId, submit4.submissionId], "wallet-a"), "pouw tender accept --round").json;
+  c.writeJson(path.join(OUT3, "accept-record.json"), accept4);
+  const resume4 = must(await pouw4(["tender", "accept", "--resume", relative(path.join(OUT3, "accept-record.json"))], null), "pouw tender accept --resume").json;
+  check("round: the worker submits and the demander accepts under the round, the bounty paid to the worker's address from the events of the accepting transaction; a submission by the demander's key is refused before anything is read; --resume reads the acceptance back from its record and sends nothing",
+    submit4.status === "pending" && submit4.roundConstraints.ok === true && submitBy4.status === 1 && submitBy4.stderr.includes("the worker is") && accept4.payment.state === "paid"
+    && accept4.payment.credited === null && resume4.alreadyDone === true && resume4.recovered.txHash === accept4.txHash && resume4.payment.state === "paid" && resume4.transactions.length === 0);
+  const bridge4 = must(await pouw4(["bridge", mint4.tokenId, submit4.submissionId], "wallet-a", ["--epoch", "1", "--out", path.join(OUT3, "bridge-round.json")]), "pouw bridge --round").json;
+  check("round: pouw bridge --round by the demander confirms the round's tender to the ledger: the worker of record the round's worker, the relation none-found, the receipt eligible, the constraints in the record",
+    bridge4.round.name === "local-run-r3" && bridge4.roundConstraints.ok === true && bridge4.roundConstraints.checks.some((x) => x.id === "S6e" && x.ok === true)
+    && bridge4.receipt.worker === address["wallet-b"] && bridge4.status.relation === "none-found" && bridge4.status.eligibility === "eligible");
+  // after the round's epoch: the review, then the audit under the round, as the hosted workflow orders them
+  await setTime(BigInt(manifest3.clock.genesisTime) + 2n * EPOCH3 + 5n);
+  must(await pouw3(["seal", 1], "delegate"), "pouw seal 1 (v2)");
+  const readyLate4 = await pouw4(["round-check", "--phase", "ready"]);
+  const review4 = await pouw4(["round-check", "--phase", "review", "--out", path.join(OUT3, "round-check-review.json")]);
+  check("round: after the round's epoch, pouw round-check --phase ready no longer holds (exit status 2: an epoch ended) and --phase review holds: every epoch ended, the parties' states during it, the tender accepted, paid and bridged (exit status 0)",
+    readyLate4.status === 2 && readyLate4.json?.checks.find((x) => x.id === "R3b").ok === false && review4.status === 0 && review4.json?.ok === true && review4.json.phase === "review"
+    && review4.json.epochs.every((e) => e.state === "passed") && review4.json.checks.find((x) => x.id === "T8").ok === true && review4.json.checks.find((x) => x.id === "T4").ok === null);
+  const audit4 = await pouw4(["audit", 1, "--require-sealed", "--out", path.join(OUT3, "audit-epoch-1-round.json")]);
+  check("round: pouw audit 1 --round after the review, as the workflow runs it: agrees with the ledger, complete, sealed, and the record names the round",
+    audit4.status === 0 && audit4.json?.ok === true && audit4.json.complete === true && audit4.json.sealed === true && audit4.json.round?.name === "local-run-r3"
+    && audit4.json.receipts.some((x) => x.pool === "g1" && x.worker === address["wallet-b"] && x.relation === "none-found"));
+  console.log("");
+  console.log((await run("client/pouw.js", ["round-check", "--manifest", manifest3Path, "--round", round3Path, "--phase", "review"])).stdout.trimEnd());
+  const round4 = { file: round3Path, checks: { ready: ready4.json, tender: tenderPhase4.json, review: review4.json }, runs: [work4.json, mint4, fund4, fundAgain4, submit4, accept4, resume4, bridge4], refused: [notWorker4.stderr.trim(), outside4.stderr.trim(), mintAgain4.stderr.trim(), mintFixed4.stderr.trim(), fundWrong4.stderr.trim(), submitBy4.stderr.trim()], audit: audit4.json };
+  log("a round of R3's shape on the v2 deployment: checked before, worked by its worker, a tender from either side with its recovery, bridged; reviewed and audited after", { tokenId: mint4.tokenId, receipts: audit4.json?.receiptCount });
+
   // ---------------------------------------------------------------- evidence
   const ok = checks.every((x) => x.ok);
   const recordedAt = new Date().toISOString();
   const sources = [...filesUnder("contracts"), ...filesUnder("build"), ...filesUnder("client"), ...filesUnder("scripts"), R2_CONFIG, "hardhat.config.js", "package.json", "package-lock.json"];
   const gasOf = (list, step) => list.filter((s) => s.step === step);
   const record = {
-    schema: "finchain-pouw.local-run/4",
+    schema: "finchain-pouw.local-run/5",
     environment: "local-devnet",
     recordedAt,
-    what: "Rehearsal of round R2 with the commands of a public deployment: keys, deployment from the committed builds, verification, an operator's round over two epochs (controlled self-test, then standard) with a settled block that lags, close records, audits; then two contract accounts taking part as themselves on a deployment of their own; then ledger v2 deployed from its own builds, superseding the first deployment, checked against its manifest, worked through a delegate under its participants' permits, and audited",
+    what: "Rehearsal of round R2 with the commands of a public deployment: keys, deployment from the committed builds, verification, an operator's round over two epochs (controlled self-test, then standard) with a settled block that lags, close records, audits; then two contract accounts taking part as themselves on a deployment of their own; then ledger v2 deployed from its own builds, superseding the first deployment, checked against its manifest, worked through a delegate under its participants' permits, and audited; then a round of R3's shape on that deployment: checked before, worked under it by its worker only, its tender driven from either side with its recovery, bridged, reviewed and audited after",
     ok,
     host: c.hostInfo(),
     tools: { hardhat: versionOf("hardhat"), ethers: ethers.version, solc: versionOf("solc") },
@@ -593,7 +684,7 @@ async function main() {
     operatorWallets: { configuration: config, deployment, verification: verified.json, rounds, audits },
     contractAccounts: { identities, configuration: config2, deployment: deployment2, steps: g.jsonable(steps), audits: [audit2.json] },
     ledgerV2: { configuration: config3, deployment: deployment3, verification: g.jsonable({ ok: check3.ok, block: check3.pin.number, checks: check3.checks }),
-      runs: runs3, audits: [audit3.json], check: verified3.json },
+      runs: runs3, audits: [audit3.json], check: verified3.json, round: round4 },
     gasUsed: {
       deployment: deployment.gasUsed,
       work: rounds.flatMap((r) => gasOf(r.did, "work").map((s) => s.gasUsed)),
@@ -614,6 +705,7 @@ async function main() {
       "The contract accounts are the test account of contracts/testing: one owner key and an execute call. They show that the kernel and the client treat an account as the party; they are not an agent's node, and nothing here was done through one.",
       "The test tenders settle a fixed result and carry no task.",
       "The v2 deployment of part 3 is made, checked and worked with the client's commands. Its cell is a stand-in from contracts/v2/testing with the views the cell guard reads and its owner's signature rule; no FOGA build product is used. The permits were signed by scripts/sign-permit.js with keys made for the run, and the delegate key sent for the accounts. The run records say how each transaction was authorized; they are no evidence of which program decided to do the work.",
+      "Part 4 rehearses the client's paths of round R3 at the command line on the v2 deployment, with two wallets of this run as the round's parties: a round file of the committed form, the check before the work, a work and a mint the round does not allow with nothing sent, the worker's work and the tender from either side under the round, the bridge, and after the round's epoch the review and the audit under the round in the order of the hosted workflow. Both wallets are this run's; the round is a controlled self-test and is evidence of the commands, not of a third party.",
     ],
   };
   const out = path.join(root, "evidence", `local-run-${c.stamp(new Date(recordedAt))}.json`);

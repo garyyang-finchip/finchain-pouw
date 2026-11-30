@@ -1,6 +1,6 @@
 # Ledger v2: bounded delegation, operator aggregation, work facts and receipts
 
-Status: **revision 0.2.6. Implemented and tested on a local network; the interfaces are frozen
+Status: **revision 0.2.7. Implemented and tested on a local network; the interfaces are frozen
 (section 11.8); the v2 contracts are compiled behind a boundary of their own, and their builds
 are committed with a build record (section 1), with v2's own copies of `AuditV1` and of the seed
 sources (A87); the deployment of v2 from its builds, with its manifest, is built (section 1);
@@ -1261,7 +1261,7 @@ What it does not do: act through an account's own `execute` on ledger v2 (`--acc
 kernel's; on v2 an account takes part through a delegate, or by its own key), sign anything,
 or hold any key but the one it sends with.
 
-### 13.3 A round on a deployment used again (release 0.2.6)
+### 13.3 A round on a deployment used again (release 0.2.6, corrected in 0.2.7)
 
 A later round on the same ledger does not redeploy it and does not reuse the first round's labels
 (`r3-plan.md` 3; P86). It has a round file, schema `finchain-pouw.round/1`, a view of the
@@ -1281,6 +1281,19 @@ deployment that the client takes with `--round` on `status`, `verify`, `audit`, 
   the labels describe where the configuration comes from: the operator of a party, the relation of
   two parties and the eligibility of a receipt are the chain's, and no label adds to or takes from
   them. The figures of an audit are the same with and without the round (row L70).
+- **A step that sends is held to the round** (release 0.2.7, P103; `round.js sendGate`). At the
+  moment before its first transaction, `work`, `bridge` and each `tender` step check what the
+  round requires of it and send nothing when any of it does not hold: the round file filled in
+  (S1; a member not filled in is not no constraint); the party of record the round's party for
+  the step - the worker for `work` and `submit`, the demander for `bridge`, `mint` and `fund`,
+  the acceptance authority for `accept` (S2); the chain's epoch one of the round's, and `--epoch`
+  one of them, refused before anything is read (S3; a tender step: the round not over); the
+  parameter version in force in that epoch the round's with every value, by hash (S4); the party
+  admitted and under the round's operator (S5); the tender contract the round's, no tender fixed
+  before the mint and the fixed one after it, and the submission a `bridge` or an `accept` names
+  the round's worker's (S6). The run's record carries the round's name and SHA-256 and lists the
+  constraints with what the chain showed; the check and the transaction are two moments, and the
+  contract decides the transaction (rows L78, L80; part 4 of the rehearsal).
 - **`round-check`** (`r3-plan.md` 5; P87) reads everything at one block and asks for its hash
   again after the last read. For each epoch of the round it reports a state - `passed`, `in-force`
   or `planned` - and, from the policy's log replayed to the block, each party's admission and
@@ -1291,27 +1304,46 @@ deployment that the client takes with `--round` on `status`, `verify`, `audit`, 
   differ do. The `ready` phase is made before the tender; the `tender` phase, after `mint` and
   `fund`, also reads the tender by its id: owner, acceptance authority, asset, bounty against the
   version's minimum, deadlines against the round's last epoch, escrow, cancellation, each
-  submission by whose address it is, and for an accepted one whether it was paid or credited and
-  whether the ledger has its receipt. A state that does not hold, a history that could not be
-  replayed and a read the endpoint could not serve are reported apart (exit 2, 5 and 4). It reads
-  no key and sends nothing; its record is `finchain-pouw.round-check/1` (rows L68, L69).
+  submission by whose address it is - a submission of another address that was rejected is
+  history and holds nothing (P98) - and for an accepted one whether it was paid or credited and
+  whether the ledger has its receipt. The `review` phase (release 0.2.7) is the check after the
+  round's last epoch, for the audit of what the round was: every epoch of the round ended at the
+  block and its states as the log had them, the tender where the round file or `--token-id` names
+  it, now required to have been confirmed to the ledger; the escrow and the pause reported and
+  deciding nothing. A pause is immediate (`setPaused`); an admission and a declaration take effect
+  from the next epoch. A state that does not hold, a history that could not be replayed and a read
+  the endpoint could not serve are reported apart (exit 2, 5 and 4). It reads no key and sends
+  nothing; its record is `finchain-pouw.round-check/1` (rows L68, L69, L79).
 - **`tender mint`, `fund`, `submit`, `accept`, `read`** (`r3-plan.md` 6; P89) are the two sides
   of a tender on the World's ERC-8414 contract as commands: the demander mints with itself, or a
   named verifier, as the acceptance authority and funds the escrow; the worker submits a fulfilment
   that commits to a result given as a hash or as text; the demander accepts. Each step looks at
-  where the tender stands and sends nothing that is done - a second `fund` of a full escrow, a
-  second `submit` by an address that has one, a second `accept` of an accepted submission - and
-  only the worker's own submission is ever looked for, never the latest. Under a round the key
-  must be the party whose step it is. The transactions go through the same journal as `work` and
-  `bridge`, and `--out` is taken first. Accepted and paid are two facts: an acceptance whose payout
-  the fulfiller's address did not take is credited in the contract (ERC-8414 `PayoutCredited`) and
-  waits to be withdrawn; `payment.state` says `paid`, `credited` or `withdrawn`, from the
-  contract's events and its credit balance, never from a balance of the address alone. A test
-  tender allows one completion, so a pending submission by any address holds the slot until it is
-  judged or released (P98). The records are `finchain-pouw.tender-run/1` and
-  `finchain-pouw.tender-read/1` (row L69).
-- **The hosted workflow** takes `round` and `token_id`: the round is checked read-only first, and
-  `verify` and `audit` run under it.
+  where the tender stands and sends nothing that is done, as that step defines done (release
+  0.2.7, P104): a mint is an operation of its own - a key that owns a tender under the label
+  already sends nothing, goes on from the run that minted it with `--resume` and that run's record
+  or journal (the transaction looked up by its hash, its receipt and events read; a pending, an
+  unknown and a failed transaction each said apart, with what to look up), or mints another on
+  purpose with `--new`; a deposit is done when this key's deposit of the amount is in the
+  contract's events (`TenderFunded`) or the escrow holds it, and a complete tender, its bounty
+  paid out, is not deposited into again because its escrow is low (`--add` is the explicit
+  further deposit); a submission is done when the same result is pending or accepted, another
+  result while one is pending or accepted is a conflict and refused, after a rejection a new
+  result is a new attempt and the same result again is sent only with `--again`; a second
+  `accept` of an accepted submission sends nothing. Only the worker's own submissions are ever
+  looked at, never the latest of anyone. Under a round the key must be the party whose step it is,
+  and the step is held to the round (above). The transactions go through the same journal as
+  `work` and `bridge`, and `--out` is taken first. Accepted and paid are two facts: an acceptance
+  whose payout the fulfiller's address did not take is credited in the contract (ERC-8414
+  `PayoutCredited`) and waits to be withdrawn; `payment.state` says `paid`, `credited`,
+  `withdrawn` or `credited-withdrawn-partly`, from the events of the accepting transaction - never
+  from the address's credit balance, which every acceptance credited to it shares and which the
+  record reports as the aggregate it is - and `evidence-insufficient` when the acceptance's event
+  or its transaction could not be read. A test tender allows one completion, so a pending
+  submission by any address holds the slot until it is judged or released (P98). The records are
+  `finchain-pouw.tender-run/1` and `finchain-pouw.tender-read/1` (rows L69, L80, L81).
+- **The hosted workflow** takes `round`, `round_phase` and `token_id`: the round is checked
+  read-only first in the phase named - `review` by default, since the hosted audit comes after
+  the round - and `verify` and `audit` run under it. A check that does not hold stops the run.
 
 ## 14. The test matrix, as run
 
@@ -1330,7 +1362,9 @@ test of L51 and the rows L55 to L58, beside more cases in L46, L49, L50, L51, L5
 four that release 0.2.2 added, the rows L59 to L62; and four that release 0.2.3 added, the rows
 L63 to L66, of which release 0.2.4 extends L66; and eleven that release 0.2.6 added, the rows L67
 to L77 - four on a round, four on the components of the first increment that do not depend on the
-model, three on the economic records. The
+model, three on the economic records; and eight that release 0.2.7 added on the corrections of
+the advisor's review of 0.2.6, the rows L78 to L85, beside the cases that review changed in L69,
+L72, L74, L76 and L77. The
 twelve of releases 0.1.5 and 0.1.6 and three of release 0.1.10 have no row below.
 Every row below has at least one test that carries its id in its title; the last column names
 the file. A row is "passed" when every test that carries its id passed. The limits of what a
@@ -1340,9 +1374,9 @@ compiler - the builds a deployment would be made from - and no longer on those o
 The advisor ran the 131 tests of release 0.1.4 and the rehearsal again on its own, under
 another version of Node, and found all 35 ids of that release in its output (`decisions.md`
 15.2). That run is the advisor's evidence; it is not repeated here as this repository's. The
-rows L36 to L77 came after it.
+rows L36 to L85 came after it.
 
-The ids L1 to L77 are this document's. `acceptance-matrix.md` has a row L1 of its own, the
+The ids L1 to L85 are this document's. `acceptance-matrix.md` has a row L1 of its own, the
 linked chain of business evidence; where both could be meant, the document is named.
 
 | Id | Case | Expected | Result |
@@ -1420,10 +1454,18 @@ linked chain of business evidence; where both could be meant, the document is na
 | L71 | The task identities of `g1.inference`: the task description and the content key from the content alone - white space and NFC no new task, one character or another instruction a new one; the work id; the development fixture set with each fixture's commitment and leaf and the set's one root; a retired key; the same task twice in a set refused; an acceptance set with commitments only | as stated | passed (`inference`) |
 | L72 | The evaluator: every development reference accepted under C1, C2 and C3; the same answer in another spelling the same canonical result; each published reason for a rejection - not JSON, not one object, a missing field, a wrong type, an extra field, a value outside the enumeration, repeated items, over the limit, an ungrounded span, a date that is not one, a grounded value that is not the reference's; C3 pending without a reference; a refusal and a late delivery rejected before any check | one reason, no partial acceptance | passed (`inference`) |
 | L73 | Measurement: the units of rule version 1 on the published example, the limits and the one division; a counter named in every count; the stand-in labelled wherever its count goes; a reported count with its origin | as stated | passed (`inference`) |
-| L74 | The envelope and the recount: every hash the envelope states re-derived from what it carries, each tampering found, no credential; the recount from the content - a member of the set, the counts again, the units, qualified; the key counted before a duplicate with zero units; a retired fixture; not a member; content that differs; the counter or the document not at hand - unauditable, the qualification withheld; a reference the set did not commit to | as stated | passed (`inference`) |
+| L74 | The envelope and the recount: every hash the envelope states re-derived from what it carries, each tampering found - a count taken out, a rule renamed - no credential; the rule bound by its content hash and the input by its serialization's name and hash; the recount from the content - every dimension decided and holding, the counts again, the units, qualified; the key counted before a duplicate, not qualified; a retired fixture; not a member; content that differs; the counter or the document not at hand - not decided, the qualification withheld and the reason named; a reference the set did not commit to | as stated | passed (`inference`) |
 | L75 | Amounts: exact decimal sums carrying the weakest source; a missing term a missing sum; currencies never added; ratios as decimals, `undefined` on a zero divisor, missing on a missing term | as stated | passed (`economics`) |
-| L76 | The work record: built and validated against the published schema; related-party from the declared operators as the ledger would say; the full cost with the attempts' costs; what is refused - a payment state, a cost kind, a work type or an outcome that is not published, a credential, a test network's payment not flagged; credit apart from money received; a missing cost missing | as stated | passed (`economics`) |
-| L77 | Consolidation and the operating report: by work type and by entity, internal transfers offset, related and independent demand apart, the entity's procurement a cost and never output, one payment counted once; the fixed outputs; the unit cost `undefined` with no qualified delivery and missing with a missing cost, listed as missing | as stated | passed (`economics`) |
+| L76 | The work record: built and validated against the published schema, every keyword of it enforced - the schema's constant, an amount's pattern and source, a party that is not one; related-party from the declared operators as the ledger would say; the full cost with the attempts' costs; what is refused - a payment state, a cost kind, a work type or an outcome that is not published, a credential, a test network's payment not flagged, an amount from a number past 2^53; credit apart from money received; a missing cost missing | as stated | passed (`economics`) |
+| L77 | Consolidation and the operating report: by work type and by entity, internal transfers offset, related and independent demand apart with the payer's operator named, the entity's procurement a cost apart and never one of its deliveries, one payment counted once; the fixed outputs over the entity's own deliveries; the unit cost `undefined` with no qualified delivery and missing with a missing cost, listed as missing | as stated | passed (`economics`) |
+| L78 | The constraints of a round on a step that sends (V026-01): the real client as a subprocess under a round - a key that is not the round's worker refused at S2 with nothing sent, the chain's epoch outside the round refused at S3, `--epoch` outside the round refused before anything is read; the round's worker in its epoch sends, and the record carries the round's name and SHA-256, its labels and the constraints checked; the same version number with other values told by the hash; a round file not filled in named and nothing sent; the worker under another operator refused at S5b; the tender steps held to the party, the contract, the tender the round fixes - none before the mint, the one after - and the submission to the worker | zero transactions in every refused case; the control sends | passed (`v2.round`) |
+| L79 | The review phase (V026-02): after the round's epochs ended and were sealed, `review` holds - every epoch passed, the states during them, the tender from the round file accepted, paid and bridged, a rejected stranger's submission history, the escrow and the pause reported and deciding nothing; `ready` at the same block fails on R3b; a round whose last epoch has not ended does not hold; a tender not bridged fails T8 in the review and is a report before it; the review without a tender; the tender phase still needs one | as stated | passed (`v2.round`) |
+| L80 | Going on from a tender step (V026-03): a mint under a label the key minted under refused with the first named, `--new` minting another; `--resume` recovering a mint from the record and from the journal of the run that sent it, a hash the endpoint does not know said by its nonce (used since, still unused), a record with no transaction of the step; a deposit found by this key's event, a complete tender not deposited into again, `--add` the explicit deposit; the submission and the acceptance recovered; a rejected stranger holding nothing (T6); the worker's rejected result - the same refused, a new one a new attempt counted, the same again with `--again` | nothing sent on any recovery | passed (`v2.round`) |
+| L81 | Payment attribution (V026-04): one fulfiller, two completions - the first credited, the second paid, each from the events of its own accepting transaction, the address's aggregate credit reported and deciding nothing; read back at a block the same; the credit withdrawn - the first withdrawn, the second still paid; two credits withdrawn at once both withdrawn; an acceptance whose event is outside the log range `evidence-insufficient` | as stated | passed (`v2.round`) |
+| L82 | The recount's dimensions (V026-05): each decided on its own; no fixture set - membership not decided, withheld; no history - counting not decided; counts taken out and the envelope resealed - inconsistent, metering not decided, no units; another rule, evaluator and limits claimed - a binding mismatch, no units; the same rule name and version with another weight told by the content hash, no 829 units; a free input text not counted, the committed text counted; a serialization that is not the default needing its text, hashing to the commitment or a mismatch; the receipt on chain not verified and said so; a reference not revealed pending, withheld | nothing not decided becomes a yes | passed (`inference`) |
+| L83 | The strict reader and the validator (V026-06): a member twice, a number no double holds and a lone surrogate not JSON under C1, nothing thrown; an inherited name the object's own member and not a field of the schema; `0` and `1e-13` two values under C3; the reader's faults each at its offset; the result canonicalizer refusing an empty slot, a non-finite number, a lone surrogate, a value that is not a plain object; `const`, `anyOf`, `pattern`, `minimum` enforced, a keyword outside the subset refusing the schema, the published schemas compiling, an empty slot found against a schema | as stated | passed (`inference`) |
+| L84 | The economics of a figure (V026-07): a test payment listed and never revenue, its costs real; an attempt without a cost and a cost in another currency - attempt or listed - making the full cost missing with the coverage named; funding not stated making the dependence missing, GMU and units not read missing; an unpaid bounty a commitment and not a cost, a paid one a cost with the record's source; a demander whose operator is not known unattributed; a payer that is the entity's own address an internal transfer; the payer not known unattributed; independent revenue by the payer's operator | as stated | passed (`economics`) |
+| L85 | One count, one entity (V026-08): the same record twice one record; two versions of one request a conflict listed and counted nowhere; the entity's operator as text normalized, text that is not a number refused; a chain inside the entity offset on both sides - the receipt and the purchase that paid it - the outside cost alone remaining; a purchase naming no internal payment a cost; a bought delivery not one of the entity's, the delivery denominator its own; the marginal contribution unavailable and the profit under one name | as stated | passed (`economics`) |
 
 What a pass covers, and what it does not:
 
@@ -1450,7 +1492,7 @@ What a pass covers, and what it does not:
   than the chain's, because the ledger as built does not produce them; the records of L46 are
   made by editing the signing script's record. From release 0.1.11 `pouw audit` runs it on a v2
   manifest (13.2).
-- **L48 to L77 run on the in-process network**, the cell being the stand-in of
+- **L48 to L85 run on the in-process network**, the cell being the stand-in of
   `contracts/v2/testing`. The rehearsal (`npm run local-run`) makes a v2 deployment with the
   command itself, against a development node behind an endpoint, superseding the rehearsal's
   first deployment, checks it from the outside at the finalized block, and works it with the
@@ -1549,6 +1591,22 @@ adds records of its own (`decisions.md` 28):
 | The first increment, off chain | designed | `specs/g1.inference/1/` and `client/lib/inference/`: the task identities, the evaluator, the measurement interface with its stand-in, the envelope, the recount |
 | The economic records | designed | `specs/economics/1/` and `client/lib/economics/`: the work record, the operating report, the consolidation |
 | The test matrix | L1 to L66 | L1 to L77 |
+
+Revision 0.2.7 against revision 0.2.6 changes no contract and no record schema of the ledger; it
+corrects the tools of release 0.2.6 on the eight groups of the advisor's review (`decisions.md`
+29), and two records of its own turn a version:
+
+| Point | Revision 0.2.6 | Revision 0.2.7 |
+| --- | --- | --- |
+| A step that sends under `--round` | the key held to the party of the step; the records with the round's labels and no round member in a work record | held to the round at the moment before its first transaction - the file filled in, the party of record, the epoch, the parameter values by hash, the admission and operator, the tender contract and the tender fixed - with nothing sent otherwise; every record names the round by its SHA-256 and lists the constraints (P103) |
+| The check of a finished round | the `ready` phase, which fails once an epoch has ended, and the hosted workflow stopped there | the `review` phase: every epoch ended, the states during them, the tender confirmed; the workflow's `round_phase`, `review` by default |
+| A tender step run again | one rule for every step: the escrow full, an address with a submission, an accepted submission | done as each step defines it (P104): a mint an operation gone on from with `--resume` by its transaction, or `--new`; a deposit by this key's event, none into a complete tender; the same result done, another a conflict, a new attempt after a rejection, `--again` |
+| An acceptance's payment | from the contract's events and the address's credit balance | from the events of the accepting transaction alone; the aggregate credit reported as such; `evidence-insufficient` where unreadable |
+| The recount | one qualification, `unauditable` where content was missing; the rule by name and version; any input text counted | `finchain-pouw.recount/2`: each dimension decided on its own, `withheld` naming what was not decided; the rule, evaluator, limits, counter and input serialization bound by content; the committed input text alone counted; the receipt on chain not verified and said so. The envelope turns to `finchain-pouw.envelope/2`: the rule's content hash, the input serialization, the counts required of a completed delivery |
+| A result's reading and the schema's enforcement | `JSON.parse`; type, enum, required, properties and lengths; numbers compared to twelve places | a strict reader (no member twice, no number a double does not hold, no lone surrogate); every keyword of the published schemas enforced, a keyword outside the subset refusing the schema; members the object's own; numbers compared exactly; the result canonicalizer refusing an empty slot; an amount from a decimal string or a bigint |
+| The economic figures | a test payment revenue; a missing cost summed as nothing and another currency dropped; the quoted bounty a cost; an operator not known independent; a record twice counted twice; an internal payment offset on one side; bought deliveries in the delivery count; the marginal contribution the profit's formula | test payments, unattributed revenue and internal transfers apart, independent revenue by the payer's operator; a missing or unconverted figure making its total missing with the coverage named; a settled bounty the procurement cost with its own source, an unpaid one a commitment; one version per request, a conflict counted nowhere; the operator normalized; both sides of an internal payment offset; the entity's own deliveries the denominator; the marginal contribution unavailable |
+| The rehearsal | 61 checks, none of the R3 tools | 72 checks: part 4 runs the R3 tools at the command line on the v2 deployment - the check before, a send the round does not allow, the worker's work, the tender from either side with its recovery, the bridge, the review and the audit after (`finchain-pouw.local-run/5`) |
+| The test matrix | L1 to L77 | L1 to L85 |
 
 Revision 0.2.4 against revision 0.2.3 changes no contract and no record schema (`decisions.md` 25):
 

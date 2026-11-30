@@ -118,7 +118,7 @@ makes them (`setAdmission`, `declareOperator`: `nextEpoch()`), so two transactio
 of an epoch's end take effect in different epochs. `pouw verify` checks the deployment - code,
 sources, clock, modules, guards - and none of the round's new state. Before the round's first
 work, a read-only check at a finalized block (`pouw round-check`, release 0.2.6) establishes, in
-two phases:
+two phases before the work and one after it (release 0.2.7, P103):
 
 - the `ready` phase, before the tender is made: the third party admitted, and declared under
   operator 2, for every epoch of the round; the demander admitted, and declared under operator 1,
@@ -128,16 +128,34 @@ two phases:
 - the `tender` phase, after the tender is minted and funded, against its real id: its owner the
   demander, its acceptance authority as section 6 sets it, its asset the native one, its bounty at
   least the parameter version's minimum (0.0001 ETH in version 2), its deadlines not before the
-  round's last epoch, its escrow holding the bounty, its submissions the worker's if any, and -
-  once accepted - whether the bounty was paid or credited and whether the ledger has the receipt.
+  round's last epoch, its escrow holding the bounty, no submission of another address holding it
+  (a stranger's submission the demander rejected is history, P98), and - once accepted - whether
+  the bounty was paid or credited and whether the ledger has the receipt;
+- the `review` phase, after the round's last epoch has ended: the same reads for the audit of
+  what the round was - every epoch of the round ended at the block, the parties' admissions and
+  operators as the policy's log had them for each epoch, the parameter values of each epoch, and
+  the tender where the round file or `--token-id` names it, now required to have been confirmed
+  to the ledger. What the escrow holds and whether recording is paused are reported and decide
+  nothing after the round. The hosted audit runs this phase before `verify` and `audit`
+  (`.github/workflows/ci.yml`, input `round_phase`); the `ready` phase would fail there by design,
+  since an epoch of the round has ended.
 
 Everything is read at one finalized block and the block's hash is asked for again after the last
 read. For an epoch that has begun the state is the state in force; for an epoch that has not, it
 is what the policy's log had registered for it at the block - a plan, which a later transaction of
-the steward can change until the epoch begins; a run that sends checks the state again when it
-sends. A state that does not hold, a history that could not be replayed in full and a read the
-endpoint could not serve are reported apart (exit 2, 5 and 4). Its record carries the block, read
-once, as the permit check's does (`ledger-v2.md` 13.3).
+the steward can change until the epoch begins; for an epoch that has ended it is what the log had
+for it, the state during it. A run that sends checks the state again when it sends: under
+`--round`, every step that sends (`work`, `bridge`, the `tender` steps) is held to the round at
+the moment before its first transaction - the party of record the round's for the step, the
+chain's epoch one of the round's (a tender step: the round not over), the parameter version in
+force the round's with every value, the party admitted and under the round's operator, the tender
+contract and the tender the round fixes - and a round file not filled in, or a constraint that does
+not hold, means nothing is sent; the run's record lists the constraints and names the round with
+the SHA-256 of its file (P103, `round.js sendGate`). The check and the transaction are two
+moments: the chain can change between them, and the contract decides the transaction. A state
+that does not hold, a history that could not be replayed in full and a read the endpoint could not
+serve are reported apart (exit 2, 5 and 4). Its record carries the block, read once, as the permit
+check's does (`ledger-v2.md` 13.3).
 
 ## 6. The tender, and what its receipt will say (P89)
 
@@ -157,12 +175,24 @@ drove both sides for two wallets one operator holds. Release 0.2.6 adds both sid
 the client (`ledger-v2.md` 13.3): the demander's `pouw tender mint` and `fund`, the worker's
 `pouw tender submit`, the demander's `pouw tender accept`, and `pouw tender read` for anyone. Each
 step finds where the tender stands and sends nothing that is done, and only the worker's own
-submission is ever looked for. Accepted and paid are two facts: `accept` and `read` say whether the
-bounty went to the worker's address or was credited in the contract because the address did not
-take it, from the contract's events and its credit balance. A test tender allows one completion,
-so a pending submission by a stranger holds its one slot until it is judged or released; the
-operation package has the demander reject such a submission before the worker submits, and the
-check lists it as `other` (P98).
+submissions are ever looked at. What "done" is differs by step (release 0.2.7, P104): a mint is
+an operation of its own - when the key owns a tender under the label already nothing is sent, and
+the operator goes on from the run that minted it with `--resume` and that run's record or journal
+(the transaction looked up by its hash, its receipt and events read; a pending, unknown or failed
+transaction said apart), or mints another on purpose with `--new`; a deposit is done when this
+key's deposit of the amount is in the contract's events or the escrow holds it, and a complete
+tender, its bounty paid out, is not deposited into again because its escrow is low (`--add` is
+the explicit further deposit); a submission is done when the same result is pending or accepted,
+another result while one is pending or accepted is a conflict and refused, and after a rejection
+a new result is a new attempt (the same result again only with `--again`). Accepted and paid are
+two facts: `accept` and `read` say whether the bounty went to the worker's address or was credited
+in the contract because the address did not take it, from the events of the accepting transaction
+- never from the address's credit balance, which every acceptance credited to it shares. A test
+tender allows one completion, so a pending submission by a stranger holds its one slot until it is
+judged or released; the operation package has the demander reject such a submission before the
+worker submits, the check lists it as `other` and rejected, and once rejected it holds nothing
+(P98). A permissionless tender can be held again the same way; the package says so, and the
+demander rejects again.
 
 What the G1 receipt will say is observed, not presumed. The ledger calls it `declared-related`
 when the worker's operator is the demander's or the judge's (`GenesisLedgerV2._judgeG1`). With the
@@ -214,14 +244,14 @@ the operation package keeps the three apart in its own table.
 
 | Row | What is accepted | On what evidence | Executed, inherited or not executed |
 | --- | --- | --- | --- |
-| C1 | The parties | the `ready` phase of the round check: the third party and the demander admitted and declared under operators 2 and 1 for the round's epochs, the parameter values hashed, the steward the round's; the round file's binding to the manifest | executed (`round-check`, L67, L68) |
+| C1 | The parties | the `ready` phase of the round check: the third party and the demander admitted and declared under operators 2 and 1 for the round's epochs, the parameter values hashed, the steward the round's; the round file's binding to the manifest; every step that sends held to the round before its first transaction | executed (`round-check`, L67, L68; the constraints on a send, L78) |
 | C2 | The third party's control | its address made on its own machine, its key never held by the operator; its transactions sent from its account by the reference client it ran; the funding of its gas, if any, recorded | executed; the client's records name the sending key and say nothing about which program decided |
 | C3 | The G0 jobs | the third party's receipts in two epochs, the second recomputing the first, each with its run record from the third party's machine | executed (`work --round`) |
-| C4 | The tender | minted, funded, delivered, accepted on chain, and the bounty paid to the third party's address - or credited, which the record says and the round does not count as paid; the `tender` phase of the check | executed (`tender`, L69) |
+| C4 | The tender | minted, funded, delivered, accepted on chain, and the bounty paid to the third party's address - or credited, which the record says from the events of the accepting transaction and the round does not count as paid; the `tender` phase of the check | executed (`tender`, L69, L81) |
 | C5 | The G1 receipt | confirmed by the demander; the worker of record the third party; the relation and eligibility as the ledger gave them, with the judge's operator read before | executed (`bridge --round`) |
-| C6 | No double entry | a job run again, and each tender step run again, finds what is done and sends nothing | executed (L69; the client's existing rule for `work` and `bridge`) |
+| C6 | No double entry | a job run again finds its receipt by the contribution id and sends nothing (`work`, `bridge`); a tender step run again sends nothing for what is done as that step defines it (P104): the same deposit, the same result; a mint is not run again but gone on from with `--resume`, and a step whose transaction's outcome is unknown is looked up before anything is sent | executed (L69, L80; the operation package names the stop and the look-up for each step) |
 | C7 | The figures | the ledger's and the audits' allocation, with the third party under operator 2 | executed (`audit --round`, L70) |
-| C8 | The audits | E05 and the hosted runner, `--require-sealed`, agreeing; the third party's own audit, if made, agreeing, and named as the worker's | executed (the workflow's `round` input) |
+| C8 | The audits | E05 and the hosted runner, `--require-sealed`, agreeing; the third party's own audit, if made, agreeing, and named as the worker's; the hosted runner's `round-check --phase review` before them, holding | executed (the workflow's `round` and `round_phase` inputs; L79; part 4 of the rehearsal) |
 | C9 | The steward | every steward transaction of the round listed with its hash; the third party's statement that it was told the steward's powers | executed; the scope in the round file |
 | - | The deployment's code, sources, clock, modules and guards | `pouw verify` of round R2b and of this round | inherited from round R2b and read again under the round |
 | - | The failure drills of the matrix on Sepolia | - | not executed in this round (`roadmap.md` 3 names them for R3; they are scheduled apart) |

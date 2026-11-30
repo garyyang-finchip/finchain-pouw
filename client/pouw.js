@@ -37,22 +37,36 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        delegate sends (default: the permit's delegate). No key, nothing sent;
                                        exit 0 accepted, 2 refused by the ledger, 3 the block is before the
                                        genesis, 4 the endpoint cannot serve a read at the block
-  pouw round-check --round <file>      the read-only check of a round before its first work: the parties'
-                   [--phase ready|tender] admissions and operators in each of its epochs, the parameter
-                   [--token-id <n>]      version with every value, the budget, the steward; in the tender
-                                       phase also the tender named. One block, its hash asked for again;
-                                       exit 0 ready, 2 not ready, 5 the log could not be replayed in full
-  pouw tender mint --bounty-eth <x> --label <s> [--acceptance-authority <address>] [--judgment-window <s>]
+  pouw round-check --round <file>      the read-only check of a round: the parties' admissions and operators
+                   [--phase ready|tender|review] in each of its epochs, the parameter version with every value,
+                   [--token-id <n>]      the budget, the steward. ready and tender come before the round's
+                                       first work (tender: also the tender named, minted and funded);
+                                       review comes after its last epoch has ended, for the audit of what
+                                       the round was, with the tender where the round file or --token-id
+                                       names it. One block, its hash asked for again; exit 0 ready (review:
+                                       holds), 2 not, 5 the log could not be replayed in full
+  pouw tender mint --bounty-eth <x> --label <s> [--acceptance-authority <address>] [--judgment-window <s>] [--new]
                                        mint a tender the key owns, with the key as acceptance authority
-                                       unless a verifier is named; nothing is funded yet
+                                       unless a verifier is named; nothing is funded yet. When the key owns
+                                       a tender under the label already nothing is sent: --resume goes on
+                                       from the run that minted it, --new mints another on purpose
   pouw tender fund <tokenId> --amount-eth <x> [--add]
-                                       fund the escrow; nothing is sent when it holds the amount already
-  pouw tender submit <tokenId> --result-hash <h> | --result-text <s> [--result-uri <u>]
-                                       submit a fulfilment as the key (the worker's side); nothing is sent
-                                       when the key has one on the tender already
+                                       fund the escrow; nothing is sent when this key's deposit of the amount
+                                       is in the contract's events or the escrow holds it, and nothing is
+                                       sent into a complete tender (bounty paid out) unless --add says so
+  pouw tender submit <tokenId> --result-hash <h> | --result-text <s> [--result-uri <u>] [--again]
+                                       submit a fulfilment as the key (the worker's side). The same result
+                                       pending or accepted: nothing is sent; another result while one is:
+                                       refused; after a rejection a new result is a new attempt, and the
+                                       same result again is sent only with --again
   pouw tender accept <tokenId> <submissionId>
                                        accept a submission as the acceptance authority, and record whether
-                                       the bounty was paid to the fulfiller or credited in the contract
+                                       the bounty was paid to the fulfiller or credited in the contract,
+                                       from the events of the accepting transaction
+  pouw tender <step> --resume <file>   mint, fund, submit, accept: go on from a run of that step that sent
+                                       its transaction and stopped - the transaction in that run's record
+                                       or journal is looked up by its hash and what it did is read; nothing
+                                       is sent, and a pending, unknown or failed transaction is said apart
   pouw tender read <tokenId>           everything about a tender at one block, for anyone: owner,
                                        authorities, terms, escrow, submissions, payment, the ledger's receipt
 
@@ -60,7 +74,14 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
   --round <path>       ledger v2: the round file (schema finchain-pouw.round/1) this run is made under. It
                        binds the manifest by its SHA-256, the chain and the ledger, and is refused with
                        another manifest; the records then carry the round's environment and labels
-                       and name the round. status, verify, audit, work, bridge, round-check, tender
+                       and name the round with its SHA-256. A step that sends (work, bridge, tender)
+                       is held to the round at the moment before its first transaction: the party of
+                       record the round's for the step, the chain's epoch one of the round's (a tender
+                       step: the round not over), the parameter version in force the round's with every
+                       value, the party admitted and under the round's operator, the tender contract
+                       and the tender the round fixes; a round file not filled in, and any constraint
+                       that does not hold, means nothing is sent, and the record lists the constraints.
+                       status, verify, audit, work, bridge, round-check, tender
   --tender-contract <address>  tender: the ERC-8414 contract (default: the manifest's)
   --rpc <url>          JSON-RPC endpoint                          (or POUW_RPC, else the manifest's rpc)
   --key-file <path>    file with the private key, for work, bridge and seal   (or POUW_KEY_FILE)
@@ -71,7 +92,8 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                        permit's account. The file is the record scripts/sign-permit.js wrote where the
                        account's key is, signed; the key file given here is the delegate's own
   --epoch <n>          ledger v2, work and bridge: send only if the chain is in epoch n now; otherwise nothing
-                       is sent. The epoch of the receipt is the record's own and is checked there
+                       is sent. The epoch of the receipt is the record's own and is checked there. With
+                       --round, n must be one of the round's epochs, checked before anything is read
   --permits <file>     ledger v2, audit and work: permits a deployment has published, as one record or
                        a JSON array of records, for receipts whose transaction does not show its permit
   --address <address>  status: also show this address
@@ -102,7 +124,7 @@ identity is a contract account takes part only when that account is the sender.`
 
 function parse(argv) {
   const opts = { _: [] };
-  const flags = new Set(["json", "help", "require-sealed", "add"]);
+  const flags = new Set(["json", "help", "require-sealed", "add", "new", "again"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith("--")) { opts._.push(a); continue; }
@@ -348,9 +370,30 @@ function expectedEpoch(opts) {
   return BigInt(opts.epoch);
 }
 
+/// Under a round, --epoch must be one of the round's epochs: refused before anything is read.
+function epochUnderRound(ctx, epoch) {
+  if (epoch === null || !ctx.round) return epoch;
+  if (!roundLib.epochWithin(ctx.round, epoch)) {
+    const { first, last } = ctx.round.round.epochs;
+    throw new Error(`--epoch ${epoch} is not one of the round ${ctx.round.round.name}'s epochs (${first === null || last === null ? "not filled in" : `${first} to ${last}`}); nothing was sent`);
+  }
+  return epoch;
+}
+
+/// The round's constraints on a step that sends (round.js sendGate): asked by the step at the moment
+/// before its first transaction, and a step the round does not allow stops with nothing sent.
+function gateOf(ctx, step) {
+  if (!ctx.round) return null;
+  return async (facts) => {
+    const result = await roundLib.sendGate(ctx, ctx.round, step, facts);
+    if (!result.ok) throw roundLib.sendGateError(result);
+    return result;
+  };
+}
+
 async function work2(opts, ctx, signer, rpc) {
   const permit = opts.permit === undefined ? null : c2.readPermitFile(ctx, opts.permit);
-  const r = await sent(c2.workG0(ctx, signer, { permit, permits: givenPermits(opts), expectEpoch: expectedEpoch(opts), onEvent }));
+  const r = await sent(c2.workG0(ctx, signer, { permit, permits: givenPermits(opts), expectEpoch: epochUnderRound(ctx, expectedEpoch(opts)), gate: gateOf(ctx, "work"), onEvent }));
   const record = c2.runRecord(ctx, r, { rpc, host: { node: process.version, platform: `${process.platform}/${process.arch}` } });
   const text = r.alreadyRecorded
     ? `epoch ${r.epoch}: the audit job of ${r.participant} is recorded already, receipt ${r.receiptId} (${statusText(r.status)}), ${record.label}; nothing was sent`
@@ -362,7 +405,7 @@ async function work2(opts, ctx, signer, rpc) {
 
 async function bridge2(opts, ctx, signer, rpc, tokenId, submissionId) {
   const permit = opts.permit === undefined ? null : c2.readPermitFile(ctx, opts.permit);
-  const r = await sent(c2.confirmTender(ctx, signer, { tokenId, submissionId, permit, expectEpoch: expectedEpoch(opts), onEvent }));
+  const r = await sent(c2.confirmTender(ctx, signer, { tokenId, submissionId, permit, expectEpoch: epochUnderRound(ctx, expectedEpoch(opts)), gate: gateOf(ctx, "bridge"), onEvent }));
   const record = c2.runRecord(ctx, r, { rpc, host: { node: process.version, platform: `${process.platform}/${process.arch}` } });
   const text = `receipt ${r.receiptId} in epoch ${r.epoch}: tender ${tokenId}, submission ${submissionId} of ${r.participant}, confirmed ${r.alreadyRecorded ? "before this run" : scopeText(r)} for the worker ${r.receipt.worker}; `
     + `${statusText(r.status)}, relation ${g.RELATION_NAME[r.status.relation]}; ${r.alreadyRecorded ? "recorded already, nothing was sent" : `tx ${r.txHash}`}`;
@@ -437,7 +480,7 @@ async function checkPermit(opts) {
 async function roundCheck(opts) {
   if (opts.round === undefined) throw new Error("round-check needs --round <file>");
   const phase = opts.phase ?? "ready";
-  if (!["ready", "tender"].includes(phase)) throw new Error("--phase is ready or tender");
+  if (!roundLib.PHASES.includes(phase)) throw new Error(`--phase is ${roundLib.PHASES.join(", ")}`);
   if (opts["token-id"] !== undefined && !/^\d+$/.test(opts["token-id"])) throw new Error("--token-id is a whole number");
   const tokenId = opts["token-id"] === undefined ? null : BigInt(opts["token-id"]);
   const { ctx, rpc } = await open(opts, { pinned: true });
@@ -455,6 +498,7 @@ async function tender(opts) {
   const whole = (v, what) => { if (!/^\d+$/.test(v ?? "")) throw new Error(`${what} is a whole number`); return BigInt(v); };
   const host = { node: process.version, platform: `${process.platform}/${process.arch}` };
   if (step === "read") {
+    if (opts.resume !== undefined) throw new Error("--resume is for mint, fund, submit or accept: a read sends nothing there is to go on from");
     const tokenId = whole(need(opts._[2], "tokenId"), "tokenId");
     const { ctx, rpc } = await open(opts, { pinned: true });
     if (!ctx.v2) throw new Error("tender is for a deployment of ledger v2");
@@ -465,6 +509,16 @@ async function tender(opts) {
     return state.exists ? 0 : 2;
   }
   if (!["mint", "fund", "submit", "accept"].includes(step)) throw new Error(`unknown tender step ${step}: mint, fund, submit, accept or read`);
+  if (opts.resume !== undefined) {
+    // going on from an earlier run: its transaction is looked up and nothing is sent, so no key is
+    // read; the file is read before the endpoint is, so that a file that is not there is said first
+    t2.transactionsOf(opts.resume);
+    const { ctx, rpc } = await open(opts);
+    if (!ctx.v2) throw new Error("tender is for a deployment of ledger v2");
+    const r = await t2.resume(ctx, step, opts.resume, { tenderContract: opts["tender-contract"] ?? null });
+    emitRecord(opts, t2.runRecord(ctx, r, { rpc, host }), t2.runText(r));
+    return 0;
+  }
   // what the step is given is checked before anything is read or sent
   const given = {};
   if (step === "mint") {
@@ -480,24 +534,40 @@ async function tender(opts) {
   const { ctx, signer, rpc } = await open(opts, { signer: true });
   if (!ctx.v2) throw new Error("tender is for a deployment of ledger v2");
   const common = { tenderContract: opts["tender-contract"] ?? null, onEvent };
-  // under a round, the key must be the party whose step this is: nothing else is sent for it
+  // under a round, the key must be the party whose step this is: said before anything is read
   const must = (role) => {
     const p = ctx.round?.round.parties[role];
     if (p && p.address !== null && ethers.getAddress(p.address) !== signer.address) throw new Error(`under the round ${ctx.round.round.name} the ${role} is ${p.address}; the key given is ${signer.address}; nothing was sent`);
   };
+  const authority = opts["acceptance-authority"] ?? (ctx.round?.round.tender.acceptance === "verifier" ? ctx.round.round.tender.verifier : null) ?? signer.address;
+  // the round's constraints on the step, at the moment before its first transaction
+  let roundConstraints = null;
+  if (ctx.round) {
+    if (step === "mint") must("demander");
+    if (step === "submit") must("worker");
+    const contract = t2.contractOf(ctx, common.tenderContract);
+    let epoch = null;
+    try { epoch = await ctx.policy.currentEpoch(); } catch { epoch = null; }
+    const facts = { sender: signer.address, epoch, tenderContract: contract.target };
+    if (step === "mint") Object.assign(facts, { bounty: given.bounty, acceptanceAuthority: authority });
+    else facts.tokenId = given.tokenId;
+    if (step === "accept") {
+      facts.submissionId = given.submissionId;
+      try { facts.fulfiller = (await contract.submissionOf(given.tokenId, given.submissionId)).fulfiller; } catch { facts.fulfiller = null; }
+    }
+    roundConstraints = await gateOf(ctx, `tender-${step}`)(facts);
+  }
   let r;
   if (step === "mint") {
-    must("demander");
-    const authority = opts["acceptance-authority"] ?? (ctx.round?.round.tender.acceptance === "verifier" ? ctx.round.round.tender.verifier : null);
-    r = await t2.mint(ctx, signer, { ...common, bounty: given.bounty, label: given.label, acceptanceAuthority: authority ?? null, judgmentWindow: given.judgmentWindow });
+    r = await t2.mint(ctx, signer, { ...common, bounty: given.bounty, label: given.label, acceptanceAuthority: authority, judgmentWindow: given.judgmentWindow, another: Boolean(opts.new) });
   } else if (step === "fund") {
     r = await t2.fund(ctx, signer, { ...common, tokenId: given.tokenId, amount: given.amount, add: Boolean(opts.add) });
   } else if (step === "submit") {
-    must("worker");
-    r = await t2.submit(ctx, signer, { ...common, tokenId: given.tokenId, resultHash: given.resultHash, resultURI: opts["result-uri"] ?? null });
+    r = await t2.submit(ctx, signer, { ...common, tokenId: given.tokenId, resultHash: given.resultHash, resultURI: opts["result-uri"] ?? null, again: Boolean(opts.again) });
   } else {
     r = await t2.accept(ctx, signer, { ...common, tokenId: given.tokenId, submissionId: given.submissionId });
   }
+  if (roundConstraints) r.roundConstraints = roundConstraints;
   emitRecord(opts, t2.runRecord(ctx, r, { rpc, host }), t2.runText(r));
   return 0;
 }

@@ -8,9 +8,13 @@
 const { ethers } = require("ethers");
 const { canonicalize, without } = require("../canonical");
 const task = require("./task");
+const measure = require("./measure");
 const { EVALUATOR } = require("./evaluate");
 
-const SCHEMA = "finchain-pouw.envelope/1";
+// version 2 (0.2.7): the measurement rule bound by its content hash, the input serialization
+// committed by name and hash, the usage counts required of a completed delivery (V026-05). No
+// envelope of version 1 was committed on chain or published as evidence.
+const SCHEMA = "finchain-pouw.envelope/2";
 const ROLE = "intelligence-producer";
 const SUPPLY_FORMS = ["external-service", "operated-model", "stand-in"];
 const FACT_STATUS = ["declared", "verified", "provider-attested"];
@@ -23,12 +27,14 @@ const keccak = task.keccak;
 const envelopeHash = (env) => keccak(canonicalize(without(env, ["envelopeHash"])));
 
 /// Build the envelope of one delivery. `evaluation` is the evaluator's result for the delivered
-/// text; `usage` the measurement records; the rest names the order, the supply, the funding and
-/// the payment as the parties state them. Nothing is verified here: `checkEnvelope` does that.
+/// text; `usage` the measurement records; `input` the serialization the counter was given
+/// (measure.inputSerialization: its name and the hash of the text); the rest names the order,
+/// the supply, the funding and the payment as the parties state them. Nothing is verified here:
+/// `checkEnvelope` does that.
 function build({
   chainId, ledger, profileVersion = 1, rule, spec,
   requestId, tender, parentWork = null, worker, demander, operators = { worker: null, demander: null },
-  document, model = null, tokenizer = null, template = null, serving = null,
+  document, model = null, tokenizer = null, template = null, serving = null, input,
   supply, usage, delivered, evaluation, requestedAt, deliveredAt, outcome = "completed",
   settlementPath, funding, payment, availability, signature = null,
 }) {
@@ -37,12 +43,14 @@ function build({
   if (!AVAILABILITY.includes(availability.access)) throw new Error(`availability.access is ${AVAILABILITY.join(", ")}`);
   if (!PAYMENT_STATES.includes(payment.bounty.state)) throw new Error(`payment.bounty.state is ${PAYMENT_STATES.join(", ")}`);
   for (const k of ["modelServiceFundedBy", "route"]) if (funding[k] === undefined) throw new Error(`funding.${k} is required`);
+  if (!input || typeof input.template !== "string" || !/^0x[0-9a-f]{64}$/.test(input.hash ?? "")) throw new Error("input is the serialization the counter was given: its template name and the hash of its text (measure.inputSerialization)");
+  if (outcome === "completed" && (!usage?.input_tokens || !Number.isInteger(usage.input_tokens.count))) throw new Error("a completed delivery's usage has input_tokens with its count");
   const { description, contentKey } = task.taskDescription(spec, document);
   const env = {
     schema: SCHEMA,
     domain: {
       chainId: String(chainId), ledger, profile: "g1.inference", profileVersion, evaluator: evaluation.evaluator ?? EVALUATOR,
-      measurementRule: { schema: rule.schema, version: rule.version }, canonicalization: task.RULES,
+      measurementRule: measure.ruleIdentity(rule), canonicalization: task.RULES,
     },
     work: {
       requestId, workId: task.workId(chainId, tender.contract, tender.tokenId, tender.submissionId), contentKey,
@@ -52,6 +60,7 @@ function build({
     specification: {
       instruction: spec.instructionHash, schema: spec.schemaHash, taskDescription: description,
       model, tokenizer, template, serving,
+      inputSerialization: { template: input.template, hash: input.hash },
       limits: { inputLimit: rule.inputLimit, outputLimit: rule.outputLimit, outputLimitBytes: spec.outputLimitBytes },
     },
     supply: { form: supply.form, provider: supply.provider ?? null, facts: supply.facts ?? [] },
@@ -121,10 +130,19 @@ function checkEnvelope(env) {
   const u = env.usage ?? {};
   for (const name of ["input_tokens", "canonical_delivery_tokens"]) {
     const c = u[name];
-    if (c === null || c === undefined) continue;
-    if (!c.counter || !c.origin) note(`usage.${name}`, "a count with its counter and origin", JSON.stringify(c));
+    if (c === null || c === undefined) {
+      // a completed delivery was counted: a count absent is a count missing, not a count of nothing
+      if (d.outcome === "completed" && (name === "input_tokens" || (d.canonicalText !== null && d.canonicalText !== undefined))) note(`usage.${name}`, "a count with its counter and origin", "absent");
+      continue;
+    }
+    if (!c.counter || !c.origin || !Number.isInteger(c.count)) note(`usage.${name}`, "a count with its counter and origin", JSON.stringify(c));
     else if (c.counter.standIn && c.origin !== "stand-in") note(`usage.${name}.origin`, "stand-in", c.origin);
   }
+  if (u.rule && env.domain?.measurementRule && (u.rule.schema !== env.domain.measurementRule.schema || u.rule.version !== env.domain.measurementRule.version)) note("usage.rule", JSON.stringify({ schema: env.domain.measurementRule.schema, version: env.domain.measurementRule.version }), JSON.stringify(u.rule));
+  const r = env.domain?.measurementRule ?? {};
+  if (!/^[0-9a-f]{64}$/.test(r.sha256 ?? "")) note("domain.measurementRule.sha256", "the rule's content hash", r.sha256);
+  const ser = env.specification?.inputSerialization ?? {};
+  if (typeof ser.template !== "string" || !/^0x[0-9a-f]{64}$/.test(ser.hash ?? "")) note("specification.inputSerialization", "the serialization's name and the hash of its text", JSON.stringify(ser));
   if ((u.input_tokens?.counter?.standIn || env.supply?.form === "stand-in") && !(env.statements ?? []).some((s) => s.includes("stand-ins"))) note("statements", "the stand-in statement", "absent");
   if (env.verification?.verdict === "accepted" && !(env.verification.checks?.C1?.ok && env.verification.checks?.C2?.ok && env.verification.checks?.C3?.ok)) note("verification.verdict", "accepted only with C1, C2 and C3 ok", JSON.stringify(env.verification.checks));
   if (env.verification?.verdict !== "accepted" && env.verification?.reason === null && env.verification?.verdict !== "accepted-pending-reference") note("verification.reason", "a published reason for a rejection", "null");

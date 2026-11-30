@@ -6,6 +6,8 @@
 "use strict";
 
 const { normalizeText, canonicalResult } = require("./task");
+const jsonschema = require("../jsonschema");
+const { parseStrict, JsonFault } = require("../json");
 
 const EVALUATOR = { name: "g1.inference-evaluator", version: "1" };
 const REASONS = ["invalid-json", "schema-violation", "over-limit", "ungrounded-value", "reference-mismatch", "late", "refused"];
@@ -21,49 +23,20 @@ function fieldsOf(schema) {
   return out;
 }
 
-const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v);
-const allows = (type, v) => {
-  const types = Array.isArray(type) ? type : type === undefined ? null : [type];
-  if (types === null) return true;
-  const t = typeOf(v);
-  return types.includes(t) || (t === "integer" && types.includes("number"));
-};
+const { typeOf } = jsonschema;
 
-/// C1 on a parsed value: the subset of JSON Schema the output schema uses - type, required,
-/// additionalProperties, enum, minLength, maxLength, minItems, maxItems, uniqueItems, items.
+/// C1 on a parsed value: the schema's every keyword, enforced by the validator of jsonschema.js
+/// (the schema is compiled first: a keyword the validator does not enforce refuses the schema, so
+/// that nothing a schema states is passed over). Members are the value's own.
 function schemaViolations(schema, value, where = "") {
-  const found = [];
-  const at = where || "the object";
-  if (!allows(schema.type, value)) { found.push(`${at}: type ${typeOf(value)}, expected ${[].concat(schema.type).join(" or ")}`); return found; }
-  if (schema.enum !== undefined && !schema.enum.some((e) => e === value)) found.push(`${at}: ${JSON.stringify(value)} is not one of ${JSON.stringify(schema.enum)}`);
-  if (typeof value === "string") {
-    if (schema.minLength !== undefined && value.length < schema.minLength) found.push(`${at}: shorter than ${schema.minLength}`);
-    if (schema.maxLength !== undefined && value.length > schema.maxLength) found.push(`${at}: longer than ${schema.maxLength}`);
-  }
-  if (Array.isArray(value)) {
-    if (schema.minItems !== undefined && value.length < schema.minItems) found.push(`${at}: fewer than ${schema.minItems} items`);
-    if (schema.maxItems !== undefined && value.length > schema.maxItems) found.push(`${at}: more than ${schema.maxItems} items`);
-    if (schema.uniqueItems && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) found.push(`${at}: repeated items`);
-    if (schema.items) value.forEach((v, i) => found.push(...schemaViolations(schema.items, v, `${at}[${i}]`)));
-  }
-  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-    for (const r of schema.required ?? []) if (!(r in value)) found.push(`${at}: ${r} is missing`);
-    for (const [k, v] of Object.entries(value)) {
-      const p = schema.properties?.[k];
-      if (p === undefined) { if (schema.additionalProperties === false) found.push(`${at}: ${k} is not a field of the schema`); continue; }
-      found.push(...schemaViolations(p, v, where ? `${where}.${k}` : k));
-    }
-  }
-  return found;
+  return jsonschema.violations(jsonschema.compile(schema), value, where);
 }
 
-/// A number as a decimal for comparison: no exponent, no trailing zeros.
-function decimalOf(n) {
-  if (typeof n !== "number" || !Number.isFinite(n)) return null;
-  let s = n.toFixed(12).replace(/0+$/, "").replace(/\.$/, "");
-  if (s === "-0") s = "0";
-  return s;
-}
+/// Two numbers of a result are the same when they are the same double: result/1 writes a number
+/// as the shortest text that reads back to it (RFC 8785), so two numbers that differ as doubles
+/// have two canonical texts, and version 1 declares no tolerance (0 and 1e-13 are two values).
+/// Minus zero is zero, as the canonical form writes it.
+const sameNumber = (a, b) => typeof a === "number" && typeof b === "number" && (a === b);
 const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
 /// C2 on one value of a kind: a span occurs in the normalized document; a number, a date and an
@@ -87,7 +60,7 @@ function sameValue(kind, a, b) {
   if (a === null || b === null) return a === b;
   switch (kind) {
     case "span": return normalizeText(a) === normalizeText(b);
-    case "number": return decimalOf(a) !== null && decimalOf(a) === decimalOf(b);
+    case "number": return sameNumber(a, b);
     default: return a === b;
   }
 }
@@ -100,9 +73,10 @@ function evaluate(spec, { delivered, document, reference = null, outcome = "comp
   const result = { evaluator: EVALUATOR, verdict: "rejected", reason: null, checks, canonical: null, canonicalHash: null, canonicalBytes: null, value: null };
   const reject = (reason, check, detail) => { result.reason = reason; if (check) checks[check] = { ok: false, detail }; return result; };
   if (outcome !== "completed") return reject(outcome === "late" ? "late" : "refused", null, null);
-  // C1 format
+  // C1 format: one JSON text read strictly - a member twice in one object, a number no double
+  // holds, a lone surrogate are not JSON here (json.js) - then one object valid against the schema
   let value;
-  try { value = JSON.parse(delivered); } catch (e) { return reject("invalid-json", "C1", `not JSON: ${e.message}`); }
+  try { value = parseStrict(delivered); } catch (e) { return reject("invalid-json", "C1", `not JSON: ${e instanceof JsonFault ? e.message : e.message}`); }
   if (value === null || typeof value !== "object" || Array.isArray(value)) return reject("schema-violation", "C1", `the delivery is ${typeOf(value)}, not one object`);
   const violations = schemaViolations(spec.schema, value);
   if (violations.length > 0) return reject("schema-violation", "C1", violations.join("; "));
@@ -140,4 +114,4 @@ function evaluate(spec, { delivered, document, reference = null, outcome = "comp
   return result;
 }
 
-module.exports = { EVALUATOR, REASONS, fieldsOf, schemaViolations, grounding, sameValue, decimalOf, isDate, evaluate };
+module.exports = { EVALUATOR, REASONS, fieldsOf, schemaViolations, grounding, sameValue, sameNumber, isDate, evaluate };

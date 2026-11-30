@@ -7,12 +7,16 @@
 // from; what operator a party has, whether two parties are related and whether a receipt is
 // subsidized are the chain's, read from it, and no label adds to or takes from them.
 //
-// `roundCheck` is the read-only check made before the round's first work (P87): everything is read
-// at one block, and the block's hash is asked for again after the last read. The state of an epoch
-// that has begun is in force; the state of an epoch that has not is what the policy's log had
-// registered for it at the block - a plan that a later transaction of the steward can still change
-// until the epoch begins, since an admission or a declaration takes effect from the epoch after the
-// one it is made in (`nextEpoch`). A run that sends checks the state again when it sends.
+// `roundCheck` is the read-only check of a round at one block (P87): everything is read at that
+// block, and the block's hash is asked for again after the last read. Its `ready` and `tender`
+// phases come before the round's first work; its `review` phase comes after the round's last epoch
+// has ended, for the audit of what the round was (P103). The state of an epoch that has begun is
+// in force; the state of an epoch that has not is what the policy's log had registered for it at
+// the block - a plan that a later transaction of the steward can still change until the epoch
+// begins, since an admission or a declaration takes effect from the epoch after the one it is made
+// in (`nextEpoch`; a pause is immediate). A run that sends checks the state again when it sends:
+// `sendGate` is that check, made at the moment before a step's first transaction, and nothing is
+// sent for a step the round's constraints do not allow.
 "use strict";
 
 const fs = require("fs");
@@ -25,6 +29,7 @@ const { points } = require("./report");
 
 const ROUND_SCHEMA = "finchain-pouw.round/1";
 const CHECK_SCHEMA = "finchain-pouw.round-check/1";
+const PHASES = ["ready", "tender", "review"];
 
 const PARAM_FIELDS = ["activeFromEpoch", "budgetBase", "halvingInterval", "splitG0Bps", "workerCapBps", "operatorCapBps", "minBountyWei",
   "maxSubsidizedPerDemander", "maxSubsidizedPerPair", "subsidizeDeclaredRelated"];
@@ -149,12 +154,15 @@ function epochState(ctx, epoch, pin) {
   return "planned";
 }
 
-/// The read-only check of a round at one block. `phase` is `ready` - before the tender is made - or
-/// `tender`, after it is minted and funded, when `tokenId` names it (or the round file does). Every
-/// read is of the pinned block; the block's hash is asked for again at the end. Returns the result,
-/// which `checkRecord` turns into the record.
+/// The read-only check of a round at one block. `phase` is `ready` - before the tender is made -
+/// `tender`, after it is minted and funded, when `tokenId` names it (or the round file does), or
+/// `review`, after the round's last epoch has ended: the same reads for the audit of what the round
+/// was, with the tender where the round file or `tokenId` names one. Every read is of the pinned
+/// block; the block's hash is asked for again at the end. Returns the result, which `checkRecord`
+/// turns into the record.
 async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null, tenderState = null } = {}) {
-  if (!["ready", "tender"].includes(phase)) throw new Error("the phase is ready or tender");
+  if (!PHASES.includes(phase)) throw new Error(`the phase is ${PHASES.join(", ")}`);
+  const review = phase === "review";
   pin = pin ?? ctx.pin ?? await g.pinBlock(ctx.provider, ctx.tag);
   const read = (what, call) => g.stateRead(pin, what, () => call(g.at(pin)));
   const round = r.round;
@@ -184,15 +192,22 @@ async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null,
     for (let e = BigInt(round.epochs.first); e <= BigInt(round.epochs.last); e++) epochs.push(e);
   }
   const passed = epochs.filter((e) => epochState(ctx, e, pin) === "passed");
-  check("R3b", "no epoch of the round has ended at the block", epochs.length > 0 && passed.length === 0,
-    epochs.length === 0 ? "the round names no epochs yet" : passed.length === 0 ? `epochs ${epochs[0]} to ${epochs[epochs.length - 1]}, the block in epoch ${current}` : `ended: ${passed.join(", ")}`);
+  const span = epochs.length === 0 ? "the round names no epochs yet" : `epochs ${epochs[0]} to ${epochs[epochs.length - 1]}, the block in epoch ${current}`;
+  if (review) {
+    // after the round: every epoch of it has ended at the block, and nothing before that is reviewed
+    check("R3b", "every epoch of the round has ended at the block", epochs.length > 0 && passed.length === epochs.length,
+      epochs.length === 0 ? span : passed.length === epochs.length ? `${span}; ended: ${passed.join(", ")}` : `not ended: ${epochs.filter((e) => !passed.includes(e)).join(", ")}`);
+  } else {
+    check("R3b", "no epoch of the round has ended at the block", epochs.length > 0 && passed.length === 0, passed.length === 0 ? span : `ended: ${passed.join(", ")}`);
+  }
   if (epochs.length > 20) throw new Error(`the round names ${epochs.length} epochs; a round-check reads at most 20`);
 
-  // R4: the steward, and the ledger open for recording
+  // R4: the steward, and the ledger open for recording (a pause is immediate, setPaused; it is a
+  // condition of a round to come, and after the round it is reported and decides nothing)
   const steward = await read("the policy's steward", (o) => ctx.policy.steward(o));
   const paused = await read("whether the policy is paused", (o) => ctx.policy.paused(o));
   check("R4a", "the steward is the round's", round.parties.steward.address === null ? null : same(steward, round.parties.steward.address), steward);
-  check("R4b", "recording is not paused", !paused, paused ? "PAUSED" : "open");
+  check("R4b", review ? "recording paused or open at the block (not a condition after the round)" : "recording is not paused", review ? null : !paused, paused ? "PAUSED" : "open");
 
   // R5: the parties as addresses: code, and the kind the round expects
   const parties = {};
@@ -264,12 +279,12 @@ async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null,
     check("R7", "the round's minimum bounty is the parameter version's", BigInt(round.tender.minBountyWei) === minBounty, `${minBounty} wei in version ${round.params.version}`);
   }
 
-  // the tender itself, in the second phase
+  // the tender itself: in the tender phase, and in the review where the round file or the call names it
   let tender = null;
-  if (phase === "tender") {
-    const id = tokenId ?? round.tender.tokenId;
-    if (id === null || id === undefined) throw new Error("the tender phase needs the tender: --token-id, or tender.tokenId in the round file");
-    if (tenderState === null) throw new Error("the tender phase needs the tender reader");
+  const id = tokenId ?? round.tender.tokenId ?? null;
+  if (phase === "tender" && id === null) throw new Error("the tender phase needs the tender: --token-id, or tender.tokenId in the round file");
+  if (phase !== "ready" && id !== null) {
+    if (tenderState === null) throw new Error(`the ${phase} phase needs the tender reader`);
     tender = await tenderState(ctx, round.deployment.tenderContract, BigInt(id), pin, { demander: parties.demander?.address ?? null, worker: parties.worker?.address ?? null });
     const expectedJudge = round.tender.acceptance === "demander" ? parties.demander?.address ?? null : round.tender.verifier;
     check("T1", "the tender exists and the demander owns it", tender.exists && parties.demander !== null && same(tender.owner, parties.demander.address), tender.exists ? `owner ${tender.owner}` : "no such tender");
@@ -282,15 +297,25 @@ async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null,
       const by = BigInt(tender.terms.submitBy); const settle = BigInt(tender.terms.settleBy);
       check("T3d", "the deadlines, where set, do not end before the round's last epoch", lastEnd === null ? null : (by === 0n || by >= lastEnd) && (settle === 0n || settle >= lastEnd),
         `submitBy ${by === 0n ? "none" : by}, settleBy ${settle === 0n ? "none" : settle}`);
-      check("T4", "the escrow holds the bounty", BigInt(tender.escrow) >= BigInt(tender.terms.rewardPerCompletion), `${tender.escrow} wei in escrow, ${tender.lockedEscrow} locked, ${tender.pending} pending`);
+      const escrow = `${tender.escrow} wei in escrow, ${tender.lockedEscrow} locked, ${tender.pending} pending, ${tender.completions} completed`;
+      // before the round the escrow must hold the bounty; after it the bounty has left the escrow where it was paid
+      check("T4", review ? "the escrow at the block (what it held before the round is in the tender check made then)" : "the escrow holds the bounty",
+        review ? null : BigInt(tender.escrow) >= BigInt(tender.terms.rewardPerCompletion), escrow);
       check("T5", "the tender is not cancelled", !tender.cancelled, tender.cancelled ? "cancelled" : "open");
+      // a submission by another address is history once it is rejected: it no longer holds a
+      // completion or a slot, and the record keeps it (P98, V026-03)
       const others = tender.submissions.filter((s) => parties.worker !== null && !same(s.fulfiller, parties.worker.address));
+      const holding = others.filter((s) => s.status !== "rejected");
       const mine = tender.submissions.filter((s) => parties.worker !== null && same(s.fulfiller, parties.worker.address));
-      check("T6", "the submissions are the worker's, if any", others.length === 0, `${tender.submissions.length} submission(s): ${mine.length} by the worker, ${others.length} by others`);
+      check("T6", "no submission of another address holds the tender (pending or accepted)", holding.length === 0,
+        `${tender.submissions.length} submission(s): ${mine.length} by the worker, ${others.length} by others${others.length > 0 ? ` (${others.map((s) => `${s.submissionId} ${s.status}`).join(", ")})` : ""}`);
       if (mine.length > 0) {
         const s = mine[mine.length - 1];
-        check("T7", "the worker's submission, where accepted, was paid or credited as the record says", s.status !== "accepted" ? null : s.payment.state !== "unknown", `submission ${s.submissionId}: ${s.status}; payment ${s.payment.state}`);
-        check("T8", "the receipt of the worker's accepted submission, where the ledger has one", s.receiptId === null ? null : true, s.receiptId === null ? "not bridged at the block" : `receipt ${s.receiptId}`);
+        check("T7", "the worker's submission, where accepted, was paid or credited as the record says", s.status !== "accepted" || s.payment === null ? null : !["unknown", "evidence-insufficient"].includes(s.payment.state),
+          `submission ${s.submissionId}: ${s.status}${s.payment ? `; payment ${s.payment.state}` : ""}`);
+        // before the round the receipt is reported where there is one; after it the accepted submission is to have been confirmed to the ledger
+        check("T8", review ? "the worker's accepted submission was confirmed to the ledger (the bridge)" : "the receipt of the worker's accepted submission, where the ledger has one",
+          s.receiptId !== null ? true : review && s.status === "accepted" ? false : null, s.receiptId === null ? "not bridged at the block" : `receipt ${s.receiptId}`);
       }
     }
   }
@@ -300,6 +325,117 @@ async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null,
   const ok = decided.every((c) => c.ok) && history === "complete" && r.incomplete.length === 0;
   return { phase, pin, current, next, ok, checks, epochs: perEpoch, parties, steward, paused, tender, history, incomplete: r.incomplete };
 }
+
+// ---------------------------------------------------------------- the constraints on a send
+
+/// Whether `epoch` is one of the round's. Both bounds must be filled in.
+function epochWithin(r, epoch) {
+  const { first, last } = r.round.epochs;
+  if (first === null || last === null) return false;
+  return BigInt(epoch) >= BigInt(first) && BigInt(epoch) <= BigInt(last);
+}
+
+/// The party of the round a step is made by: its role and its address, or null while not filled in.
+function partyFor(r, step) {
+  const role = { work: "worker", "tender-submit": "worker", bridge: "demander", "tender-mint": "demander", "tender-fund": "demander", "tender-accept": null }[step];
+  if (step === "tender-accept") {
+    const t = r.round.tender;
+    return t.acceptance === "demander" ? { role: "demander", address: r.round.parties.demander.address, operator: r.round.parties.demander.operator } : { role: "verifier", address: t.verifier, operator: null };
+  }
+  const p = r.round.parties[role];
+  return { role, address: p.address, operator: p.operator };
+}
+
+/// The round's constraints on a send (P103), checked at the moment before a step's first
+/// transaction - the latest state, not a pinned block, since what is being decided is whether to
+/// send now. `step` is work, bridge, tender-mint, tender-fund, tender-submit or tender-accept, and
+/// `facts` what the step knows: the participant (the party of record) and the sender, the chain's
+/// epoch, the epoch asked for with --epoch, the tender contract and the tokenId and submission of
+/// the step. Every constraint is listed with its outcome; the result goes into the run's record.
+/// A constraint that does not hold, or a round file not filled in, means nothing is sent: the
+/// caller throws `sendGateError(result)`. The check and the transaction are two moments: the
+/// chain can change between them, and the contract decides the transaction, as always.
+async function sendGate(ctx, r, step, facts = {}) {
+  const round = r.round;
+  const checks = [];
+  const check = (id, what, ok, detail) => { checks.push({ id, what, ok: ok === null ? null : Boolean(ok), ...(detail === undefined ? {} : { detail: String(detail) }) }); };
+  const tenderStep = step.startsWith("tender-");
+  const expected = partyFor(r, step);
+  const actor = step === "work" || step === "bridge" ? facts.participant : facts.sender;
+
+  // S1 the file: a member not filled in is not no constraint
+  check("S1", "the round file is filled in", r.incomplete.length === 0, r.incomplete.length === 0 ? "every member filled in" : `not filled in: ${r.incomplete.join(", ")}`);
+  // S2 the party of record is the round's party for the step
+  check("S2", `the ${step === "work" || step === "bridge" ? "participant" : "sender"} is the round's ${expected.role}`, expected.address === null || actor === undefined ? null : same(expected.address, actor),
+    `${actor ?? "not given"}; the round's ${expected.role} is ${expected.address ?? "not filled in"}`);
+  // S3 the epoch: a run of work or bridge is recorded in the epoch the chain is in, which must be
+  // the round's; a tender step is not recorded by the ledger, and is refused once the round is over
+  const epoch = facts.epoch === undefined || facts.epoch === null ? null : BigInt(facts.epoch);
+  const { first, last } = round.epochs;
+  const range = first === null || last === null ? "the round's epochs are not filled in" : `the round's epochs are ${first} to ${last}`;
+  if (epoch === null) check("S3", "the chain's epoch is read", null, "not given");
+  else if (tenderStep) check("S3", "the round is not over at the chain's epoch", last === null ? null : epoch <= BigInt(last), `the chain is in epoch ${epoch}; ${range}`);
+  else check("S3", "the chain's epoch is one of the round's", first === null || last === null ? null : epochWithin(r, epoch), `the chain is in epoch ${epoch}; ${range}`);
+  if (facts.expectEpoch !== undefined && facts.expectEpoch !== null) {
+    check("S3e", "the epoch asked for (--epoch) is one of the round's", first === null || last === null ? null : epochWithin(r, facts.expectEpoch), `--epoch ${facts.expectEpoch}; ${range}`);
+  }
+  // S4 the parameters in force in the chain's epoch are the round's version with every value,
+  // for a step the ledger records in it
+  if (epoch !== null && !tenderStep) {
+    const [version, params] = await ctx.policy.paramsFor(epoch);
+    const values = paramsOfChain(params);
+    const hash = sha256(canonicalize(values));
+    check("S4", `the parameter version in force in epoch ${epoch} is ${round.params.version}, with the round's values`, Number(version) === Number(round.params.version) && hash === round.params.sha256,
+      `version ${version}, values ${hash}${hash === round.params.sha256 ? "" : ` (differ in ${differing(values, r.params).join(", ") || "the version only"})`}`);
+  }
+  // S5 the party of record is admitted and declared under the round's operator for it, as the
+  // policy has it now, for a step the ledger records
+  if (!tenderStep && expected.address !== null && actor !== undefined && same(expected.address, actor)) {
+    const admitted = await ctx.policy.isAdmitted(actor);
+    const operator = Number(await ctx.policy.operatorOf(actor));
+    check("S5a", `the ${expected.role} is admitted`, admitted, admitted ? "admitted" : "not admitted");
+    check("S5b", `the ${expected.role} is declared under operator ${expected.operator}`, operator === Number(expected.operator), `operator ${operator || "undeclared"}`);
+  }
+  // S6 the tender: the round's contract, and the tokenId the round fixes - none before the mint,
+  // the one minted after it; the submission of a step that names one is the worker's
+  if (step === "bridge" || tenderStep) {
+    const contract = facts.tenderContract ?? null;
+    check("S6a", "the tender contract is the round's", contract === null ? null : same(contract, round.deployment.tenderContract), `${contract ?? "not given"}; the round's is ${round.deployment.tenderContract}`);
+    const fixed = round.tender.tokenId === null || round.tender.tokenId === undefined ? null : BigInt(round.tender.tokenId);
+    if (step === "tender-mint") {
+      check("S6b", "the round fixes no tender yet (a second tender is not minted under it)", fixed === null, fixed === null ? "tender.tokenId is null" : `the round fixes tender ${fixed}`);
+      if (facts.bounty !== undefined) check("S6c", `the bounty is at least the round's minimum (${r.params.minBountyWei} wei)`, BigInt(facts.bounty) >= BigInt(r.params.minBountyWei), `${facts.bounty} wei`);
+      if (facts.acceptanceAuthority !== undefined) {
+        const judge = round.tender.acceptance === "demander" ? round.parties.demander.address : round.tender.verifier;
+        check("S6d", `the acceptance authority is the round's ${round.tender.acceptance}`, judge === null ? null : same(facts.acceptanceAuthority, judge), `${facts.acceptanceAuthority}; the round's is ${judge ?? "not filled in"}`);
+      }
+    } else {
+      const given = facts.tokenId === undefined || facts.tokenId === null ? null : BigInt(facts.tokenId);
+      check("S6b", "the tender is the one the round fixes (tender.tokenId)", fixed === null ? false : given === null ? null : given === fixed,
+        fixed === null ? `the round fixes no tender yet: fill in tender.tokenId after the mint` : `tender ${given ?? "not given"}; the round fixes ${fixed}`);
+      if (facts.fulfiller !== undefined) {
+        const worker = round.parties.worker.address;
+        check("S6e", `submission ${facts.submissionId ?? "?"} is the round's worker's`, worker === null || facts.fulfiller === null ? null : same(facts.fulfiller, worker), `by ${facts.fulfiller ?? "nobody (no such submission)"}; the round's worker is ${worker ?? "not filled in"}`);
+      }
+    }
+  }
+  const failed = checks.filter((c) => c.ok === false);
+  const undecided = checks.filter((c) => c.ok === null);
+  const ok = failed.length === 0; // S1 fails when the file is not filled in
+  return { step, round: { name: round.name, file: r.file, sha256: r.sha256 }, checkedAt: new Date().toISOString(), epoch, ok, checks, failed: failed.map((c) => c.id), undecided: undecided.map((c) => c.id) };
+}
+
+/// The error a step stops with when the gate does not allow it: every constraint that failed, in words.
+function sendGateError(gate) {
+  const why = gate.checks.filter((c) => c.ok === false).map((c) => `${c.id} ${c.what} (${c.detail})`);
+  return new Error(`under the round ${gate.round.name} this ${gate.step} is not allowed: ${why.join("; ")}; nothing was sent`);
+}
+
+/// The lines a record reads with when it carries a round (P103).
+const ROUND_READING = [
+  "The run was made under the round named in round, bound by its file's SHA-256; roundConstraints lists what the round required of the step and what the chain showed at the moment before the first transaction. The labels say where the round's configuration comes from; the participant, the operator, the relation and the eligibility are the chain's, as recorded.",
+  "The constraints were checked at that moment and the transaction was decided by the contract after it: the two are not one moment, and the check does not hold the chain still.",
+];
 
 /// The members of `a` whose values differ from `b`'s.
 const differing = (a, b) => PARAM_FIELDS.filter((k) => String(a[k]) !== String(b[k]));
@@ -318,7 +454,10 @@ function checkRecord(ctx, r, result, { rpc = "", recordedAt = new Date().toISOSt
     ...(result.tender ? { tender: result.tender } : {}),
     reading: [
       "Read-only: no key was read and nothing was sent. Everything was read at the one block named in snapshot, and the block's hash was asked for again after the last read.",
-      "An epoch marked in-force had begun at the block, and its state is the state in force. An epoch marked planned had not begun: its state is what the policy's log had registered for it at the block - a plan, which a later transaction of the steward can change until the epoch begins, because an admission or a declaration takes effect from the epoch after the one it is made in. A run that sends checks the state again when it sends.",
+      "An epoch marked in-force had begun at the block, and its state is the state in force. An epoch marked planned had not begun: its state is what the policy's log had registered for it at the block - a plan, which a later transaction of the steward can change until the epoch begins, because an admission or a declaration takes effect from the epoch after the one it is made in (a pause is immediate). An epoch marked passed had ended: its state is what the log had registered for it, the state during it. A run that sends checks the state again when it sends.",
+      result.phase === "review"
+        ? "The review phase is the check after the round: every epoch of the round has ended at the block, and the states shown are those the round's epochs were under. What the escrow held and whether recording was open before the round are conditions of the ready and tender phases, checked then; here they are reported and decide nothing."
+        : "The ready and tender phases are the checks before the round's first work: no epoch of the round has ended at the block, recording is open, and in the tender phase the escrow holds the bounty.",
       "The parameter version is held with every one of its values: the version number and the budget alone do not tell a version from a later one registered under the same number with other values. sha256 is the SHA-256 of the values' canonical text.",
       "The labels are the round's and describe where its configuration comes from. The operator of a party, the relation of two parties and the eligibility of a receipt are the chain's, read from it; no label adds to or takes from them.",
       "A check whose ok is null was not decided: what it needs was not filled in, or could not be read at the block. history says whether the policy's log was replayed in full; where it was not, the states shown are the views' answers for the epochs that had begun, and nothing for the others.",
@@ -330,7 +469,8 @@ function checkRecord(ctx, r, result, { rpc = "", recordedAt = new Date().toISOSt
 
 /// The check in words.
 function checkText(ctx, r, result) {
-  const lines = [`round ${r.round.name} (${r.round.environment}: ${r.round.labels.join(", ")}) on chain ${ctx.chainId}, ledger ${ctx.address}: ${result.phase} check ${result.ok ? "READY" : "NOT READY"}`,
+  const verdict = result.phase === "review" ? (result.ok ? "HOLDS" : "DOES NOT HOLD") : (result.ok ? "READY" : "NOT READY");
+  const lines = [`round ${r.round.name} (${r.round.environment}: ${r.round.labels.join(", ")}) on chain ${ctx.chainId}, ledger ${ctx.address}: ${result.phase} check ${verdict}`,
     `  read at block ${result.pin.number} ${result.pin.hash} (${result.pin.finality}), ${new Date(Number(result.pin.timestamp) * 1000).toISOString()}, epoch ${result.current ?? "before the genesis"}; the hash asked for again after every read`];
   for (const c of result.checks) lines.push(`  ${c.ok === null ? "?   " : c.ok ? "ok  " : "FAIL"} ${c.id.padEnd(16)} ${c.what}${c.state ? ` [${c.state}]` : ""}${c.detail ? ` - ${c.detail}` : ""}`);
   if (result.incomplete.length > 0) lines.push(`  not filled in: ${result.incomplete.join(", ")}`);
@@ -338,4 +478,5 @@ function checkText(ctx, r, result) {
   return lines.join("\n");
 }
 
-module.exports = { ROUND_SCHEMA, CHECK_SCHEMA, PARAM_FIELDS, normalParams, paramsSha256, paramsOfChain, readRound, bindRound, deploymentView, epochState, roundCheck, checkRecord, checkText, fileSha256 };
+module.exports = { ROUND_SCHEMA, CHECK_SCHEMA, PHASES, PARAM_FIELDS, ROUND_READING, normalParams, paramsSha256, paramsOfChain, readRound, bindRound, deploymentView, epochState, roundCheck, checkRecord, checkText, fileSha256,
+  epochWithin, partyFor, sendGate, sendGateError };

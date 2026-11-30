@@ -11,7 +11,7 @@ const path = require("path");
 const { expect } = require("chai");
 const { ethers } = require("ethers");
 const task = require("../client/lib/inference/task");
-const { evaluate, schemaViolations, decimalOf, isDate } = require("../client/lib/inference/evaluate");
+const { evaluate, schemaViolations, sameNumber, isDate } = require("../client/lib/inference/evaluate");
 const measure = require("../client/lib/inference/measure");
 const envelope = require("../client/lib/inference/envelope");
 const { recount } = require("../client/lib/inference/recount");
@@ -125,8 +125,8 @@ describe("g1.inference: the components that do not depend on the model", () => {
     // the worker's outcome: a refusal or a late delivery is rejected before any check
     expect(evaluate(spec, { delivered: "", document: f1.document, outcome: "refused" }).reason).to.equal("refused");
     expect(evaluate(spec, { delivered: answer(f1.reference), document: f1.document, outcome: "late" }).reason).to.equal("late");
-    // the helpers
-    expect([decimalOf(1250), decimalOf(1250.0), decimalOf(14.5), decimalOf(-0)]).to.deep.equal(["1250", "1250", "14.5", "0"]);
+    // the helpers: two numbers are the same when they are the same double, with no tolerance (V026-06)
+    expect([sameNumber(1250, 1250.0), sameNumber(14.5, 14.5), sameNumber(-0, 0), sameNumber(0, 1e-13), sameNumber(1250, 1250.000000000001)]).to.deep.equal([true, true, true, false, false]);
     expect([isDate("2026-03-14"), isDate("2026-13-01"), isDate("2026-3-4")]).to.deep.equal([true, false, false]);
     expect(schemaViolations({ type: "integer" }, 1.5)).to.have.length(1);
   });
@@ -164,10 +164,12 @@ describe("g1.inference: the components that do not depend on the model", () => {
     const worker = "0x00000000000000000000000000000000000000b1"; const demander = "0x00000000000000000000000000000000000000c1";
     const delivered = answer(f1.reference);
     const evaluation = evaluate(spec, { delivered, document: f1.document, reference: f1.reference });
-    const inputText = `${spec.instruction}\n${JSON.stringify(spec.schema)}\n${f1.document}`;
+    const input = measure.inputSerialization(spec, f1.document);
+    const inputText = input.text;
+    expect([input.template, input.hash]).to.deep.equal(["default/1", task.keccak(`${spec.instruction}\n${JSON.stringify(spec.schema)}\n${f1.document}`)]);
     const usage = measure.usage(rule, measure.standInCounter, { inputText, canonicalText: evaluation.canonical, generatedTokens: measure.reported(300, "operator-count") });
     const make = (over = {}) => envelope.build({
-      chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 1"),
+      chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 1"), input,
       tender: { contract, tokenId: 7n, submissionId: 1n }, worker, demander, operators: { worker: 2, demander: 1 }, document: f1.document,
       supply: { form: "stand-in", provider: { class: "none" }, facts: [{ what: "a stand-in produced the output", status: "declared" }] },
       usage, delivered, evaluation, requestedAt: "2026-12-01T00:00:00Z", deliveredAt: "2026-12-01T00:00:05Z",
@@ -176,7 +178,9 @@ describe("g1.inference: the components that do not depend on the model", () => {
       availability: { access: "public", kept: { where: "the repository", until: "2027-01-01" } }, ...over,
     });
     const env = make();
-    expect(env.schema).to.equal("finchain-pouw.envelope/1");
+    expect(env.schema).to.equal("finchain-pouw.envelope/2");
+    expect(env.domain.measurementRule).to.deep.equal(measure.ruleIdentity(rule));
+    expect(env.specification.inputSerialization).to.deep.equal({ template: "default/1", hash: input.hash });
     expect(env.work.contentKey).to.equal(f1.contentKey);
     expect(env.work.workId).to.equal(task.workId(chainId, contract, 7n, 1n));
     expect(env.delivery.deliveredHash).to.equal(task.keccak(delivered));
@@ -197,45 +201,184 @@ describe("g1.inference: the components that do not depend on the model", () => {
     expect(tampered((e) => { e.statements = []; })).to.include.members(["statements"]);
     expect(tampered((e) => { e.verification.verdict = "accepted"; e.verification.checks.C3 = { ok: false }; })).to.include.members(["verification.verdict"]);
     expect(tampered((e) => { e.supply.facts.push({ what: "key", status: "declared", value: "sk-abcdefghijklmnop" }); })).to.include.members(["secrets"]);
+    expect(tampered((e) => { delete e.usage.input_tokens; })).to.include.members(["usage.input_tokens"]);
+    expect(tampered((e) => { e.usage.rule = { schema: "wrong-rule", version: 999 }; })).to.include.members(["usage.rule"]);
     expect(() => make({ supply: { form: "magic" } })).to.throw("supply.form");
+    expect(() => make({ input: { template: "default/1" } })).to.throw("measure.inputSerialization");
+    expect(() => make({ usage: { ...usage, input_tokens: null } })).to.throw("a completed delivery's usage has input_tokens");
     expect(() => make({ payment: { bounty: { asset: "native", amount: 1n, payer: demander, recipient: worker, state: "received" } } })).to.throw("payment.bounty.state");
     expect(() => make({ availability: { access: "secret" } })).to.throw("availability.access");
 
-    // the recount from the content: consistent, a member of the set, the counts again, the units
+    // the recount from the content: consistent, bound, a member of the set, the counts again, the units
     const counters = { "stand-in@0": measure.standInCounter };
-    const r = recount({ envelope: env, content: { document: f1.document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters });
+    const none = new Set();
+    const r = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none });
+    expect(r.schema).to.equal("finchain-pouw.recount/2");
     expect(r.findings).to.deep.equal([]);
-    expect(r.integrity).to.deep.equal([]);
-    expect(r.membership).to.include({ member: true, fixture: "dev-001", commitmentMatches: true, retired: false });
-    expect(r.evaluation.verdict).to.equal("accepted");
-    expect(r.counts).to.deep.equal({ input_tokens: usage.input_tokens.count, canonical_delivery_tokens: usage.canonical_delivery_tokens.count, counter: { name: "stand-in", revision: "0", standIn: true } });
+    expect(Object.fromEntries(Object.entries(r.dimensions).map(([k, d]) => [k, d.verdict]))).to.deep.equal({ integrity: "consistent", binding: "bound", membership: "member", quality: "accepted", metering: "recounted", counting: "counts", receipt: "not-verified" });
+    expect(r.dimensions.membership).to.include({ member: true, fixture: "dev-001", commitmentMatches: true, retired: false });
+    expect(r.dimensions.metering.counts).to.deep.equal({ input_tokens: usage.input_tokens.count, canonical_delivery_tokens: usage.canonical_delivery_tokens.count, counter: { name: "stand-in", revision: "0", standIn: true }, serialization: "default/1" });
     expect(r.units).to.equal(measure.units(rule, { inputTokens: usage.input_tokens.count, canonicalDeliveryTokens: usage.canonical_delivery_tokens.count, accepted: true, counts: true }));
-    expect([r.counting, r.qualification]).to.deep.equal([{ countedBefore: false, counts: true, reason: null }, "qualified"]);
+    expect([r.qualification, r.undecided]).to.deep.equal(["qualified", []]);
     expect(r.reading.some((l) => l.includes("not a model's tokenizer"))).to.equal(true);
-    // the key counted before: a duplicate contribution, zero units, the facts kept
-    const dup = recount({ envelope: env, content: { document: f1.document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters, countedBefore: new Set([f1.contentKey.toLowerCase()]) });
-    expect([dup.counting.reason, dup.units, dup.qualification]).to.deep.equal(["duplicate-contribution", 0n, "not qualified"]);
+    // the key counted before: a duplicate contribution, no units, the facts kept
+    const dup = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: new Set([f1.contentKey.toLowerCase()]) });
+    expect([dup.dimensions.counting.verdict, dup.dimensions.counting.reason, dup.units, dup.qualification]).to.deep.equal(["counted-before", "duplicate-contribution", null, "not qualified"]);
     // a retired fixture; a document that is no member of the set
-    const ret = recount({ envelope: env, content: { document: f1.document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters, retired: new Set([f1.contentKey.toLowerCase()]) });
-    expect([ret.counting.reason, ret.findings.map((f) => f.what)]).to.deep.equal(["retired-fixture", ["retired"]]);
-    const stranger = make({ document: "Another document entirely" });
-    const notMember = recount({ envelope: stranger, content: { document: "Another document entirely", inputText }, spec, rule, set: devSet, counters });
-    expect(notMember.membership.member).to.equal(false);
-    expect(notMember.counting.reason).to.equal("not-a-task-unit");
+    const ret = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none, retired: new Set([f1.contentKey.toLowerCase()]) });
+    expect([ret.dimensions.membership.verdict, ret.dimensions.counting.reason, ret.findings.map((f) => f.what), ret.qualification]).to.deep.equal(["retired", "retired-fixture", ["retired"], "not qualified"]);
+    const stranger = make({ document: "Another document entirely", input: measure.inputSerialization(spec, "Another document entirely") });
+    const notMember = recount({ envelope: stranger, content: { document: "Another document entirely" }, spec, rule, set: devSet, counters, countedBefore: none });
+    expect([notMember.dimensions.membership.verdict, notMember.dimensions.counting.reason, notMember.qualification]).to.deep.equal(["not-a-member", "not-a-task-unit", "not qualified"]);
     expect(notMember.findings.map((f) => f.what)).to.include("membership");
     // the content differs from what the envelope names: the key, the verdict and the counts are findings
-    const other = recount({ envelope: env, content: { document: devSet.fixtures[1].document, reference: f1.reference, inputText }, spec, rule, set: devSet, counters });
-    expect(other.findings.map((f) => f.what)).to.include.members(["contentKey from the document", "taskDescription.document", "verdict"]);
-    expect(other.qualification).to.equal("differs");
-    // the counter the envelope names is not at hand, or the document: unauditable, qualification withheld
-    const noCounter = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters: {} });
-    expect([noCounter.missing, noCounter.counts, noCounter.qualification]).to.deep.equal([["counter stand-in@0"], null, "unauditable: withheld"]);
-    const noDocument = recount({ envelope: env, content: {}, spec, rule, set: devSet, counters });
-    expect(noDocument.missing).to.include("document");
-    expect(noDocument.qualification).to.equal("unauditable: withheld");
+    const other = recount({ envelope: env, content: { document: devSet.fixtures[1].document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none });
+    expect(other.findings.map((f) => f.what)).to.include.members(["contentKey from the document", "taskDescription.document", "verdict", "binding: input serialization"]);
+    expect(other.qualification).to.equal("not qualified");
+    // the counter the envelope names is not at hand, or the document: not decided, qualification withheld and the reason named
+    const noCounter = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters: {}, countedBefore: none });
+    expect([noCounter.dimensions.metering.verdict, noCounter.undecided, noCounter.qualification]).to.deep.equal(["undecided", ["binding: counter", "counter stand-in@0"], "withheld"]);
+    const noDocument = recount({ envelope: env, content: {}, spec, rule, set: devSet, counters, countedBefore: none });
+    expect(noDocument.undecided).to.include("document");
+    expect([noDocument.dimensions.quality.verdict, noDocument.qualification]).to.deep.equal(["undecided", "withheld"]);
     // a reference the set did not commit to
-    const wrongRef = recount({ envelope: env, content: { document: f1.document, reference: { ...f1.reference, amount: 1 }, inputText }, spec, rule, set: devSet, counters });
-    expect(wrongRef.membership.commitmentMatches).to.equal(false);
+    const wrongRef = recount({ envelope: env, content: { document: f1.document, reference: { ...f1.reference, amount: 1 } }, spec, rule, set: devSet, counters, countedBefore: none });
+    expect(wrongRef.dimensions.membership.commitmentMatches).to.equal(false);
     expect(wrongRef.findings.map((f) => f.what)).to.include("reference commitment of dev-001");
+    expect(wrongRef.qualification).to.equal("not qualified");
+  });
+
+  it("decides each dimension of a recount on its own, binds the rule, the evaluator, the limits, the counter and the input by content, and lets nothing missing become a yes (L82, V026-05)", () => {
+    const chainId = 31337n; const contract = "0x00000000000000000000000000000000000000a1";
+    const delivered = answer(f1.reference);
+    const evaluation = evaluate(spec, { delivered, document: f1.document, reference: f1.reference });
+    const input = measure.inputSerialization(spec, f1.document);
+    const usage = measure.usage(rule, measure.standInCounter, { inputText: input.text, canonicalText: evaluation.canonical });
+    const env = envelope.build({
+      chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 2"), input,
+      tender: { contract, tokenId: 7n, submissionId: 1n }, worker: "0x00000000000000000000000000000000000000b1", demander: "0x00000000000000000000000000000000000000c1", operators: { worker: 2, demander: 1 }, document: f1.document,
+      supply: { form: "stand-in" }, usage, delivered, evaluation, requestedAt: "2026-12-01T00:00:00Z", deliveredAt: "2026-12-01T00:00:05Z",
+      settlementPath: "demander-acceptance", funding: { modelServiceFundedBy: "Holder", route: "by hand" },
+      payment: { bounty: { asset: "native", amount: "1", payer: "demander", recipient: "worker", state: "unpaid" } }, availability: { access: "public" },
+    });
+    const counters = { "stand-in@0": measure.standInCounter };
+    const none = new Set();
+    const base = { envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none };
+    const verdicts = (r) => Object.fromEntries(Object.entries(r.dimensions).map(([k, d]) => [k, d.verdict]));
+    const control = recount(base);
+    expect([control.qualification, String(control.units)]).to.deep.equal(["qualified", "244"]);
+    // the advisor's cases on 0.2.6, now: no fixture set - membership not decided, withheld
+    const noSet = recount({ ...base, set: null });
+    expect([noSet.dimensions.membership.verdict, noSet.dimensions.counting.verdict, noSet.qualification, noSet.units]).to.deep.equal(["undecided", "undecided", "withheld", null]);
+    expect(noSet.because).to.include("fixture set");
+    // no history of what was counted before: the counting once not decided
+    const noHistory = recount({ ...base, countedBefore: null });
+    expect([noHistory.dimensions.counting.verdict, noHistory.qualification]).to.deep.equal(["undecided", "withheld"]);
+    // the counts taken out of the envelope and its hash made again: inconsistent, metering not decided
+    const reseal = (change) => { const e = JSON.parse(JSON.stringify(env)); change(e); e.envelopeHash = envelope.envelopeHash(e); return e; };
+    const noCounts = recount({ ...base, envelope: reseal((e) => { delete e.usage.input_tokens; delete e.usage.canonical_delivery_tokens; }) });
+    expect([noCounts.dimensions.integrity.verdict, noCounts.dimensions.metering.verdict, noCounts.units, noCounts.qualification]).to.deep.equal(["inconsistent", "undecided", null, "not qualified"]);
+    expect(noCounts.findings.map((f) => f.what)).to.include("envelope: usage.input_tokens");
+    // the envelope claims another rule, evaluator and limits under other names: the binding mismatches
+    const claimed = recount({ ...base, envelope: reseal((e) => {
+      e.domain.measurementRule = { schema: "wrong-rule", version: 999, sha256: "0".repeat(64) }; e.usage.rule = { schema: "wrong-rule", version: 999 };
+      e.domain.evaluator = { name: "not-the-evaluator", version: "999" }; e.verification.evaluator = { name: "not-the-evaluator", version: "999" };
+      e.specification.limits = { inputLimit: 1, outputLimit: 1, outputLimitBytes: 1 };
+    }) });
+    expect(claimed.dimensions.binding.verdict).to.equal("mismatch");
+    expect(claimed.dimensions.binding.checks.filter((c) => c.ok === false).map((c) => c.what)).to.deep.equal(["measurement rule (schema, version, content hash)", "evaluator", "limits"]);
+    expect([claimed.units, claimed.qualification]).to.deep.equal([null, "not qualified"]);
+    // the same rule name and version with another weight: told by the content hash, and no 829 units
+    const heavier = recount({ ...base, rule: { ...rule, inputWeight: 1000000 } });
+    expect(heavier.dimensions.binding.checks[0].ok).to.equal(false);
+    expect(heavier.dimensions.binding.checks[0].stated).to.include(measure.ruleHash(rule));
+    expect([heavier.units, heavier.qualification]).to.deep.equal([null, "not qualified"]);
+    // a free input text: not the committed serialization, so not counted; the committed one is counted, and the units stay 244
+    const free = recount({ ...base, content: { ...base.content, inputText: "x".repeat(32000) } });
+    expect(free.dimensions.metering.ignoredInput).to.include({ bytes: 32000 });
+    expect(free.dimensions.metering.ignoredInput.reason).to.include("the committed text was counted instead");
+    expect([free.dimensions.metering.counts.input_tokens, String(free.units), free.qualification]).to.deep.equal([usage.input_tokens.count, "244", "qualified"]);
+    // a serialization that is not the default: the text must be given, and must hash to the commitment
+    const template = { id: "test-template/1", render: (sp, doc) => `DOC:${doc}\nINSTR:${sp.instructionHash}` };
+    const tInput = measure.inputSerialization(spec, f1.document, template);
+    const tUsage = measure.usage(rule, measure.standInCounter, { inputText: tInput.text, canonicalText: evaluation.canonical });
+    const tEnv = envelope.build({
+      chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 3"), input: tInput,
+      tender: { contract, tokenId: 8n, submissionId: 1n }, worker: "0x00000000000000000000000000000000000000b1", demander: "0x00000000000000000000000000000000000000c1", document: f1.document,
+      supply: { form: "stand-in" }, usage: tUsage, delivered, evaluation, requestedAt: "2026-12-01T00:00:00Z", deliveredAt: "2026-12-01T00:00:05Z",
+      settlementPath: "demander-acceptance", funding: { modelServiceFundedBy: "Holder", route: "by hand" },
+      payment: { bounty: { asset: "native", amount: "1", payer: "demander", recipient: "worker", state: "unpaid" } }, availability: { access: "public" },
+    });
+    expect(tEnv.specification.inputSerialization.template).to.equal("test-template/1");
+    const withoutText = recount({ ...base, envelope: tEnv });
+    expect([withoutText.dimensions.binding.verdict, withoutText.dimensions.metering.verdict, withoutText.qualification]).to.deep.equal(["undecided", "undecided", "withheld"]);
+    const withText = recount({ ...base, envelope: tEnv, content: { ...base.content, inputText: tInput.text } });
+    expect([withText.dimensions.binding.verdict, withText.dimensions.metering.verdict, withText.dimensions.metering.counts.serialization, withText.qualification]).to.deep.equal(["bound", "recounted", "test-template/1", "qualified"]);
+    const wrongText = recount({ ...base, envelope: tEnv, content: { ...base.content, inputText: "another text" } });
+    expect([wrongText.dimensions.binding.verdict, wrongText.qualification]).to.deep.equal(["mismatch", "not qualified"]);
+    // the receipt on chain is not read here, and the record says so; what the audit read is carried
+    expect(control.dimensions.receipt.statement).to.include("did not read the ledger");
+    const withReceipt = recount({ ...base, receipt: { verdict: "read", receiptId: "12", status: "accepted" } });
+    expect(withReceipt.dimensions.receipt).to.deep.equal({ verdict: "read", receiptId: "12", status: "accepted" });
+    // the counting decided only from the history given, and the units only when every dimension holds
+    expect(verdicts(control)).to.deep.equal({ integrity: "consistent", binding: "bound", membership: "member", quality: "accepted", metering: "recounted", counting: "counts", receipt: "not-verified" });
+    const pending = recount({ ...base, content: { document: f1.document } });
+    expect([pending.dimensions.quality.verdict, pending.qualification, pending.units]).to.deep.equal(["pending-reference", "withheld", null]);
+  });
+
+  it("reads a result strictly and enforces the schema's every keyword: a member twice, a number no double holds, a lone surrogate, an inherited name, an empty slot (L83, V026-06)", () => {
+    const { parseStrict, JsonFault } = require("../client/lib/json");
+    const jsonschema = require("../client/lib/jsonschema");
+    const delivered = answer(f1.reference);
+    // a member twice: JSON.parse keeps the last; here the text is not JSON, C1 says so
+    const dup = delivered.replace("\"amount\":1250", "\"amount\":999999,\"amount\":1250");
+    const r1 = evaluate(spec, { delivered: dup, document: f1.document, reference: f1.reference });
+    expect([r1.verdict, r1.reason]).to.deep.equal(["rejected", "invalid-json"]);
+    expect(r1.checks.C1.detail).to.include("twice in one object");
+    // a number no double holds: C1 rejects, nothing is thrown
+    const huge = delivered.replace("\"amount\":1250", "\"amount\":1e400");
+    const r2 = evaluate(spec, { delivered: huge, document: f1.document, reference: f1.reference });
+    expect([r2.verdict, r2.reason, r2.checks.C1.detail.includes("not one a double holds")]).to.deep.equal(["rejected", "invalid-json", true]);
+    // an inherited name is the object's own member, and not a field of the schema
+    const proto = evaluate(spec, { delivered: delivered.slice(0, -1) + ",\"constructor\":42}", document: f1.document, reference: f1.reference });
+    expect([proto.verdict, proto.reason, proto.checks.C1.detail]).to.deep.equal(["rejected", "schema-violation", "the object: constructor is not a field of the schema"]);
+    expect(jsonschema.violations(jsonschema.compile({ type: "object", required: ["toString"], properties: { toString: { type: "string" } } }), {})).to.deep.equal(["the object: toString is missing"]);
+    // 0 and 1e-13 are two values: C3 compares doubles exactly
+    const zero = { ...f1.reference, amount: 0 };
+    const tiny = evaluate(spec, { delivered: JSON.stringify({ ...zero, amount: 1e-13 }), document: f1.document.replaceAll("1,250.00", "0.00"), reference: zero });
+    expect([tiny.verdict, tiny.reason, tiny.checks.C3.detail]).to.deep.equal(["rejected", "reference-mismatch", "differs from the reference in amount"]);
+    // the strict reader itself
+    expect(parseStrict("{\"a\":[1,2.5,-0,\"\\u00e9\"],\"b\":null}")).to.deep.equal({ a: [1, 2.5, -0, "\u00e9"], b: null });
+    for (const [text, why] of [["{\"a\":1,\"a\":2}", "twice"], ["[1e400]", "double"], ["\"\\ud800\"", "lone surrogate"], ["\"\\udc00x\"", "lone surrogate"], ["[1,,2]", "not a value"], ["{\"a\":1} x", "text after"], ["01", "text after"], ["{\"a\":}", "not a value"], ["\"\\x\"", "escape"]]) {
+      let fault = null;
+      try { parseStrict(text); } catch (e) { fault = e; }
+      expect(fault, text).to.be.instanceOf(JsonFault);
+      expect(fault.message, text).to.include(why);
+    }
+    // the result canonicalizer: an empty slot and a value that is not JSON's are refused, never written around
+    expect(() => task.canonicalJson(new Array(1))).to.throw("an array with an empty slot");
+    expect(() => task.canonicalJson([1, , 2])).to.throw("[1]: an array with an empty slot"); // eslint-disable-line no-sparse-arrays
+    expect(() => task.canonicalJson({ a: Infinity })).to.throw("not finite");
+    expect(() => task.canonicalJson({ a: "\ud800" })).to.throw("lone surrogate");
+    expect(() => task.canonicalJson(new Map())).to.throw("not a plain object");
+    expect(task.canonicalJson({ b: 14.5, a: [1, 1e21, 1e-7], c: -0 })).to.equal("{\"a\":[1,1e+21,1e-7],\"b\":14.5,\"c\":0}");
+    // the validator: const, anyOf and pattern enforced; a keyword outside the subset refuses the schema
+    const schema = jsonschema.compile({ type: "object", properties: { s: { const: "x" }, p: { anyOf: [{ type: "null" }, { type: "object", required: ["a"], additionalProperties: false, properties: { a: { type: "integer", minimum: 0 } } }] }, m: { type: "string", pattern: "^-?\\d+(\\.\\d+)?$" } } });
+    expect(jsonschema.violations(schema, { s: "x", p: null, m: "12.50" })).to.deep.equal([]);
+    expect(jsonschema.violations(schema, { s: "y", p: { a: -1 }, m: "not-money" })).to.deep.equal([
+      "s: \"y\" is not the constant \"x\"",
+      "p: matches none of the 2 alternatives (0: p: type object, expected null | 1: p.a: -1 is below 0)",
+      "m: \"not-money\" does not match ^-?\\d+(\\.\\d+)?$",
+    ]);
+    expect(jsonschema.violations(schema, { p: "not-a-party" })[0]).to.include("matches none of the 2 alternatives");
+    expect(() => jsonschema.compile({ type: "object", oneOf: [] })).to.throw("the keyword oneOf is not one this validator enforces");
+    expect(() => jsonschema.compile({ type: "object", properties: { a: { format: "date" } } })).to.throw("properties.a: the keyword format");
+    expect(() => jsonschema.compile({ type: "thing" })).to.throw("not a JSON Schema type");
+    // the published schemas compile: every keyword they use is enforced
+    for (const file of ["specs/g1.inference/1/output.schema.json", "specs/economics/1/work-record.schema.json", "specs/economics/1/operating-report.schema.json"]) {
+      expect(() => jsonschema.compile(parseStrict(fs.readFileSync(path.join(__dirname, "..", file), "utf8")), file)).to.not.throw();
+    }
+    // an array with an empty slot against a schema: found, not passed over
+    expect(jsonschema.violations(jsonschema.compile({ type: "array", items: { type: "integer" } }), [1, , 2])).to.deep.equal(["the object[1]: an empty slot"]); // eslint-disable-line no-sparse-arrays
   });
 });

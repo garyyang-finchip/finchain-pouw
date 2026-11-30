@@ -41,14 +41,21 @@ external demand or as independent verification.
    and send the record. It reads the public endpoint and needs no key.
 
 Every command writes a record; the project asks you to send the records the round's acceptance
-names, by any channel you like. A command that finds its work already on chain sends nothing.
+names, by any channel you like. A command that finds its work already on chain sends nothing: a
+job whose receipt is recorded, a submission of the same result. If a run of yours stops after it
+sent a transaction, its record or journal holds the transaction's hash; the operation package
+says what to look up before running the step again, and `tender <step> --resume <that file>`
+reads the transaction back and sends nothing. Under the round file the project gives you, the
+client sends only what the round allows - your key for the worker's steps, in the round's epochs
+- and says what it refused and why, with nothing sent.
 
 ## What the steward can do
 
 The steward of this round is one key, held by the project. It can admit an address and withdraw an
-admission, declare which operator an address belongs to, register a new parameter version for a
-later epoch, and pause recording. It cannot change a receipt, a status, a total or an allocation
-once recorded, and every one of its actions is a public transaction. The round is a permissioned
+admission, declare which operator an address belongs to (each from the next epoch), register a
+new parameter version for a later epoch, and pause recording, which takes effect at once. It
+cannot change a receipt, a status, a total or an allocation once recorded, and every one of its
+actions is a public transaction. The round is a permissioned
 pilot for test points; this is not the governance of a public network.
 
 ## What is published

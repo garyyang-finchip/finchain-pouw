@@ -6,6 +6,8 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalize, sha256 } = require("../canonical");
+const { keccak } = require("./task");
 
 const RULE_FILE = path.join(__dirname, "..", "..", "..", "specs", "g1.inference", "1", "measurement.json");
 const ORIGINS = ["public-counter", "provider-report", "operator-count", "stand-in"];
@@ -41,13 +43,37 @@ function reported(count, origin, { by = null } = {}) {
   return { count, counter: null, origin, ...(by ? { by } : {}) };
 }
 
+const RULE_MEMBERS = ["weightScale", "inputWeight", "outputWeight", "inputLimit", "outputLimit"];
+
 /// Measurement rule version 1, as published.
 function loadRule(file = RULE_FILE) {
   const r = JSON.parse(fs.readFileSync(file, "utf8"));
   if (r.schema !== "finchain-pouw.measurement-rule/1") throw new Error(`${file}: schema is ${r.schema}`);
-  for (const k of ["weightScale", "inputWeight", "outputWeight", "inputLimit", "outputLimit"]) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${file}: ${k} is a non-negative integer`);
+  for (const k of RULE_MEMBERS) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${file}: ${k} is a non-negative integer`);
   if (r.weightScale === 0) throw new Error(`${file}: weightScale is zero`);
   return r;
+}
+
+/// The identity of a measurement rule by its content: the SHA-256 of its schema, version and five
+/// values in canonical form. A rule of the same name and version with another weight has another
+/// hash, and an envelope binds the hash (V026-05).
+const ruleHash = (rule) => sha256(canonicalize({ schema: rule.schema, version: rule.version, ...Object.fromEntries(RULE_MEMBERS.map((k) => [k, rule[k]])) }));
+const ruleIdentity = (rule) => ({ schema: rule.schema, version: rule.version, sha256: ruleHash(rule) });
+
+/// The input as the counter is given it (production-service.md 5): without a template, the
+/// instruction, the schema's text as published and the document, each on its own line, in that
+/// order - serialization default/1. A template is another serialization with its own identity;
+/// whichever is used, the envelope commits to the serialization's name and to the hash of the
+/// text, so that a recount counts that text and no other.
+const DEFAULT_SERIALIZATION = "default/1";
+function inputSerialization(spec, document, template = null) {
+  if (template !== null) {
+    if (typeof template.id !== "string" || typeof template.render !== "function") throw new Error("a template has an id and render(spec, document)");
+    const text = template.render(spec, document);
+    return { template: template.id, text, hash: keccak(text) };
+  }
+  const text = `${spec.instruction}\n${JSON.stringify(spec.schema)}\n${document}`;
+  return { template: DEFAULT_SERIALIZATION, text, hash: keccak(text) };
 }
 
 const min = (a, b) => (a < b ? a : b);
@@ -81,4 +107,4 @@ function usage(rule, publicCounter, { inputText, canonicalText, cachedInputToken
   };
 }
 
-module.exports = { RULE_FILE, ORIGINS, counter, standInCounter, reported, loadRule, units, usage };
+module.exports = { RULE_FILE, RULE_MEMBERS, DEFAULT_SERIALIZATION, ORIGINS, counter, standInCounter, reported, loadRule, ruleHash, ruleIdentity, inputSerialization, units, usage };

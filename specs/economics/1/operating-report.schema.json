@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "finchain-pouw:economics/1/operating-report",
   "title": "Operating report, version 1",
-  "description": "One entity, one period: the service operating ledger, the contribution ledger and the incentive ledger with per-work-type sub-ledgers, the fixed outputs, the funding kept apart, and the nature of every figure's source. A missing figure is missing, never zero. See consolidation.md.",
+  "description": "One entity, one period: the service operating ledger, the contribution ledger and the incentive ledger with per-work-type sub-ledgers, the fixed outputs, the funding kept apart, and the nature of every figure's source. A missing figure is missing, never zero; a request is counted once and a conflict counted nowhere (alignment); test payments, internal transfers and unattributed revenue are listed apart and are never revenue. See consolidation.md.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,6 +14,7 @@
     "serviceOperatingLedger",
     "contributionLedger",
     "incentiveLedger",
+    "alignment",
     "outputs",
     "funding",
     "keptApart",
@@ -31,10 +32,8 @@
       ],
       "properties": {
         "operator": {
-          "type": [
-            "integer",
-            "string"
-          ]
+          "type": "integer",
+          "description": "the operator as the policy declares it, normalized to a whole number; given as a decimal string it is normalized before the report is made"
         },
         "addresses": {
           "type": "array",
@@ -70,13 +69,680 @@
       "description": "the management unit of the report; no claim that the chain has such an asset"
     },
     "byWorkType": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "deliveries",
+          "procurement",
+          "revenueIndependent",
+          "revenueRelated",
+          "revenueUnattributed",
+          "internalTransfers",
+          "testPayments",
+          "fullCost",
+          "costByKind",
+          "costCoverage",
+          "internalCostsOffset",
+          "retryAndFailureCost",
+          "fullCostPerQualifiedDelivery",
+          "serviceOperatingBalance",
+          "marginalContribution",
+          "gmuMeasured",
+          "taskUnitsCounted",
+          "contributionCoverage",
+          "testPointsAllocated"
+        ],
+        "properties": {
+          "marginalContribution": {
+            "const": "unavailable"
+          },
+          "costCoverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "complete",
+              "attemptsWithoutCost",
+              "unconverted",
+              "recordsIncomplete"
+            ],
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "attemptsWithoutCost": {
+                "type": "integer"
+              },
+              "unconverted": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "recordsIncomplete": {
+                "type": "integer"
+              }
+            }
+          },
+          "procurement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "records",
+              "settled",
+              "cost",
+              "commitments",
+              "qualifiedBought"
+            ],
+            "properties": {
+              "records": {
+                "type": "integer"
+              },
+              "settled": {
+                "type": "integer"
+              },
+              "qualifiedBought": {
+                "type": "integer"
+              },
+              "cost": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "commitments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "requestId",
+                    "asset",
+                    "amount",
+                    "state"
+                  ],
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "asset": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "serviceOperatingLedger": {
-      "type": "object"
+      "type": "object",
+      "required": [
+        "revenueIndependent",
+        "revenueRelated",
+        "revenueUnattributed",
+        "internalTransfers",
+        "testPayments",
+        "revenueByPayerOperator",
+        "fullCost",
+        "costByKind",
+        "costCoverage",
+        "internalCostsOffset",
+        "procurement",
+        "serviceOperatingProfit"
+      ],
+      "properties": {
+        "revenueIndependent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "revenueRelated": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "revenueUnattributed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "internalTransfers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "testPayments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "revenueByPayerOperator": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "source"
+            ],
+            "properties": {
+              "amount": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^-?\\d+(\\.\\d+)?$"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "estimate",
+                  "declared",
+                  "billed",
+                  "onchain",
+                  "missing"
+                ]
+              },
+              "ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "fullCost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "costByKind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "source"
+            ],
+            "properties": {
+              "amount": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^-?\\d+(\\.\\d+)?$"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "estimate",
+                  "declared",
+                  "billed",
+                  "onchain",
+                  "missing"
+                ]
+              },
+              "ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "costCoverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "complete",
+            "attemptsWithoutCost",
+            "unconverted",
+            "recordsIncomplete"
+          ],
+          "properties": {
+            "complete": {
+              "type": "boolean"
+            },
+            "attemptsWithoutCost": {
+              "type": "integer"
+            },
+            "unconverted": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "recordsIncomplete": {
+              "type": "integer"
+            }
+          }
+        },
+        "internalCostsOffset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "procurement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "records",
+            "settled",
+            "cost",
+            "commitments",
+            "qualifiedBought"
+          ],
+          "properties": {
+            "records": {
+              "type": "integer"
+            },
+            "settled": {
+              "type": "integer"
+            },
+            "qualifiedBought": {
+              "type": "integer"
+            },
+            "cost": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "currency",
+                "source"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^-?\\d+(\\.\\d+)?$"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "estimate",
+                    "declared",
+                    "billed",
+                    "onchain",
+                    "missing"
+                  ]
+                },
+                "ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "commitments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requestId",
+                  "asset",
+                  "amount",
+                  "state"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "asset": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "serviceOperatingProfit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "description": "revenueIndependent: demander and payer known, neither the entity's, not related; revenueRelated: related as the ledger says; revenueUnattributed: demander's or payer's operator not known; internalTransfers: paid by the entity's own address; testPayments: flagged test payments, never revenue"
     },
     "contributionLedger": {
-      "type": "object"
+      "type": "object",
+      "required": [
+        "deliveries",
+        "qualifiedDeliveries",
+        "taskUnitsCounted",
+        "gmuMeasured",
+        "coverage",
+        "procurementRecords"
+      ],
+      "properties": {
+        "deliveries": {
+          "type": "integer",
+          "description": "the entity's own deliveries as worker, one version per request"
+        },
+        "qualifiedDeliveries": {
+          "type": "integer"
+        },
+        "taskUnitsCounted": {
+          "type": "string",
+          "description": "a decimal total, or missing where a record lacks it"
+        },
+        "gmuMeasured": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "object"
+        },
+        "procurementRecords": {
+          "type": "integer",
+          "description": "records in which the entity is the demander only: bought, not delivered"
+        }
+      }
     },
     "incentiveLedger": {
       "type": "object"
@@ -92,7 +758,13 @@
         "serviceOperatingProfit",
         "cashAvailable",
         "subsidyDependence"
-      ]
+      ],
+      "properties": {
+        "marginalContribution": {
+          "const": "unavailable",
+          "description": "no classification of variable and fixed cost exists; the service operating profit is not given a second name"
+        }
+      }
     },
     "funding": {
       "type": "object",
@@ -130,6 +802,30 @@
       "items": {
         "type": "string"
       }
+    },
+    "alignment": {
+      "type": "object",
+      "required": [
+        "given",
+        "aligned",
+        "duplicates",
+        "conflicts"
+      ],
+      "properties": {
+        "given": {
+          "type": "integer"
+        },
+        "aligned": {
+          "type": "integer"
+        },
+        "duplicates": {
+          "type": "array"
+        },
+        "conflicts": {
+          "type": "array"
+        }
+      },
+      "description": "one version per request: the same record given twice is one; two differing records of one request are a conflict, listed and counted nowhere"
     }
   }
 }

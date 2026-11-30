@@ -1,6 +1,6 @@
 # Acceptance and Failure Matrix
 
-Design revision 0.2.6, with software release 0.2.6, after the reviews of v0.1.4 to v0.1.7, the
+Design revision 0.2.7, with software release 0.2.7, after the reviews of v0.1.4 to v0.1.7, the
 owner's adoption of the recommendations on Q17 to Q29, the run of round R2a with its review, the
 owner's rulings of 2026-11-25, the review of the local implementation of ledger v2, the reviews of
 releases 0.1.10 and 0.1.11, the review of 2026-11-28, the review of release 0.2.2, and the reviews
@@ -453,9 +453,11 @@ to L51 and three without a row, 165 with release 0.1.11, whose three are the row
 170 with release 0.2.1, whose five are a second test of L51 and the rows L55 to L58, with more
 cases in L46, L49, L50, L51, L52 and L54, 174 with release 0.2.2, whose four are the rows L59 to
 L62, 178 with release 0.2.3, whose four are the rows L63 to L66, and with release 0.2.4, which
-extends L66, and is 189 with release 0.2.6, whose eleven are the rows L67 to L77: four on a round
+extends L66, 189 with release 0.2.6, whose eleven are the rows L67 to L77: four on a round
 on a deployment used again, four on the components of the first production increment that do not
-depend on the model, three on the economic records. The six that 0.1.5 added
+depend on the model, three on the economic records, and is 197 with release 0.2.7, whose eight are
+the rows L78 to L85, each a case of the advisor's review of 0.2.6 written as a regression, beside
+the five rows that review rewrote. The six that 0.1.5 added
 carry no row: three hold the frozen interfaces, and three
 are regressions on the signing script's output path, on a statement verified at each submission
 and on an array with an empty slot (`decisions.md` 15.4, 15.7). The six that 0.1.6 adds carry no
@@ -464,7 +466,7 @@ ran the 131 tests again on its own and found all 35 ids of that release in its o
 (`decisions.md` 15.2). From release 0.1.6 on the rows are run on the builds of the v2 compiler,
 solc 0.8.39, and no longer on those of solc 0.8.24.
 
-The ids L1 to L77 are those of that document. They are not row L1 of section 11 here, the
+The ids L1 to L85 are those of that document. They are not row L1 of section 11 here, the
 linked chain of evidence: where both could be meant, the document is named.
 
 | Rows of `ledger-v2.md` 14 | What they cover | Tests |
@@ -483,7 +485,10 @@ linked chain of evidence: where both could be meant, the document is named.
 | L59 to L62 | release 0.2.2: a deployment whose journal cannot be written stops and lists what it took; the tenders' log start held to the contract's history; the route of a direct entry by its evidence; the operation package of round R2b rehearsed, with the read-only check of its permits | `v2.deploy`, `v2.client`, `v2.r2b` |
 | L67 to L70 | release 0.2.6: a round on a deployment used again - the round file bound by SHA-256, chain, ledger and tender contract with the parameter version's every value; the check of a round at one block, each epoch in force or planned, the parties as the policy's log registered them; both sides of a tender as commands, accepted and paid apart; the records under a round with the chain's relations untouched | `v2.round` |
 | L71 to L74 | release 0.2.6: the components of `g1.inference` that do not depend on the model - the task identities and fixture sets, the evaluator C1 to C3, the measurement interface with its labelled stand-in, the envelope and the recount | `inference` |
-| L75 to L77 | release 0.2.6: the economic records - exact amounts with the nature of their source, the work record, the consolidation and the operating report | `economics` |
+| L75 to L77 | release 0.2.6: the economic records - exact amounts with the nature of their source, the work record, the consolidation and the operating report; rewritten in 0.2.7 with the corrections | `economics` |
+| L78 to L81 | release 0.2.7: the corrections of the R3 tools - a step that sends held to the round with nothing sent otherwise (V026-01); the review phase of a finished round (V026-02); a tender step gone on from by its transaction, a deposit once, a submission's replay, conflict and new attempt told apart (V026-03); a payment attributed to its own acceptance (V026-04) | `v2.round` |
+| L82, L83 | release 0.2.7: the recount's dimensions and bindings by content (V026-05); the strict reader and the validator of the published schemas (V026-06) | `inference` |
+| L84, L85 | release 0.2.7: the economic figures - test payments, missing and unconverted figures, commitments, demand relation and funding source apart (V026-07); one count per request, the operator normalized, both sides of an internal payment offset, the entity's own deliveries (V026-08) | `economics` |
 | L63 to L66 | release 0.2.3: the read-only check of a permit, read through ethers' own provider - its estimate at the block it names, a read the endpoint could not serve apart from a refusal, every read before the last recheck; work sent only in the epoch it is meant for; the endpoint reading and the funds check, with, from release 0.2.4, an oracle that refuses the upper bound and answers `getL1Fee`: the data fee unavailable and coverage not established; a key's address alone | `v2.client` |
 | L56 to L58 | the corrections of the client in release 0.2.1: what the audit job checks before the epoch is opened and the function it does, a run that stops after sending saying what it sent, the receipt held to the computed fields; the record of a receipt found apart from what the run was given, the declared signer apart from the key that signed; the place of `--out` taken first and the journal of a run | `v2.client` |
 | L52 to L54 | the client of release 0.1.11: a cell's audit job and a tender's confirmation through a delegate under the participant's permit, everything the ledger or the adapter would refuse refused before sending; the run record and its label; the command line on a v2 manifest and on a kernel's, and the audit's exit statuses | `v2.client` |

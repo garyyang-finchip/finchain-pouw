@@ -20,16 +20,26 @@ const normalizeText = (s) => String(s).normalize("NFC").replace(/\s+/g, " ").tri
 /// result/1: RFC 8785 for a delivered value. Unlike the records of this repository, a result may
 /// hold a number that is not an integer - an amount of 14.5 - so numbers are written as RFC 8785
 /// section 3.2.2.3 says, by ECMAScript's Number::toString (the shortest text that reads back to
-/// the same double); a number that is not finite cannot occur in JSON and is refused.
+/// the same double); a number that is not finite cannot occur in JSON and is refused. Everything
+/// else is as the records' canonicalizer has it: an array with an empty slot, a string with a lone
+/// surrogate and a value that is not JSON's are refused, never written around (V026-06).
 function canonicalJson(value, path = "") {
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new Error(`not a canonical result at ${path || "the root"}: a number that is not finite`);
     return String(value === 0 ? 0 : value);
   }
-  if (Array.isArray(value)) return `[${value.map((v, i) => canonicalJson(v, `${path}[${i}]`)).join(",")}]`;
+  if (Array.isArray(value)) {
+    const items = [];
+    for (let i = 0; i < value.length; i++) {
+      if (!(i in value)) throw new Error(`not a canonical result at ${path}[${i}]: an array with an empty slot`);
+      items.push(canonicalJson(value[i], `${path}[${i}]`));
+    }
+    return `[${items.join(",")}]`;
+  }
   if (value !== null && typeof value === "object") {
+    if (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) throw new Error(`not a canonical result at ${path || "the root"}: a value that is not a plain object`);
     const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
-    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k], `${path}.${k}`)}`).join(",")}}`;
+    return `{${keys.map((k) => `${canonicalize(k, path)}:${canonicalJson(value[k], `${path}.${k}`)}`).join(",")}}`;
   }
   return canonicalize(value, path);
 }

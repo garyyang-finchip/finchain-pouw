@@ -31,7 +31,8 @@ function labelOf(receipt, origin) {
   if (typeof origin !== "string" || !ethers.isAddress(origin)) return LABEL.UNKNOWN;
   return ethers.getAddress(origin) === ethers.getAddress(receipt.sender) ? LABEL.DIRECT : LABEL.ACCOUNT;
 }
-const TOKEN_ABI = ["function ownerOf(uint256 tokenId) view returns (address)"];
+const TOKEN_ABI = ["function ownerOf(uint256 tokenId) view returns (address)",
+  "function submissionOf(uint256 tokenId, uint256 submissionId) view returns ((address fulfiller, bytes32 resultHash, uint64 taskVersion, uint64 submittedAt, bool machineSettled, uint8 status))"];
 
 /// The audit of the epoch before agrees with the ledger but left receipts undecided: nothing is
 /// found wrong, and nothing is shown right either. Nothing is submitted (docs/decisions.md P71).
@@ -319,18 +320,22 @@ async function g0Profile(ctx, epoch) {
 ///   permit  - from readPermitFile, or null
 ///   permits - permits given to the audit of the epoch before (audit2.js permitIndex)
 ///   expectEpoch - the epoch the work is meant for: nothing is done unless the chain is in it
+///   gate    - the constraints of a round on this step (round.js sendGate), asked with the
+///             participant, the sender and the chain's epoch before anything is looked up or sent;
+///             what it returns goes into the record as roundConstraints, and it throws to refuse
 ///   onEvent - told of each transaction when it is taken and again with its outcome
 /// Before any transaction, everything that can be known before the epoch's seed is checked: the
 /// permit, the profile and its function, and the entry itself asked without a transaction. Opening
 /// the epoch is a transaction of its own and is in the run's record; a refusal after it says so.
-async function workG0(ctx, signer, { permit = null, permits = [], wait = 1, expectEpoch = null, onEvent } = {}) {
+async function workG0(ctx, signer, { permit = null, permits = [], wait = 1, expectEpoch = null, gate = null, onEvent } = {}) {
   const { participant, sender } = await party(signer, permit, permitLib.OP.SUBMIT_G0);
   const ledger = ctx.ledger.connect(signer);
   const run = newRun(onEvent);
   const epoch = await ctx.policy.currentEpoch();
   if (expectEpoch !== null && BigInt(expectEpoch) !== epoch) throw new Error(`the work was meant for epoch ${expectEpoch}; the chain is in epoch ${epoch}; nothing was sent`);
+  const roundConstraints = gate === null ? null : await gate({ participant, sender, epoch, expectEpoch });
   const contributionId = v2.g0ContributionId(ctx.domain, g.AUDIT_V1_FUNCTION_ID, epoch, 0, participant);
-  const base = { command: "work", given: { sendingKey: sender, permit }, participant, epoch, transactions: run.transactions };
+  const base = { command: "work", given: { sendingKey: sender, permit }, participant, epoch, transactions: run.transactions, ...(roundConstraints ? { roundConstraints } : {}) };
   // what is recorded is not sent again: found by its contribution id before anything else is done.
   // Finding it needs no permit in force: what this run was given is kept apart from the receipt's own
   const existing = await ctx.ledger.receiptOfContribution(contributionId);
@@ -391,8 +396,9 @@ async function workG0(ctx, signer, { permit = null, permits = [], wait = 1, expe
 /// permit the delegate sends `confirmFor` to the adapter; without one the owner's key sends `confirm`.
 /// The adapter is the module of the g1.tender profile in force, held to this ledger and to the
 /// deployment's adapter where the deployment names one. With `expectEpoch`, nothing is done unless the
-/// chain is in that epoch.
-async function confirmTender(ctx, signer, { tokenId, submissionId, permit = null, wait = 1, expectEpoch = null, onEvent }) {
+/// chain is in that epoch. `gate` is as in workG0, asked with the tender's source, tokenId,
+/// submission and the submission's fulfiller besides.
+async function confirmTender(ctx, signer, { tokenId, submissionId, permit = null, wait = 1, expectEpoch = null, gate = null, onEvent }) {
   tokenId = BigInt(tokenId); submissionId = BigInt(submissionId);
   const { participant, sender } = await party(signer, permit, permitLib.OP.CONFIRM_TENDER);
   const run = newRun(onEvent);
@@ -410,12 +416,19 @@ async function confirmTender(ctx, signer, { tokenId, submissionId, permit = null
     throw new Error(`the g1.tender profile in force in epoch ${epoch} names the module ${profile.module}, which ${!same(reads, ctx.address) ? "does not report to this ledger" : `is not the deployment's adapter ${named}`}; nothing was sent`);
   }
   const source = await adapter.taskToken();
-  const owner = await new ethers.Contract(source, TOKEN_ABI, ctx.provider).ownerOf(tokenId);
+  const token = new ethers.Contract(source, TOKEN_ABI, ctx.provider);
+  const owner = await token.ownerOf(tokenId);
   if (owner !== participant) {
     throw new Error(`the tender ${tokenId} is owned by ${owner}, not by ${participant}: only its owner, or a delegate under the owner's permit, confirms it; nothing was sent`);
   }
+  let roundConstraints = null;
+  if (gate !== null) {
+    let fulfiller = null;
+    try { fulfiller = (await token.submissionOf(tokenId, submissionId)).fulfiller; } catch { fulfiller = null; }
+    roundConstraints = await gate({ participant, sender, epoch, expectEpoch, tenderContract: source, tokenId, submissionId, fulfiller });
+  }
   const contributionId = v2.g1ContributionId(ctx.domain, source, tokenId, submissionId);
-  const base = { command: "bridge", given: { sendingKey: sender, permit }, participant, tender: { source, tokenId, submissionId, adapter: adapter.target }, transactions: run.transactions };
+  const base = { command: "bridge", given: { sendingKey: sender, permit }, participant, tender: { source, tokenId, submissionId, adapter: adapter.target }, transactions: run.transactions, ...(roundConstraints ? { roundConstraints } : {}) };
   const existing = await ctx.ledger.receiptOfContribution(contributionId);
   if (existing !== 0n) {
     const r = await recorded(ctx, null, existing);
@@ -461,6 +474,8 @@ function runRecord(ctx, r, { rpc = "", recordedAt = new Date().toISOString(), ho
     environment: d.environment ?? "unspecified",
     labels: d.labels ?? [],
     deployment: d.name ?? "unnamed",
+    ...(d.round ? { round: d.round } : {}),
+    ...(r.roundConstraints ? { roundConstraints: r.roundConstraints } : {}),
     chainId: ctx.chainId,
     ledger: ctx.address,
     endpointHost: endpointHost(rpc),
@@ -504,6 +519,7 @@ function runRecord(ctx, r, { rpc = "", recordedAt = new Date().toISOString(), ho
       "Participant, sender and origin are recorded apart: the participant is the worker or the demander of record, the sender called the entry, the origin is the transaction's top-level sender.",
       ...(given !== null ? ["Of the permit given, signatureKey is the key whose ECDSA signature the record holds, recovered from it (null when the signature is not one), and declaredSigner is what the record's signer field says, which the signature does not bind; the client refuses a record where the two differ."] : []),
       "This record says which run of the reference client sent the transactions, started by whoever holds the sending key. It is no evidence that the participant's own software initiated the work, or of who ran a model.",
+      ...(r.roundConstraints ? require("./round").ROUND_READING : []),
     ],
   }));
 }
