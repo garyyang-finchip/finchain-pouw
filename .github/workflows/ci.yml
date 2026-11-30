@@ -27,8 +27,12 @@ on:
         description: "Round file (schema finchain-pouw.round/1) the audit is made under, such as deployments/finchain-sepolia-r3.round.json: it must bind the manifest named above; the records then carry the round's labels, and the round is checked read-only first. Empty: no round"
         required: false
         default: ""
+      round_phase:
+        description: "With a round: the phase of its check. review (default) is the check after the round, before its audit: every epoch of the round ended at the block, the parties' states during them, the tender where the round file or token_id names it. ready and tender are the checks before the round's first work, and fail once an epoch of the round has ended"
+        required: false
+        default: "review"
       token_id:
-        description: "With a round: also check the round's tender by its id (pouw round-check --phase tender). Empty: the ready phase only"
+        description: "With a round: the round's tender by its id, where the round file does not name it yet (pouw round-check --token-id). Empty: the round file's tender, if any"
         required: false
         default: ""
 
@@ -66,6 +70,7 @@ jobs:
       EPOCHS: ${{ inputs.epochs }}
       REQUIRE_SEALED: ${{ inputs.require_sealed }}
       ROUND: ${{ inputs.round }}
+      ROUND_PHASE: ${{ inputs.round_phase }}
       TOKEN_ID: ${{ inputs.token_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,14 +85,19 @@ jobs:
       - name: Say where this runs
         run: |
           mkdir -p out/audit
-          node -e 'const e = process.env; console.log(JSON.stringify({ schema: "finchain-pouw.audit-run/1", repository: e.GITHUB_REPOSITORY, commit: e.GITHUB_SHA, workflowRun: `${e.GITHUB_SERVER_URL}/${e.GITHUB_REPOSITORY}/actions/runs/${e.GITHUB_RUN_ID}`, runner: `${e.RUNNER_OS}/${e.RUNNER_ARCH}`, node: process.version, manifest: e.MANIFEST, epochs: e.EPOCHS, requireSealed: e.REQUIRE_SEALED === "true", round: e.ROUND || null, tokenId: e.TOKEN_ID || null, startedAt: new Date().toISOString() }, null, 2))' | tee out/audit/run.json
+          node -e 'const e = process.env; console.log(JSON.stringify({ schema: "finchain-pouw.audit-run/1", repository: e.GITHUB_REPOSITORY, commit: e.GITHUB_SHA, workflowRun: `${e.GITHUB_SERVER_URL}/${e.GITHUB_REPOSITORY}/actions/runs/${e.GITHUB_RUN_ID}`, runner: `${e.RUNNER_OS}/${e.RUNNER_ARCH}`, node: process.version, manifest: e.MANIFEST, epochs: e.EPOCHS, requireSealed: e.REQUIRE_SEALED === "true", round: e.ROUND || null, roundPhase: e.ROUND ? (e.ROUND_PHASE || "review") : null, tokenId: e.TOKEN_ID || null, startedAt: new Date().toISOString() }, null, 2))' | tee out/audit/run.json
+      # the check of the round in the phase asked for: after the round (review, the default here) the
+      # check that the round's epochs have ended and what the parties' states were in them; before
+      # it (ready, tender) the readiness checks. A check that does not hold stops the run (exit 2),
+      # as does a log that could not be replayed in full (exit 5): the audit is not made under a round
+      # the chain does not bear out
       - name: Check the round, read-only
         if: inputs.round != ''
         run: |
-          node client/pouw.js round-check --manifest "$MANIFEST" --round "$ROUND" --phase ready --out out/audit/round-check-ready.json
-          if [ -n "$TOKEN_ID" ]; then
-            node client/pouw.js round-check --manifest "$MANIFEST" --round "$ROUND" --phase tender --token-id "$TOKEN_ID" --out out/audit/round-check-tender.json
-          fi
+          phase="${ROUND_PHASE:-review}"
+          token=""
+          if [ -n "$TOKEN_ID" ]; then token="--token-id $TOKEN_ID"; fi
+          node client/pouw.js round-check --manifest "$MANIFEST" --round "$ROUND" --phase "$phase" $token --out "out/audit/round-check-$phase.json"
       - name: Check the deployment against the committed builds
         run: |
           round=""
