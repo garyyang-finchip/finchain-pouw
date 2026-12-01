@@ -1,0 +1,5 @@
+{
+  "schema": "finchain-pouw.provider/1",
+  "name": "stand-in",
+  "kind": "stand-in"
+}

@@ -1538,6 +1538,8 @@ linked chain of business evidence; where both could be meant, the document is na
 | L97 | The ERC-8506 pin: the four copies against the pinned hashes, SHA256SUMS and the NOTICE; each compiled with every keyword enforced | hold; a Unit of inference usage without its modality refused by the schema's own condition | passed (`erc8506`) |
 | L98 | The two Units and the Grade of the profile for the stand-in | conformant, identified by the canonical hash, the committed file byte for byte what the script writes; the manual path's Grade differing only in how quality is shown | passed (`erc8506`) |
 | L99 | What the schemas refuse, and the formats taken from the Source and the Receipt | a Unit without its counter, a precision that is no decimal, a Grade without a policy, a requirement without its scope each refused; the Source's vocabulary the pinned words; the Receipt's claim and evidence conformant as members, and a Receipt made of them alone refused for want of request, acceptance and effect | passed (`erc8506`) |
+| L100 | An acceptance set made for a public round by `make-acceptance-set.js` | four fixtures whose references pass C1 to C3 against their own documents, four distinct salts, the file outside the checkout with mode 0600; a second write over it and a write inside the checkout refused | passed (`erc8506`) |
+| L101 | A model behind the worker through `provider.js` | the request is the published input; usage as each provider reports it; the cost at a stated price or none; a key in a configuration, a missing key and an HTTP error each refused with the reason | passed (`inference`) |
 
 What a pass covers, and what it does not:
 

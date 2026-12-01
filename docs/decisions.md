@@ -2819,3 +2819,40 @@ rehearsal's records are evidence of the path with a stand-in and of nothing a mo
 The review of this release; the model comparison package; the second increment's design; the A
 and B frameworks; the alignment document with Finchain's milestone for the AI-chain-node phase,
 under the name the owner gives it.
+
+## 32. The operation package of the profile on Finchain Sepolia (release 0.3.1)
+
+### 32.1 What this revision is
+
+Release 0.3.1 prepares round I1: the `g1.inference` profile added beside the R2b deployment on
+Finchain Sepolia and worked for one epoch with the stand-in (`docs/inference-operation.md`). It
+adds no contract and changes none; the builds of 0.2.9 are those the package fixes by hash. What it
+adds is the tooling the round needs and that a public chain asks for: an acceptance set made with
+fresh salts on the operator's host and kept off the repository, the steward's admissions,
+declarations and funding in the same planned deployment, and a plan that names the set by name and
+SHA-256 rather than by a path. The round is the owner's to rule on; nothing in this release sends a
+transaction on a public chain.
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| The acceptance-set maker: synthetic documents of the task class with invented names, each reference checked against its own document by C1 to C3 before anything is written, a salt each from the operating system, the file outside the checkout with mode 0600 and never over a file | `scripts/make-acceptance-set.js` | L100 |
+| `deploy-inference.js --admit name:operator,... --fund name:eth,...`: the steward's admissions and declarations from the next epoch and its funding of the round's keys, planned and journaled with the deployment; the plan names the set by name and SHA-256 | `scripts/deploy-inference.js` | the rehearsal's part 5 |
+| The operation package of round I1: the roles and keys (no FOGA, cell, OG or chain deployer key), the transactions with measured gas, the read-only preflight, the steps, the acceptance table, what goes wrong | `docs/inference-operation.md` | review |
+| An open way to put a model behind the worker: a provider configuration (`finchain-pouw.provider/1`) of kind `chat-completions` (the request shape most hosted providers and local model servers accept) or `stand-in`, the key read from the environment variable it names and refused when written in it; the request is the profile's published input; the answer and the provider's reported usage come back, with the cost at a stated price | `client/lib/inference/provider.js`, `specs/g1.inference/1/providers/` | L101 |
+| A run of a fixture set through one or more providers: per delivery the verdict of C1 to C3, reported usage, latency and cost, side by side, with no ranking drawn | `scripts/model-run.js` | L101, a stand-in run on the development set |
+
+### 32.2 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P116 | Round I1 runs on E05 with round R2b's steward and three keys made for it (`inf-demander` under operator 3, `inf-worker` under operator 4, `inf-settler`), extends the R2b deployment without changing it, and works three fixtures with the stand-in - two settled, one refused - in the epoch after the deployment; the stand-in's answers are written by the operator who holds the set, and every envelope names the stand-in. Advisor review and owner adoption pending | `inference-operation.md` |
+| P118 | Models are compared lightly: the market is young and models differ widely, so the repository offers an opening any model can come through (the common chat-completions request shape and the stand-in; another shape is added as a kind when a provider needs one) and a side-by-side record, and does not build a benchmark or rank providers. The choice of the model for acceptance 1 stays the owner's. Advisor review and owner adoption pending | `provider.js`, `model-run.js` |
+| P117 | An acceptance set for a public round is made on the operator's host by `make-acceptance-set.js`, never committed and never pasted before the reveals close; its committed form is published by the deployment and the set itself may be published with the evidence once the references are on chain | `inference-operation.md` 6 |
+
+### 32.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 214 pass: L100 and L101 new |
+| The rehearsal | 83 of 83, part 5 now deploying the profile with an admission and a funding, its plan holding no path |
+| The documents | no line over the width; no Chinese; no attribution |

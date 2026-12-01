@@ -19,7 +19,8 @@ const commit = require("../client/lib/inference/commit");
 const chain = require("../client/lib/inference/chain");
 
 const USAGE = `usage: node scripts/deploy-inference.js --manifest <file> --keys <directory> --set <file> --issuers <a,b,...>
-                                        --active-from <epoch> --out <directory> [--base-gmu <n>] [--cap <n>] [--yes]
+                                        --active-from <epoch> --out <directory> [--admit <name:operator,...>]
+                                        [--fund <name:eth,...>] [--base-gmu <n>] [--cap <n>] [--yes]
 
   --manifest <file>    the manifest of the deployment of ledger v2 the profile is added to (schema
                        finchain-pouw.deployment/2); it is read and left as it is
@@ -30,6 +31,9 @@ const USAGE = `usage: node scripts/deploy-inference.js --manifest <file> --keys 
                        to <out>/published-set.json, and the set's root is the profile version's
   --issuers <list>     the demanders the version names, as addresses or key names, comma-separated
   --active-from <n>    the first epoch the version applies to (the policy requires one not begun)
+  --admit <list>       parties to admit and declare under an operator, from the next epoch, as
+                       name:operator (a key name or an address), comma-separated
+  --fund <list>        native amounts the steward sends, as name:eth, comma-separated
   --base-gmu <n>       GMU of one task unit (default 50); --cap <n> a worker's GMU per epoch (default 500)
   --steward <name>     the steward's key name (default: steward)
   --rpc <url>          JSON-RPC endpoint (or POUW_RPC, else the manifest's rpc)
@@ -67,6 +71,20 @@ async function main() {
   const issuerNames = String(c.need(opts.issuers, "--issuers")).split(",").map((s) => s.trim()).filter(Boolean);
   const issuerAddresses = issuerNames.map((n) => (ethers.isAddress(n) ? ethers.getAddress(n) : c.addressOf(keys, n)));
   const issuers = commit.issuerSet(issuerAddresses);
+  const resolve = (n) => (ethers.isAddress(n) ? ethers.getAddress(n) : c.addressOf(keys, n));
+  const pairs = (v, what) => (v === undefined ? [] : String(v).split(",").map((x) => x.trim()).filter(Boolean).map((x) => {
+    const [n, value] = x.split(":");
+    if (!n || value === undefined) throw new Error(`${what}: ${x} is not name:value`);
+    return { name: n, address: resolve(n), value };
+  }));
+  const admit = pairs(opts.admit, "--admit").map((a) => {
+    if (!/^[1-9][0-9]*$/.test(a.value)) throw new Error(`--admit ${a.name}: the operator is a whole number from 1`);
+    return { ...a, operator: Number(a.value) };
+  });
+  const fund = pairs(opts.fund, "--fund").map((f) => {
+    if (!/^\d+(\.\d+)?$/.test(f.value)) throw new Error(`--fund ${f.name}: an amount in ETH, such as 0.002`);
+    return { ...f, wei: ethers.parseEther(f.value) };
+  });
 
   const provider = c.connectRpc(rpc);
   const { chainId } = await provider.getNetwork();
@@ -79,8 +97,10 @@ async function main() {
   const plan = {
     deployment: manifest.name, chainId: Number(chainId), steward: steward.address, ledger: manifest.contracts.GenesisLedgerV2, policy: manifest.contracts.GenesisPolicyV2,
     taskToken: manifest.external.taskToken8414.address, profile: { name: chain.PROFILE, version: "next", activeFromEpoch: activeFrom, baseGmu, cap, unitSetRoot: set.root, issuerSetRoot: issuers.root, issuers: issuerAddresses },
-    set: { file: setPath, name: set.name, fixtures: set.fixtures.length, retired: set.fixtures.filter((f) => f.retired).length },
-    transactions: 3, nextEpoch,
+    set: { name: set.name, sha256: crypto.createHash("sha256").update(fs.readFileSync(setPath)).digest("hex"), fixtures: set.fixtures.length, retired: set.fixtures.filter((f) => f.retired).length },
+    admit: admit.map((a) => ({ name: a.name, address: a.address, operator: a.operator, fromEpoch: nextEpoch })),
+    fund: fund.map((f) => ({ name: f.name, address: f.address, eth: f.value })),
+    transactions: 3 + 2 * admit.length + fund.length, nextEpoch,
   };
   console.log(`plan: deploy InferenceVerifierV1 and InferenceModuleV1 beside ${manifest.name} on chain ${chainId}, register ${chain.PROFILE} from epoch ${activeFrom} (the policy's next epoch is ${nextEpoch}) with ${set.fixtures.length} fixture(s), root ${set.root}, ${issuerAddresses.length} issuer(s), root ${issuers.root}`);
   if (activeFrom < nextEpoch) throw new Error(`--active-from ${activeFrom} is before the policy's next epoch ${nextEpoch}: the policy refuses a version for an epoch that has begun`);
@@ -114,6 +134,11 @@ async function main() {
     role: 1, countsUnits: true, unitSetRoot: set.root, issuerSetRoot: issuers.root,
   };
   await track(`register ${chain.PROFILE}`, await policy.registerProfile(spec1));
+  for (const a of admit) {
+    await track(`admit ${a.name}`, await policy.setAdmission(a.address, true), { party: a.address });
+    await track(`declare ${a.name} under operator ${a.operator}`, await policy.declareOperator(a.address, a.operator), { party: a.address });
+  }
+  for (const f of fund) await track(`fund ${f.name} with ${f.value}`, await steward.sendTransaction({ to: f.address, value: f.wei }), { to: f.address });
 
   // the read-back
   const versions = await policy.profileVersions(g.profileKey(chain.PROFILE));

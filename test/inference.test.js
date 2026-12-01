@@ -421,3 +421,42 @@ describe("g1.inference: the components that do not depend on the model", () => {
     expect(jsonschema.violations(jsonschema.compile({ type: "array", items: { type: "integer" } }), [1, , 2])).to.deep.equal(["the object[1]: an empty slot"]); // eslint-disable-line no-sparse-arrays
   });
 });
+
+describe("g1.inference: an open way to put a model behind the worker (release 0.3.1, L101)", () => {
+  const provider = require("../client/lib/inference/provider");
+  const { evaluate: evaluateL101 } = require("../client/lib/inference/evaluate");
+  const taskL101 = require("../client/lib/inference/task");
+  it("reads a chat-completions answer with the provider's reported usage, labels the stand-in, refuses a key written in a configuration, and judges the answer by the published checks (L101)", async () => {
+    const spec = taskL101.loadSpec();
+    const set = taskL101.loadFixtureSet(require("path").join(taskL101.SPEC_DIR, "fixtures-dev.json"), spec);
+    const f = set.fixtures[0];
+    const answer = JSON.stringify(f.reference);
+    const seen = [];
+    const fake = (body) => async (url, init) => { seen.push({ url, headers: init.headers, body: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => body }; };
+    process.env.L101_KEY = "test-key";
+    const cc = { schema: provider.SCHEMA, name: "cc", kind: "chat-completions", endpoint: "https://cc.example/v1/", model: "m1", apiKeyEnv: "L101_KEY", price: { inputPerMillion: 1, outputPerMillion: 2, currency: "USD" } };
+    const r1 = await provider.infer(cc, spec, f.document, { fetchImpl: fake({ model: "m1-2026", choices: [{ message: { content: answer } }], usage: { prompt_tokens: 300, completion_tokens: 60, prompt_tokens_details: { cached_tokens: 100 } } }) });
+    expect(seen[0].url).to.equal("https://cc.example/v1/chat/completions");
+    expect(seen[0].headers.authorization).to.equal("Bearer test-key");
+    expect(seen[0].body.messages[0].content).to.equal(require("../client/lib/inference/measure").inputSerialization(spec, f.document).text);
+    expect(seen[0].body.temperature).to.equal(0);
+    expect(r1.usage).to.deep.equal({ inputTokens: 300, outputTokens: 60, cachedInputTokens: 100 });
+    expect(r1.model).to.equal("m1-2026");
+    expect(provider.costOf(cc, r1.usage).amount).to.be.closeTo(0.00042, 1e-12);
+    expect(evaluateL101(spec, { delivered: r1.text, document: f.document, reference: f.reference }).verdict).to.equal("accepted");
+    const r2 = await provider.infer({ ...cc, price: undefined }, spec, f.document, { fetchImpl: fake({ choices: [{ message: { content: "not json" } }] }) });
+    expect(r2.usage).to.deep.equal({ inputTokens: null, outputTokens: null, cachedInputTokens: null });
+    expect(provider.costOf({ ...cc, price: undefined }, r2.usage)).to.equal(null);
+    expect(evaluateL101(spec, { delivered: r2.text, document: f.document, reference: f.reference }).verdict).to.equal("rejected");
+    const s = await provider.infer({ schema: provider.SCHEMA, name: "s", kind: "stand-in" }, spec, f.document, { standInAnswer: answer });
+    expect(s.standIn).to.equal(true);
+    expect(() => provider.check({ ...cc, apiKey: "sk-123" })).to.throw("a key is never written in a configuration");
+    expect(() => provider.check({ ...cc, apiKeyEnv: "sk-123" })).to.throw("NAME of an environment variable");
+    expect(() => provider.check({ ...cc, kind: "other" })).to.throw("kind is one of");
+    for (const file of require("fs").readdirSync(require("path").join(taskL101.SPEC_DIR, "providers"))) expect(() => provider.check(JSON.parse(require("fs").readFileSync(require("path").join(taskL101.SPEC_DIR, "providers", file), "utf8")))).to.not.throw();
+    delete process.env.L101_KEY;
+    await provider.infer(cc, spec, f.document, { fetchImpl: fake({}) }).then(() => { throw new Error("should refuse"); }, (e) => expect(e.message).to.include("L101_KEY is not set"));
+    const bad = async () => ({ ok: false, status: 429, json: async () => ({ error: { message: "rate limited" } }) });
+    await provider.infer({ ...cc, apiKeyEnv: undefined }, spec, f.document, { fetchImpl: bad }).then(() => { throw new Error("should refuse"); }, (e) => expect(e.message).to.include("HTTP 429 rate limited"));
+  });
+});

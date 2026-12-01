@@ -1,0 +1,11 @@
+{
+  "schema": "finchain-pouw.provider/1",
+  "name": "example-chat-completions",
+  "kind": "chat-completions",
+  "endpoint": "https://api.example.com/v1",
+  "model": "the-model-name",
+  "apiKeyEnv": "PROVIDER_API_KEY",
+  "maxOutputTokens": 1024,
+  "temperature": 0,
+  "price": { "inputPerMillion": 0, "outputPerMillion": 0, "currency": "USD" }
+}

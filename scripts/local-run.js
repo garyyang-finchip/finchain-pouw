@@ -700,9 +700,9 @@ async function main() {
   });
   const set5 = task5.loadFixtureSet(setFile5, spec5);
   const epochNow5 = Number(must(await pouw3(["status"]), "pouw status (before inference)").json.epoch.epoch);
-  const deployArgs5 = ["--manifest", manifest3Path, "--keys", KEYS, "--set", setFile5, "--issuers", "wallet-a", "--active-from", String(epochNow5 + 1), "--out", OUT5];
+  const deployArgs5 = ["--manifest", manifest3Path, "--keys", KEYS, "--set", setFile5, "--issuers", "wallet-a", "--active-from", String(epochNow5 + 1), "--admit", "wallet-b:2", "--fund", "delegate:0.001", "--out", OUT5];
   const planned5 = show(must(await run("scripts/deploy-inference.js", deployArgs5), "scripts/deploy-inference.js (plan)"));
-  check("inference: without --yes the profile's deployment is planned and nothing is sent", planned5.stdout.includes("nothing sent") && !fs.existsSync(path.join(OUT5, "manifest.json")));
+  check("inference: without --yes the profile's deployment is planned and nothing is sent; the plan names the set by name and SHA-256, never by a path of this machine", planned5.stdout.includes("nothing sent") && !fs.existsSync(path.join(OUT5, "manifest.json")) && !planned5.stdout.includes(OUT5) && planned5.stdout.includes('"sha256"'));
   show(must(await run("scripts/deploy-inference.js", [...deployArgs5, "--yes"]), "scripts/deploy-inference.js"));
   const manifest5Path = path.join(OUT5, "manifest.json");
   const manifest5 = c.readJson(manifest5Path);

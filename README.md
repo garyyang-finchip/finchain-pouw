@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.2.9 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.1 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -122,6 +122,15 @@ and the two Units and the Grade of the mapping are written and validated for the
 test rows, L87 to L96, three more, L97 to L99; 212 tests; 25 changes that should break the tests,
 M266 to M291, all killed (one withdrawn as equivalent). The release deploys nothing on a public
 chain, signs and sends nothing.
+
+Release 0.3.1 (2026-12-02) prepares round I1, the profile on Finchain Sepolia
+(`docs/inference-operation.md`, `docs/decisions.md` 32): `scripts/make-acceptance-set.js` makes
+an acceptance set with fresh salts outside the repository; `deploy-inference.js` takes the
+steward's admissions, declarations and funding into the same planned deployment and names the
+set by name and SHA-256 only; `client/lib/inference/provider.js` and `scripts/model-run.js` open
+the worker to any model through a small provider configuration (the chat-completions request
+shape, or the stand-in) and record runs side by side without ranking them. No contract is added
+or changed; nothing is sent on a public chain.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -392,6 +401,10 @@ scripts/               the tooling of a deployment and a round
                          that extends the deployment's
   erc8506-records.js     the two Units and the Grade of the profile for one execution object,
                          validated against the pinned ERC-8506 schemas
+  make-acceptance-set.js an acceptance set for a public round: synthetic documents, references
+                         checked, fresh salts, written outside the repository with mode 0600
+  model-run.js           a fixture set through one or more model providers: verdicts, reported
+                         usage, latency and cost side by side, no ranking
   round.js               an operator's round: test tenders, confirmations, audit jobs, close records
   identity-check.js      who is who on a chain whose agents are contract accounts (read-only)
   cell-probe.js          what the cell guard would answer for each contract account, and the gas
@@ -524,6 +537,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/acceptance-matrix.md` | Every acceptance row with its state and its test; the rehearsal's checks; when round R2 is accepted; what the rounds prove and do not prove; the staged acceptance of the production extension, every row planned and not run |
 | `docs/r2-runbook.md` | Round R2a on Finchain Sepolia, one command at a time, with the clock and what to do when something goes wrong |
 | `docs/r2b-operation.md` | Round R2b on Finchain Sepolia: the operation package, its steps and their waits, the funds check, the expected figures and the acceptance table B1 to B8 |
+| `docs/inference-operation.md` | Round I1 on Finchain Sepolia: the g1.inference profile beside the R2b deployment, worked for one epoch with the stand-in; roles, transactions and gas, steps, acceptance table (release 0.3.1, for the owner's ruling) |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
 | `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the commitments of the on-chain path (`commitments.md`), the development fixtures, measurement rule version 1 with its stand-in counter, and the ERC-8506 records written for the stand-in (`erc-8506/`) |

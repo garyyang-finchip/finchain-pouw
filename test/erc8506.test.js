@@ -124,3 +124,30 @@ describe("ERC-8506: the pinned schemas and the mapping of the profile's records 
     expect(erc8506.validate("receipt", { aito: "1", kind: "receipt", ...m }).violations).to.deep.equal(["the object: request is missing", "the object: acceptance is missing", "the object: effect is missing"]);
   });
 });
+
+describe("The acceptance set for a public round (release 0.3.1, L100)", () => {
+  it("makes a set whose references pass the checks against their own documents, written outside the repository with mode 0600 and never over a file (L100)", () => {
+    const os = require("os");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "acc-set-"));
+    const out = path.join(dir, "set.json");
+    try {
+      const run = (args) => spawnSync(process.execPath, [path.join(root, "scripts/make-acceptance-set.js"), ...args], { cwd: root, encoding: "utf8" });
+      const ok = run(["--count", "4", "--name", "t", "--out", out]);
+      expect(ok.status, ok.stderr).to.equal(0);
+      expect(fs.statSync(out).mode & 0o777).to.equal(0o600);
+      expect(ok.stdout).to.not.match(/0x[0-9a-f]{64}"/); // no salt printed
+      const spec = task.loadSpec();
+      const set = task.loadFixtureSet(out, spec);
+      expect(set.fixtures).to.have.length(4);
+      expect(set.kind).to.equal("acceptance");
+      const { evaluate } = require("../client/lib/inference/evaluate");
+      for (const f of set.fixtures) expect(evaluate(spec, { delivered: JSON.stringify(f.reference), document: f.document, reference: f.reference }).verdict).to.equal("accepted");
+      expect(new Set(set.fixtures.map((f) => f.salt)).size).to.equal(4);
+      expect(run(["--count", "1", "--name", "t", "--out", out]).status).to.equal(1); // never over a file
+      const inside = run(["--count", "1", "--name", "t", "--out", path.join(root, "set.json")]);
+      expect(inside.status).to.equal(1);
+      expect(inside.stderr).to.include("inside the repository");
+      expect(fs.existsSync(path.join(root, "set.json"))).to.equal(false);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+});
