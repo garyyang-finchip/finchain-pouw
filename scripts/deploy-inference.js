@@ -20,7 +20,7 @@ const chain = require("../client/lib/inference/chain");
 
 const USAGE = `usage: node scripts/deploy-inference.js --manifest <file> --keys <directory> --set <file> --issuers <a,b,...>
                                         --active-from <epoch> --out <directory> [--admit <name:operator,...>]
-                                        [--fund <name:eth,...>] [--base-gmu <n>] [--cap <n>] [--yes]
+                                        [--fund <name:eth,...>] [--base-gmu <n>] [--cap <n>] [--add-version] [--yes]
 
   --manifest <file>    the manifest of the deployment of ledger v2 the profile is added to (schema
                        finchain-pouw.deployment/2); it is read and left as it is
@@ -35,6 +35,11 @@ const USAGE = `usage: node scripts/deploy-inference.js --manifest <file> --keys 
                        name:operator (a key name or an address), comma-separated
   --fund <list>        native amounts the steward sends, as name:eth, comma-separated
   --base-gmu <n>       GMU of one task unit (default 50); --cap <n> a worker's GMU per epoch (default 500)
+  --add-version        the manifest names the profile's contracts already (a manifest this script
+                       wrote): deploy nothing, register a new version of the profile on the same
+                       module with a new set - an acceptance set is used up as its references are
+                       revealed - and write a manifest whose profile block is the new version, the
+                       earlier ones listed under previous
   --steward <name>     the steward's key name (default: steward)
   --rpc <url>          JSON-RPC endpoint (or POUW_RPC, else the manifest's rpc)
   --out <directory>    where manifest.json, published-set.json and the record go; created, never replaced
@@ -47,12 +52,14 @@ function taken(file) {
 }
 
 async function main() {
-  const opts = c.parse(process.argv.slice(2), ["yes"]);
+  const opts = c.parse(process.argv.slice(2), ["yes", "add-version"]);
   if (opts.help) { console.log(USAGE); return 0; }
   const manifestPath = c.expand(c.need(opts.manifest, "--manifest"));
   const manifest = c.readJson(manifestPath);
-  if (manifest.schema !== m2.MANIFEST_SCHEMA) throw new Error(`${manifestPath}: schema is ${manifest.schema}, expected ${m2.MANIFEST_SCHEMA}`);
-  if (manifest.contracts?.InferenceModuleV1) throw new Error(`${manifestPath} names an InferenceModuleV1 already: the profile is deployed there`);
+  if (manifest.schema !== m2.MANIFEST_SCHEMA) throw new Error(`${path.basename(manifestPath)}: schema is ${manifest.schema}, expected ${m2.MANIFEST_SCHEMA}`);
+  const addVersion = Boolean(opts["add-version"]);
+  if (manifest.contracts?.InferenceModuleV1 && !addVersion) throw new Error(`${path.basename(manifestPath)} names an InferenceModuleV1 already: the profile is deployed there (--add-version registers a new version on it)`);
+  if (!manifest.contracts?.InferenceModuleV1 && addVersion) throw new Error(`${path.basename(manifestPath)} names no InferenceModuleV1: --add-version needs the manifest a deployment of the profile wrote`);
   const keys = c.expand(c.need(opts.keys, "--keys"));
   const setPath = c.expand(c.need(opts.set, "--set"));
   const out = c.expand(c.need(opts.out, "--out"));
@@ -100,9 +107,12 @@ async function main() {
     set: { name: set.name, sha256: crypto.createHash("sha256").update(fs.readFileSync(setPath)).digest("hex"), fixtures: set.fixtures.length, retired: set.fixtures.filter((f) => f.retired).length },
     admit: admit.map((a) => ({ name: a.name, address: a.address, operator: a.operator, fromEpoch: nextEpoch })),
     fund: fund.map((f) => ({ name: f.name, address: f.address, eth: f.value })),
-    transactions: 3 + 2 * admit.length + fund.length, nextEpoch,
+    transactions: (addVersion ? 1 : 3) + 2 * admit.length + fund.length, nextEpoch,
+    ...(addVersion ? { module: manifest.contracts.InferenceModuleV1, replaces: { version: manifest.profiles?.[chain.PROFILE]?.version ?? null, unitSetRoot: manifest.profiles?.[chain.PROFILE]?.unitSetRoot ?? null } } : {}),
   };
-  console.log(`plan: deploy InferenceVerifierV1 and InferenceModuleV1 beside ${manifest.name} on chain ${chainId}, register ${chain.PROFILE} from epoch ${activeFrom} (the policy's next epoch is ${nextEpoch}) with ${set.fixtures.length} fixture(s), root ${set.root}, ${issuerAddresses.length} issuer(s), root ${issuers.root}`);
+  console.log(addVersion
+    ? `plan: register a new version of ${chain.PROFILE} on the module ${manifest.contracts.InferenceModuleV1} of ${manifest.name} on chain ${chainId}, from epoch ${activeFrom} (the policy's next epoch is ${nextEpoch}), with ${set.fixtures.length} fixture(s), root ${set.root}, ${issuerAddresses.length} issuer(s), root ${issuers.root}; nothing is deployed`
+    : `plan: deploy InferenceVerifierV1 and InferenceModuleV1 beside ${manifest.name} on chain ${chainId}, register ${chain.PROFILE} from epoch ${activeFrom} (the policy's next epoch is ${nextEpoch}) with ${set.fixtures.length} fixture(s), root ${set.root}, ${issuerAddresses.length} issuer(s), root ${issuers.root}`);
   if (activeFrom < nextEpoch) throw new Error(`--active-from ${activeFrom} is before the policy's next epoch ${nextEpoch}: the policy refuses a version for an epoch that has begun`);
   if (!opts.yes) { console.log(JSON.stringify(g.jsonable(plan), null, 2)); console.log("nothing sent (no --yes)"); return 0; }
 
@@ -127,10 +137,14 @@ async function main() {
     deployed[name] = { contract: name, address, deployTx: rc.hash, block: rc.blockNumber, codeHash: await g.codeHashOf(provider, address) };
     return contract;
   };
-  await deploy("InferenceVerifierV1", []);
-  await deploy("InferenceModuleV1", [manifest.contracts.GenesisLedgerV2, manifest.contracts.GenesisPolicyV2, manifest.external.taskToken8414.address, deployed.InferenceVerifierV1.address, chain.PROFILE]);
+  if (!addVersion) {
+    await deploy("InferenceVerifierV1", []);
+    await deploy("InferenceModuleV1", [manifest.contracts.GenesisLedgerV2, manifest.contracts.GenesisPolicyV2, manifest.external.taskToken8414.address, deployed.InferenceVerifierV1.address, chain.PROFILE]);
+  }
+  const moduleAddress = addVersion ? manifest.contracts.InferenceModuleV1 : deployed.InferenceModuleV1.address;
+  const verifierAddress = addVersion ? manifest.contracts.InferenceVerifierV1 : deployed.InferenceVerifierV1.address;
   const spec1 = {
-    name: chain.PROFILE, pool: 1, module: deployed.InferenceModuleV1.address, baseGmu, maxGmuPerWorkerPerEpoch: cap, jobsPerEpoch: 0, activeFromEpoch: activeFrom,
+    name: chain.PROFILE, pool: 1, module: moduleAddress, baseGmu, maxGmuPerWorkerPerEpoch: cap, jobsPerEpoch: 0, activeFromEpoch: activeFrom,
     role: 1, countsUnits: true, unitSetRoot: set.root, issuerSetRoot: issuers.root,
   };
   await track(`register ${chain.PROFILE}`, await policy.registerProfile(spec1));
@@ -143,19 +157,20 @@ async function main() {
   // the read-back
   const versions = await policy.profileVersions(g.profileKey(chain.PROFILE));
   const registered = versions[versions.length - 1];
-  const same = registered && registered.module === deployed.InferenceModuleV1.address && registered.unitSetRoot === set.root && registered.issuerSetRoot === issuers.root && registered.countsUnits === true && Number(registered.activeFromEpoch) === activeFrom;
+  const same = registered && registered.module === moduleAddress && registered.unitSetRoot === set.root && registered.issuerSetRoot === issuers.root && registered.countsUnits === true && Number(registered.activeFromEpoch) === activeFrom;
   const published = chain.publishedSet(set, path.join(out, "published-set.json"));
   const newManifest = {
     ...manifest,
-    contracts: { ...manifest.contracts, InferenceVerifierV1: deployed.InferenceVerifierV1.address, InferenceModuleV1: deployed.InferenceModuleV1.address },
-    code: { ...manifest.code, InferenceVerifierV1: entryOf(deployed.InferenceVerifierV1), InferenceModuleV1: entryOf(deployed.InferenceModuleV1) },
+    contracts: { ...manifest.contracts, InferenceVerifierV1: verifierAddress, InferenceModuleV1: moduleAddress },
+    code: addVersion ? manifest.code : { ...manifest.code, InferenceVerifierV1: entryOf(deployed.InferenceVerifierV1), InferenceModuleV1: entryOf(deployed.InferenceModuleV1) },
     profiles: {
       ...(manifest.profiles ?? {}),
       [chain.PROFILE]: {
-        version: Number(registered.version), activeFromEpoch: activeFrom, module: deployed.InferenceModuleV1.address, verifier: deployed.InferenceVerifierV1.address,
+        version: Number(registered.version), activeFromEpoch: activeFrom, module: moduleAddress, verifier: verifierAddress,
         baseGmu, maxGmuPerWorkerPerEpoch: cap, unitSetRoot: set.root, issuerSetRoot: issuers.root, issuers: issuerAddresses,
         fixtureSet: { file: "published-set.json", sha256: published.sha256, root: set.root, fixtures: set.fixtures.length },
         settlement: { path: chain.SETTLEMENT_PATH, commitDomain: commit.COMMIT_DOMAIN },
+        ...(addVersion ? { previous: [...(manifest.profiles[chain.PROFILE].previous ?? []), (({ version, activeFromEpoch, unitSetRoot, issuerSetRoot, issuers, fixtureSet }) => ({ version, activeFromEpoch, unitSetRoot, issuerSetRoot, issuers, fixtureSet }))(manifest.profiles[chain.PROFILE])] } : {}),
       },
     },
     extends: { name: manifest.name, manifestSha256: crypto.createHash("sha256").update(fs.readFileSync(manifestPath)).digest("hex") },
@@ -163,7 +178,7 @@ async function main() {
   c.writeJson(newManifestPath, newManifest);
   const record = { schema: "finchain-pouw.deploy-inference/1", recordedAt: new Date().toISOString(), rpc, plan, deployed, registered: g.jsonable({ ...registered.toObject?.() ?? registered }), readBackAgrees: same, manifest: path.basename(newManifestPath), publishedSet: { file: "published-set.json", sha256: published.sha256 } };
   c.writeJson(path.join(out, "deploy-inference-record.json"), g.jsonable(record));
-  console.log(`${same ? "deployed and read back as registered" : "DEPLOYED, BUT THE READ-BACK DIFFERS"}: manifest ${newManifestPath}`);
+  console.log(`${same ? `${addVersion ? "version " + Number(registered.version) + " registered" : "deployed"} and read back as registered` : "SENT, BUT THE READ-BACK DIFFERS"}: manifest ${newManifestPath}`);
   return same ? 0 : 2;
 }
 

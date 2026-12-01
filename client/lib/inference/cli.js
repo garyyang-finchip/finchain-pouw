@@ -15,6 +15,7 @@ const chain = require("./chain");
 const envelope = require("./envelope");
 const measure = require("./measure");
 const { evaluate } = require("./evaluate");
+const commit = require("./commit");
 const v2 = require("../ledger2");
 
 const UNIT_NAME = ["none", "whole", "not-a-member", "part", "wrong-issuer"];
@@ -67,33 +68,49 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
     const fixture = published.fixtures.find((f) => f.id === need(opts.fixture, "--fixture"));
     if (!fixture) throw new Error(`no fixture ${opts.fixture} in the published set`);
     const delivered = fs.readFileSync(need(opts["answer-file"], "--answer-file"), "utf8");
-    const answer = JSON.parse(delivered);
+    let answer;
+    try { answer = JSON.parse(delivered); } catch { throw new Error("the answer file is not one JSON object - C1 would reject it, and a commitment is made to an object: nothing committed"); }
+    if (answer === null || typeof answer !== "object" || Array.isArray(answer)) throw new Error("the answer file is not one JSON object - C1 would reject it: nothing committed");
     const supply = opts.supply !== undefined ? readJson(opts.supply) : null;
     if (!supply && !opts["stand-in"]) throw new Error("say what produced the answer: --stand-in for a deterministic stand-in (no model ran), or --supply <file> with the envelope's supply, funding and payment");
+    if (supply && opts["stand-in"]) throw new Error("--stand-in and --supply say two things about what produced the answer: give one");
+    if (supply && supply.schema !== "finchain-pouw.supply/1") throw new Error(`--supply: schema is ${supply.schema}, expected finchain-pouw.supply/1 (scripts/model-answer.js writes it)`);
+    if (supply?.counter !== undefined) throw new Error("--supply names a counter: the public counter is one this client carries, not one a file can name");
     const rule = measure.loadRule();
     const requestedAt = new Date().toISOString();
-    const cm = await chain.commitAnswer(ctx, signer, { tender: inf.tender, tokenId, contentKey: fixture.contentKey, answer });
     const evaluation = evaluate(spec, { delivered, document: fixture.document, reference: null });
     const input = measure.inputSerialization(spec, fixture.document);
-    const counter = supply?.counter ? measure.counter(supply.counter) : measure.standInCounter;
+    const counter = measure.standInCounter;
     const usage = measure.usage(rule, counter, { inputText: input.text, canonicalText: evaluation.canonical, generatedTokens: supply?.generatedTokens ?? null, cachedInputTokens: supply?.cachedInputTokens ?? null });
     const demander = await inf.tender.ownerOf(tokenId);
-    const env = envelope.build({
+    const bounty = String((await inf.tender.tenderTermsOf(tokenId)).rewardPerCompletion);
+    const salt = commit.newSalt();
+    // everything after the transaction is built once before it, with the next submission id, so that
+    // nothing found wrong afterwards can leave a commitment whose salt was never kept
+    const envelopeFor = (submissionId) => envelope.build({
       chainId: ctx.chainId, ledger: ctx.address, rule, spec, requestId: supply?.requestId ?? ethers.ZeroHash, input,
-      tender: { contract: inf.tender.target, tokenId, submissionId: cm.submissionId }, worker: signer.address, demander,
+      tender: { contract: inf.tender.target, tokenId, submissionId }, worker: signer.address, demander,
       operators: { worker: opts.operator === undefined ? null : Number(opts.operator), demander: opts["demander-operator"] === undefined ? null : Number(opts["demander-operator"]) },
       document: fixture.document, model: supply?.model ?? null, tokenizer: supply?.tokenizer ?? null, serving: supply?.serving ?? null,
       supply: supply?.supply ?? { form: "stand-in", provider: { class: "none" }, facts: [{ what: "a deterministic stand-in produced the output; no model ran", status: "declared" }] },
       usage, delivered, evaluation, requestedAt, deliveredAt: new Date().toISOString(),
       settlementPath: chain.SETTLEMENT_PATH, funding: supply?.funding ?? { modelServiceFundedBy: "nobody: a stand-in", route: "none" },
-      payment: supply?.payment ?? { bounty: { asset: "native", amount: String((await inf.tender.tenderTermsOf(tokenId)).rewardPerCompletion), payer: demander, recipient: signer.address, state: "unpaid" }, modelCost: null, gas: null },
+      payment: supply?.payment ?? { bounty: { asset: "native", amount: bounty, payer: demander, recipient: signer.address, state: "unpaid" }, modelCost: supply?.cost ?? null, gas: null },
       availability: supply?.availability ?? { access: "public", kept: { where: "the worker's record", until: "unspecified" } },
     });
+    const recordFor = (cm, env) => record(ctx, rpc, host, { command: "inference-commit", tokenId, submissionId: cm.submissionId, worker: cm.worker, contentKey: cm.contentKey, fixtureId: fixture.id, commitment: cm.commitment, salt: cm.salt, answerHash: cm.answerHash, canonicalAnswer: commit.canonicalBytes(answer).text, envelope: env, publishedSet: { ...fileRef(opts["published-set"]), root: published.root }, transactions: [cm.transaction] });
+    const nextId = (await inf.tender.submissionCountOf(tokenId)) + 1n;
+    recordFor({ submissionId: nextId, worker: signer.address, contentKey: fixture.contentKey, commitment: ethers.ZeroHash, salt, answerHash: ethers.ZeroHash, transaction: {} }, envelopeFor(nextId));
+    const cm = await chain.commitAnswer(ctx, signer, { tender: inf.tender, tokenId, contentKey: fixture.contentKey, answer, salt });
+    let env;
+    try { env = envelopeFor(cm.submissionId); } catch (e) {
+      throw new Error(`committed (tx ${cm.transaction.txHash}, submission ${cm.submissionId}) but the envelope could not be built: ${e.message}. Keep for the reveal: salt ${cm.salt}, answer hash ${cm.answerHash}`);
+    }
     if (opts["envelope-out"] !== undefined) {
       fs.writeFileSync(opts["envelope-out"], JSON.stringify(g.jsonable(env), null, 2) + "\n", { flag: "wx" });
     }
     return {
-      record: record(ctx, rpc, host, { command: "inference-commit", tokenId, submissionId: cm.submissionId, worker: cm.worker, contentKey: cm.contentKey, fixtureId: fixture.id, commitment: cm.commitment, salt: cm.salt, answerHash: cm.answerHash, answer, envelope: env, publishedSet: { ...fileRef(opts["published-set"]), root: published.root }, transactions: [cm.transaction] }),
+      record: recordFor(cm, env),
       text: `committed: tender ${tokenId} submission ${cm.submissionId}, commitment ${cm.commitment}, envelope ${env.envelopeHash}\n  keep this record: the reveal needs its salt and its envelope${opts["envelope-out"] !== undefined ? `; the envelope alone is in ${opts["envelope-out"]}` : ""}\n  ${txLine(cm.transaction)}`,
     };
   }
@@ -103,7 +120,7 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
     const published = chain.loadPublishedSet(need(opts["published-set"], "--published-set (the record names the set by name and SHA-256, not by a path)"), spec);
     const have = crypto.createHash("sha256").update(fs.readFileSync(opts["published-set"])).digest("hex");
     if (have !== from.publishedSet.sha256) throw new Error(`--published-set is not the set the commit was made from (SHA-256 ${have}, the record's ${from.publishedSet.sha256})`);
-    const r = await chain.reveal(ctx, signer, { verifier: inf.verifier, tender: inf.tender, set: published, tokenId: BigInt(from.tokenId), submissionId: BigInt(from.submissionId), contentKey: from.contentKey, answer: from.answer, salt: from.salt, envelopeHash: from.envelope.envelopeHash });
+    const r = await chain.reveal(ctx, signer, { verifier: inf.verifier, tender: inf.tender, set: published, tokenId: BigInt(from.tokenId), submissionId: BigInt(from.submissionId), contentKey: from.contentKey, answer: JSON.parse(from.canonicalAnswer), salt: from.salt, envelopeHash: from.envelope.envelopeHash });
     return { record: record(ctx, rpc, host, { command: "inference-reveal", ...r, transactions: [r.transaction] }), text: `revealed: tender ${r.tokenId} submission ${r.submissionId}, answer ${r.answerHash}, envelope ${r.envelopeHash}\n  ${txLine(r.transaction)}` };
   }
   if (step === "decide") {

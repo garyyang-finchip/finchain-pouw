@@ -78,7 +78,9 @@ async function infer(config, spec, document, { standInAnswer = null, fetchImpl =
 function costOf(config, usage) {
   const p = config.price;
   if (!p || usage.inputTokens === null || usage.outputTokens === null) return null;
-  return { amount: (usage.inputTokens * p.inputPerMillion + usage.outputTokens * p.outputPerMillion) / 1e6, currency: p.currency ?? "USD", basis: "the configuration's stated price, not an invoice" };
+  // a decimal string: a record carries no fraction as a number (RFC 8785 with integers only)
+  const amount = ((usage.inputTokens * p.inputPerMillion + usage.outputTokens * p.outputPerMillion) / 1e6).toFixed(12).replace(/0+$/, "").replace(/\.$/, "");
+  return { amount, currency: p.currency ?? "USD", basis: "the configuration's stated price, not an invoice" };
 }
 
 module.exports = { KINDS, SCHEMA, check, infer, costOf };

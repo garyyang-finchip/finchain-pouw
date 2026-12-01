@@ -2873,3 +2873,45 @@ needed, added in this release:
 
 The model's identity, its price and the run record stay on the owner's host; nothing of the
 provider's account enters the repository. The tests: 214 pass.
+
+## 33. Round I2's tools, and a commitment that kept no salt (release 0.3.3)
+
+### 33.1 What this revision is
+
+Release 0.3.3 prepares round I2, acceptance 1 with the owner's model on Finchain Sepolia
+(`docs/inference-operation.md` 10), and corrects a defect of 0.3.2 that the rehearsal of round
+I2's shape found before round I1's step 4 was run.
+
+The defect. `pouw inference commit` sent the commitment and only then built the envelope and the
+record. A record carries no number with a fraction (RFC 8785 with integers only), and the record
+held the answer as an object: an answer whose amount had cents - as most fixtures of a made set
+have - failed after its transaction, so the salt was never written and the commitment could not
+be opened. The development fixtures the rehearsal used through the command line had whole or
+null amounts, so 0.3.1 and 0.3.2 passed. Now the envelope and the record are built and sealed
+once before the transaction with the next submission id; the record holds the answer as its
+canonical text; and a failure after the transaction states the salt and the answer hash in its
+message. No transaction of round I1 was affected: its deployment does not commit, and steps 4 to
+7 are run with 0.3.3.
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| `deploy-inference.js --add-version`: a new version of the profile on the module a manifest names, with a new set, nothing deployed, the earlier versions listed under `previous`; refused on a manifest without the profile | `scripts/deploy-inference.js` | the rehearsal's part 5b |
+| The worker's model step: one fixture of the published set to a provider, the delivered text as the answer file and a supply file (`finchain-pouw.supply/1`) - external service, the model requested and the one the reply names, the finish reason, the provider's reported counts, who funds the service, the cost at a stated price as a decimal string - with C1 and C2 printed | `scripts/model-answer.js` | part 5b |
+| The commit: built and sealed before its transaction; the answer as canonical text in its record; an answer that is not one JSON object, a supply file of another schema, a counter named in a file, and `--stand-in` with `--supply` refused before anything is sent | `client/lib/inference/cli.js` | part 5b |
+| The rehearsal's part 5b: a new version, two tenders answered through a chat-completions model server on the host, one with a fractional amount, settled, confirmed and audited; 87 checks, the record schema unchanged | `scripts/local-run.js` | `evidence/` |
+
+### 33.2 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P119 | A used acceptance set is replaced by a new version of the profile on the same module, registered for an epoch after the last confirmation under the version it replaces; a manifest lists the versions it replaced under `previous` | `inference-operation.md` 10 |
+| P120 | Round I2 runs on E05 with round I1's keys; the model's key is entered into the session and written nowhere; the worker sees the published set only; every envelope states an external service and the provider's reported generation, the public counts being the stand-in counter's; acceptance 1 holds when at least one model delivery is settled and recorded and the epoch's audit is complete, the number settled being recorded as it is. Advisor review and owner adoption pending | `inference-operation.md` 10 |
+| P121 | A step that sends a transaction whose aftermath must be recorded builds and checks that record before sending, and states what it must not lose in its error when the aftermath fails | `cli.js` |
+
+### 33.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 214 pass |
+| The rehearsal | 87 of 87 from a clean copy |
+| The documents | no line over the width; no Chinese; no attribution |

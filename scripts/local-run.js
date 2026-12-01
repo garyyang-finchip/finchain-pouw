@@ -857,6 +857,101 @@ async function main() {
   console.log((await run("client/pouw.js", ["inference", "read", String(tenders5["acc-3"].tokenId), String(commits5["acc-3"].submissionId), "--manifest", manifest5Path, "--tag", "latest"])).stdout.trimEnd());
   console.log("");
   console.log((await run("client/pouw.js", ["audit", epoch5, "--manifest", manifest5Path])).stdout.trimEnd());
+  // ---------------------------------------------------------------- 5b. a new version, answered by a model (round I2's shape, 0.3.3)
+  // An acceptance set is used up as its references are revealed: the profile takes a new version on
+  // the same module with a new set (deploy-inference --add-version), and a worker answers with a
+  // model through a provider configuration (scripts/model-answer.js) - here a model server on this
+  // machine that speaks the chat-completions shape and answers from the references, standing in for
+  // a hosted model; the envelope states an external service, the provider's reported generation,
+  // and who funds it. Everything at the command line, as round I2 runs.
+  console.log("");
+  console.log("5b. a new version of the profile, answered through a model provider");
+  const http5 = require("http");
+  const OUT6 = path.join(OUT5, "version-2");
+  fs.mkdirSync(OUT6, { recursive: true });
+  const setFile6 = path.join(OUT6, "acceptance-set.json");
+  c.writeJson(setFile6, {
+    schema: "finchain-pouw.fixture-set/1", name: "local-run acceptance set, version 2", profile: "g1.inference", profileVersion: 1, taskClass: task5.TASK_CLASS, kind: "acceptance",
+    reading: ["Made by the rehearsal from the development documents not used by the first set, with fresh salts."],
+    fixtures: dev5.fixtures.slice(3, 5).map((f, i) => ({ id: `v2-${i + 1}`, document: f.document, reference: f.reference, salt: ethers.hexlify(ethers.randomBytes(32)) })),
+  });
+  const set6 = task5.loadFixtureSet(setFile6, spec5);
+  const epochAt6 = Number(must(await pouw5(["status"]), "pouw status (version 2)").json.epoch.epoch);
+  const addArgs6 = ["--manifest", manifest5Path, "--keys", KEYS, "--set", setFile6, "--issuers", "wallet-a", "--active-from", String(epochAt6 + 1), "--add-version", "--out", path.join(OUT6, "deploy")];
+  const refusedFresh6 = await run("scripts/deploy-inference.js", ["--manifest", manifest3Path, "--keys", KEYS, "--set", setFile6, "--issuers", "wallet-a", "--active-from", String(epochAt6 + 1), "--add-version", "--out", path.join(OUT6, "wrong")]);
+  const planned6 = show(must(await run("scripts/deploy-inference.js", addArgs6), "deploy-inference --add-version (plan)"));
+  show(must(await run("scripts/deploy-inference.js", [...addArgs6, "--yes"]), "deploy-inference --add-version"));
+  const manifest6Path = path.join(OUT6, "deploy", "manifest.json");
+  const manifest6 = c.readJson(manifest6Path);
+  check("model: --add-version on the profile's manifest registers a new version on the same module with the new set, deploys nothing, and lists the earlier version under previous; on a manifest without the profile it is refused",
+    planned6.stdout.includes("nothing is deployed") && manifest6.contracts.InferenceModuleV1 === manifest5.contracts.InferenceModuleV1 && manifest6.profiles["g1.inference"].unitSetRoot === set6.root
+    && manifest6.profiles["g1.inference"].version === manifest5.profiles["g1.inference"].version + 1 && manifest6.profiles["g1.inference"].previous?.[0]?.unitSetRoot === set5.root
+    && refusedFresh6.status === 1 && refusedFresh6.stderr.includes("--add-version needs the manifest"));
+  await setTime(BigInt(manifest3.clock.genesisTime) + BigInt(epochAt6 + 1) * EPOCH3 + 5n);
+  const verified6 = await run("client/pouw.js", ["verify", "--manifest", manifest6Path, "--json"]);
+  // the model server: the chat-completions shape, answering each document with its reference
+  const served6 = [];
+  const server6 = http5.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => { body += d; });
+    req.on("end", () => {
+      const ask = JSON.parse(body);
+      const prompt = ask.messages?.[0]?.content ?? "";
+      const f = set6.fixtures.find((x) => prompt.endsWith(x.document));
+      served6.push({ path: req.url, auth: req.headers.authorization === "Bearer local-model-key", model: ask.model, found: Boolean(f) });
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ model: `${ask.model}-served`, choices: [{ message: { content: f ? JSON.stringify(f.reference) : "{}" }, finish_reason: "stop" }], usage: { prompt_tokens: 900 + served6.length, completion_tokens: 200, prompt_tokens_details: { cached_tokens: 64 } } }));
+    });
+  });
+  await new Promise((resolve) => server6.listen(0, "127.0.0.1", resolve));
+  const providerFile6 = path.join(OUT6, "provider.json");
+  c.writeJson(providerFile6, { schema: "finchain-pouw.provider/1", name: "local-model", kind: "chat-completions", endpoint: `http://127.0.0.1:${server6.address().port}/v1`, model: "local-model-1", apiKeyEnv: "LOCAL_MODEL_KEY", maxOutputTokens: 2048, price: { inputPerMillion: 0.3, outputPerMillion: 1.2, currency: "USD" } });
+  const pouw6 = (args, key, extra = []) => run("client/pouw.js", [...args, "--manifest", manifest6Path, "--json", ...(key ? ["--key-file", keyFile(key)] : []), ...extra]);
+  const published6File = path.join(OUT6, "deploy", "published-set.json");
+  const demands6 = {}; const answers6 = {}; const commits6 = {};
+  for (const f of set6.fixtures) {
+    demands6[f.id] = must(await pouw6(["inference", "demand", "--set", setFile6, "--fixture", f.id, "--bounty-eth", "0.002", "--commit-after", "120", "--reveal-after", "240", "--out", path.join(OUT6, `demand-${f.id}.json`)], "wallet-a"), `pouw inference demand ${f.id}`).json;
+    answers6[f.id] = must(await run("scripts/model-answer.js", ["--provider", providerFile6, "--published-set", published6File, "--fixture", f.id, "--out-dir", OUT6], { LOCAL_MODEL_KEY: "local-model-key" }), `model-answer ${f.id}`);
+    commits6[f.id] = must(await pouw6(["inference", "commit", demands6[f.id].tokenId, "--published-set", published6File, "--fixture", f.id, "--answer-file", path.join(OUT6, `answer-${f.id}.json`), "--supply", path.join(OUT6, `supply-${f.id}.json`), "--operator", "2", "--demander-operator", "1", "--envelope-out", path.join(OUT6, `envelope-${f.id}.json`), "--out", path.join(OUT6, `commit-${f.id}.json`)], "wallet-b"), `pouw inference commit ${f.id}`).json;
+  }
+  server6.close();
+  const env6 = Object.fromEntries(set6.fixtures.map((f) => [f.id, c.readJson(path.join(OUT6, `envelope-${f.id}.json`))]));
+  const both6 = await pouw6(["inference", "commit", demands6["v2-1"].tokenId, "--published-set", published6File, "--fixture", "v2-1", "--answer-file", path.join(OUT6, "answer-v2-1.json"), "--supply", path.join(OUT6, "supply-v2-1.json"), "--stand-in", "--out", path.join(OUT6, "commit-both.json")], "wallet-b");
+  fs.writeFileSync(path.join(OUT6, "not-json.txt"), "```json\n{}\n```\n");
+  const notJson6 = await pouw6(["inference", "commit", demands6["v2-1"].tokenId, "--published-set", published6File, "--fixture", "v2-1", "--answer-file", path.join(OUT6, "not-json.txt"), "--stand-in", "--out", path.join(OUT6, "commit-not-json.json")], "wallet-b");
+  check("model: pouw verify holds on the new version once in force; the worker's model step asks the provider with the key from its named variable and the published input only, writes the answer and a supply file, and the commit's envelope states an external service, the provider's reported generation and the model named; an amount with a fraction is committed and its record kept; an answer that is not one JSON object, or two statements of what produced it, are refused with nothing committed",
+    verified6.status === 0 && verified6.json?.ok === true && served6.length === 2 && served6.every((x) => x.auth && x.found && x.path === "/v1/chat/completions" && x.model === "local-model-1")
+    && Object.values(answers6).every((a) => a.stdout.includes("C1 holds, C2 holds"))
+    && Object.values(env6).every((e) => e.supply.form === "external-service" && e.usage.generated_tokens?.origin === "provider-report" && e.usage.generated_tokens?.count === 200 && e.specification.model?.reported === "local-model-1-served")
+    && both6.status === 1 && both6.stderr.includes("give one") && notJson6.status === 1 && notJson6.stderr.includes("not one JSON object")
+    && commits6["v2-2"].canonicalAnswer.includes('"amount":3480.25'));
+  const latest6 = (name) => Object.values(demands6).reduce((m, d) => (BigInt(d[name]) > m ? BigInt(d[name]) : m), 0n);
+  await setTime(latest6("commitDeadline") + 1n);
+  for (const f of set6.fixtures) must(await pouw6(["inference", "reveal", "--from", path.join(OUT6, `commit-${f.id}.json`), "--published-set", published6File, "--out", path.join(OUT6, `reveal-${f.id}.json`)], "wallet-b"), `pouw inference reveal ${f.id}`);
+  await setTime(latest6("revealDeadline") + 1n);
+  const decided6 = {}; const confirmed6 = {};
+  for (const f of set6.fixtures) {
+    decided6[f.id] = must(await pouw6(["inference", "decide", demands6[f.id].tokenId, "1", "--set", setFile6, "--fixture", f.id, "--out", path.join(OUT6, `decide-${f.id}.json`)], "delegate"), `pouw inference decide ${f.id}`).json;
+    confirmed6[f.id] = must(await pouw6(["inference", "confirm", demands6[f.id].tokenId, "1", "--published-set", published6File, "--envelope", path.join(OUT6, `envelope-${f.id}.json`), "--out", path.join(OUT6, `confirm-${f.id}.json`)], "wallet-a"), `pouw inference confirm ${f.id}`).json;
+  }
+  check("model: both model answers settle by the reference and are confirmed under the new version as whole task units",
+    Object.values(decided6).every((d) => d.outcome === "settled") && Object.values(confirmed6).every((x) => x.unit === 1));
+  const epoch6 = Number(must(await pouw6(["status"]), "pouw status (version 2, after)").json.epoch.epoch);
+  await setTime(BigInt(manifest3.clock.genesisTime) + BigInt(epoch6 + 1) * EPOCH3 + 5n);
+  must(await pouw6(["seal", epoch6], "delegate"), `pouw seal ${epoch6} (version 2)`);
+  const audit6 = await pouw6(["audit", epoch6, "--require-sealed", "--out", path.join(OUT6, `audit-epoch-${epoch6}.json`)]);
+  const infReceipts6 = (audit6.json?.receipts ?? []).filter((x) => x.inference);
+  check("model: the audit of that epoch agrees with the ledger and is complete; each receipt's path is re-decided and its unit derived against the new version's roots",
+    audit6.status === 0 && audit6.json?.ok === true && audit6.json.complete === true && infReceipts6.length === 2
+    && infReceipts6.every((x) => x.inference.commitment === a2.COMMITMENT_EVIDENCE.RECOMPUTED && x.unit === "whole" && x.inference.unit.expected === x.inference.unit.stated));
+  const version2 = {
+    manifest: relative(manifest6Path), version: manifest6.profiles["g1.inference"].version, unitSetRoot: set6.root, previous: manifest6.profiles["g1.inference"].previous,
+    provider: { kind: "chat-completions", endpoint: "a model server on this machine, answering from the references", model: "local-model-1" },
+    demands: demands6, commits: Object.fromEntries(Object.entries(commits6).map(([k, x]) => [k, { ...x, salt: "(kept in the worker's record)" }])), envelopes: env6, decided: decided6, confirmed: confirmed6,
+    refused: { addVersionWithoutProfile: refusedFresh6.stderr, standInAndSupply: both6.stderr, notJson: notJson6.stderr }, audit: audit6.json,
+  };
+  log("a new version of the profile on the same module, two tenders answered through a model provider, settled, confirmed and audited", { receipts: infReceipts6.length });
+
   const inference5 = {
     manifest: relative(manifest5Path), publishedSet: { file: relative(path.join(OUT5, "published-set.json")), root: set5.root }, profile: manifest5.profiles["g1.inference"],
     tenders: Object.fromEntries(Object.entries(tenders5).map(([k, t]) => [k, { tokenId: t.tokenId, contentKey: t.contentKey, commitDeadline: t.commitDeadline, revealDeadline: t.revealDeadline, transactions: t.transactions }])),
@@ -865,7 +960,8 @@ async function main() {
     reveals: reveals5, refusedEarly: { reveal: tooEarly5, reference: referenceEarly5 }, decided: decided5, confirmed: confirmed5,
     refusedConfirmations: { wrongAnswer: wrongConfirm5, otherEnvelope: otherEnvelope5, byWorker: byWorker5, judgedTender: judgedConfirm5 },
     read: { settled: read5, refused: readWrong5 }, recount: { file: relative(path.join(OUT5, "recount-acc-1.json")), localQualification: recounted5.localQualification, chainReceiptStatus: recounted5.chainReceiptStatus },
-    commandLine: { demand: demandCli5, commit: { ...commitCli5, salt: "(kept in the worker's record)", answer: undefined }, reveal: revealCli5, decide: decideCli5, confirm: confirmCli5, read: readCli5.json },
+    commandLine: { demand: demandCli5, commit: { ...commitCli5, salt: "(kept in the worker's record)" }, reveal: revealCli5, decide: decideCli5, confirm: confirmCli5, read: readCli5.json },
+    version2,
     verification: verified5.json, audit: audit5.json, auditWithOlderManifest: { ok: auditOld5.json?.ok, complete: auditOld5.json?.complete, resultHash: auditOld5.json?.resultHash },
   };
   log("the g1.inference profile on the v2 deployment: deployed and registered, three tenders of a committed set worked by commit, reveal and the reference, two settled and confirmed as task units, one refused on the record, a copy and a judged acceptance kept out; recounted and audited", { receipts: inferenceReceipts5.length });

@@ -87,6 +87,7 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        its commitment, and build the delivery's envelope - with a stand-in's
                                        declaration, or the supply, funding and payment block of --supply. The
                                        record holds the salt and the envelope: keep it; the reveal needs both.
+                                       A model's answer and supply file come from scripts/model-answer.js
                                        --envelope-out writes the envelope alone, to give to the demander
   pouw inference reveal --from <commit record> --published-set <file>
                                        the worker, after the commit deadline: open the commitment with the

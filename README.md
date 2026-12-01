@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.2 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.3 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -135,6 +135,12 @@ or changed; nothing is sent on a public chain.
 Release 0.3.2 (2026-12-02) follows the first run of a hosted model (`docs/decisions.md` 32.4): a
 provider configuration may carry `requestExtras`, every answer keeps the provider's finish reason,
 and the run record keeps each delivered text.
+
+Release 0.3.3 (2026-12-02) prepares round I2, acceptance 1 with the owner's model
+(`docs/inference-operation.md` 10, `docs/decisions.md` 33): `deploy-inference.js --add-version`
+registers a new version of the profile with a new set; `scripts/model-answer.js` is the worker's
+model step; and `pouw inference commit` builds and checks its record before it sends, correcting a
+0.3.2 defect that lost the salt of an answer whose amount had a fraction.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -409,6 +415,8 @@ scripts/               the tooling of a deployment and a round
                          checked, fresh salts, written outside the repository with mode 0600
   model-run.js           a fixture set through one or more model providers: verdicts, reported
                          usage, latency and cost side by side, no ranking
+  model-answer.js        the worker's model step for one fixture: the answer file and the supply
+                         file that pouw inference commit takes
   round.js               an operator's round: test tenders, confirmations, audit jobs, close records
   identity-check.js      who is who on a chain whose agents are contract accounts (read-only)
   cell-probe.js          what the cell guard would answer for each contract account, and the gas

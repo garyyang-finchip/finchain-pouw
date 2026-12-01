@@ -450,7 +450,7 @@ describe("g1.inference: an open way to put a model behind the worker (release 0.
     expect(r3.finishReason).to.equal("stop");
     expect(() => provider.check({ ...cc, requestExtras: { model: "other" } })).to.throw("requestExtras may not set model");
     expect(() => provider.check({ ...cc, requestExtras: [] })).to.throw("requestExtras is an object");
-    expect(provider.costOf(cc, r1.usage).amount).to.be.closeTo(0.00042, 1e-12);
+    expect(provider.costOf(cc, r1.usage).amount).to.equal("0.00042");
     expect(evaluateL101(spec, { delivered: r1.text, document: f.document, reference: f.reference }).verdict).to.equal("accepted");
     const r2 = await provider.infer({ ...cc, price: undefined }, spec, f.document, { fetchImpl: fake({ choices: [{ message: { content: "not json" } }] }) });
     expect(r2.usage).to.deep.equal({ inputTokens: null, outputTokens: null, cachedInputTokens: null });

@@ -1,10 +1,10 @@
 # The g1.inference round on Finchain Sepolia (round I1): the operation package
 
-Release 0.3.1. This package adds the first production profile, `g1.inference`, beside the ledger
-v2 deployment of round R2b on Finchain Sepolia, and works one epoch of it: three tenders of a
-committed acceptance set, worked by commit, reveal and the reference, with a stand-in in the
-model's place. It is a plan for the owner to rule on. Nothing in it runs until he does, and no
-transaction here is sent by the executor.
+Release 0.3.1, round I2 added in 0.3.3. This package adds the first production profile,
+`g1.inference`, beside the ledger v2 deployment of round R2b on Finchain Sepolia, and works one
+epoch of it: three tenders of a committed acceptance set, worked by commit, reveal and the
+reference, with a stand-in in the model's place. It is a plan for the owner to rule on. Nothing
+in it runs until he does, and no transaction here is sent by the executor.
 
 ## 1. What the round shows, and what it does not
 
@@ -118,6 +118,11 @@ manifest checks the two contracts' code against `build/v2`, their wiring, the ve
 **Step 3. Epoch N begins.** The one wait in this round, the policy's clock: the version, the
 admissions and the declarations apply from epoch `N`. `pouw status` shows when.
 
+**Steps 4 to 7 need release 0.3.3 or later.** In 0.3.2 a commitment whose answer carried an
+amount with a fraction was sent before its record could be written, and the record then failed:
+the salt was not kept and the commitment could never be opened (`decisions.md` 33). Pull 0.3.3 on
+E05 before step 4.
+
 **Step 4. Three tenders, three commitments.** In epoch `N`, with
 `P="--manifest $O/deploy/manifest.json --json"` and `S=~/pouw-keys/finchain-sepolia-i1-set.json`:
 
@@ -213,3 +218,78 @@ tenders stay settled and can be confirmed in a later epoch in which the version 
 The R2b deployment, its manifest, its parties, its operators 1 and 2, and its audits; the frozen
 contracts; FOGA and the chain's nodes. The round adds two contracts, one profile version, two
 admitted parties and three funded keys.
+
+## 10. Round I2: acceptance 1 with the owner's model
+
+Round I2 is round I1 with a model in the stand-in's place: a fresh acceptance set under a new
+version of the profile on the same module, five tenders, each answered by the model the owner
+chose through a provider configuration, and an epoch audited. It runs on E05 with the keys of
+round I1; the model's key is entered into the shell for the session and is written nowhere.
+
+**Order with round I1.** A new version applies from its epoch, and the module checks a task
+unit against the version in force when it is confirmed. Round I2's version is therefore
+registered only after round I1's confirmations are made, for the next epoch.
+
+**Step I2-1. The set, the provider, the key.** On E05, after round I1's step 7:
+
+```
+cd ~/finchip/finch/finchain-pouw && git pull --ff-only
+M1=out/finchain-sepolia-i1/deploy/manifest.json; K=~/pouw-keys/finchain-sepolia-r2b; O2=out/finchain-sepolia-i2; S2=~/pouw-keys/finchain-sepolia-i2-set.json; mkdir -p $O2
+node scripts/make-acceptance-set.js --count 5 --name "finchain-sepolia-i2 acceptance set" --out $S2
+read -rs -p "model API key: " MODEL_API_KEY && export MODEL_API_KEY && echo
+```
+
+The provider configuration lives outside the repository (`~/pouw-providers/model.json`), with
+`"apiKeyEnv": "MODEL_API_KEY"`; `scripts/model-run.js` on the development set checks it first.
+
+**Step I2-2. The new version, one epoch ahead.** With `N2` the policy's next epoch:
+
+```
+A2="--manifest $M1 --keys $K --set $S2 --issuers inf-demander --active-from N2 --add-version --fund inf-demander:0.012,inf-worker:0.001 --out $O2/deploy"
+node scripts/deploy-inference.js $A2
+node scripts/deploy-inference.js $A2 --yes
+```
+
+Three transactions by the steward: the registration and two fundings. Nothing is deployed.
+
+**Step I2-3. In epoch N2: five tenders, five model answers, five commitments.** With
+`P="--manifest $O2/deploy/manifest.json --json"`:
+
+```
+for f in acc-001 acc-002 acc-003 acc-004 acc-005; do
+  node client/pouw.js inference demand --set $S2 --fixture $f --bounty-eth 0.002 --commit-after 900 --reveal-after 1800 --key-file $K/inf-demander.key $P --out $O2/demand-$f.json
+  node scripts/model-answer.js --provider ~/pouw-providers/model.json --published-set $O2/deploy/published-set.json --fixture $f --out-dir $O2
+  T=$(node -e 'console.log(require(process.argv[1]).tokenId)' $O2/demand-$f.json)
+  node client/pouw.js inference commit $T --published-set $O2/deploy/published-set.json --fixture $f --answer-file $O2/answer-$f.json --supply $O2/supply-$f.json \
+    --operator 4 --demander-operator 3 --envelope-out $O2/envelope-$f.json --key-file $K/inf-worker.key $P --out $O2/commit-$f.json
+done
+```
+
+`model-answer.js` prints C1 and C2 for each answer; an answer that is not one JSON object is
+written but cannot be committed, and that fixture is left to lapse.
+
+**Steps I2-4 to I2-6** are round I1's steps 5 to 8 with `$O2`, `$S2`, the five fixtures and the
+new manifest; a model answer that differs from the reference is refused on the record, and only
+the settled deliveries are confirmed.
+
+**Step I2-7. The model's ERC-8506 records.** With an execution file of kind `service-version`,
+its identity naming the provider and the model, its config `undeclared`:
+
+```
+cat > $O2/execution.json <<'EOF'
+{"kind": "service-version", "identity": {"provider": "<name>", "model": "<model>"}, "config": "undeclared"}
+EOF
+node scripts/erc8506-records.js --execution $O2/execution.json --settlement commit-reveal-verifier --out $O2/erc8506-records.json
+```
+
+| Condition | Expected |
+| --- | --- |
+| The new version | registered from epoch N2 on the module of round I1, the new set's root, nothing deployed |
+| The answers | five, each from the provider named in its supply file; C1 and C2 as printed |
+| The decisions | each delivery settled or refused on the record by the reference; none undecided |
+| The receipts | one per settled delivery, a whole task unit, the envelope stating an external service and the provider's reported generation |
+| The audit of the epoch | agrees with the ledger, complete, each path re-decided |
+| The records | two Units and a Grade for the model, validated against the pin |
+
+Acceptance 1 holds when at least one model delivery is settled and recorded and the audit is
+complete; how many of five settle is a fact about the model, recorded as it is.
