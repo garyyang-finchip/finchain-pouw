@@ -442,6 +442,14 @@ describe("g1.inference: an open way to put a model behind the worker (release 0.
     expect(seen[0].body.temperature).to.equal(0);
     expect(r1.usage).to.deep.equal({ inputTokens: 300, outputTokens: 60, cachedInputTokens: 100 });
     expect(r1.model).to.equal("m1-2026");
+    const ex = { ...cc, requestExtras: { reasoning_split: true, max_completion_tokens: 4000 } };
+    const r3 = await provider.infer(ex, spec, f.document, { fetchImpl: fake({ choices: [{ message: { content: answer }, finish_reason: "stop" }] }) });
+    expect(seen.at(-1).body.reasoning_split).to.equal(true);
+    expect(seen.at(-1).body.max_completion_tokens).to.equal(4000);
+    expect(seen.at(-1).body.model).to.equal("m1");
+    expect(r3.finishReason).to.equal("stop");
+    expect(() => provider.check({ ...cc, requestExtras: { model: "other" } })).to.throw("requestExtras may not set model");
+    expect(() => provider.check({ ...cc, requestExtras: [] })).to.throw("requestExtras is an object");
     expect(provider.costOf(cc, r1.usage).amount).to.be.closeTo(0.00042, 1e-12);
     expect(evaluateL101(spec, { delivered: r1.text, document: f.document, reference: f.reference }).verdict).to.equal("accepted");
     const r2 = await provider.infer({ ...cc, price: undefined }, spec, f.document, { fetchImpl: fake({ choices: [{ message: { content: "not json" } }] }) });

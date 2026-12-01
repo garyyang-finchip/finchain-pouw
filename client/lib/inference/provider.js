@@ -16,7 +16,11 @@ const KINDS = ["chat-completions", "stand-in"];
 const SCHEMA = "finchain-pouw.provider/1";
 
 /// Check a provider configuration: { schema, name, kind, endpoint?, model?, apiKeyEnv?,
-/// maxOutputTokens?, temperature?, price? { inputPerMillion, outputPerMillion, currency } }.
+/// maxOutputTokens?, temperature?, requestExtras?, price? { inputPerMillion, outputPerMillion, currency } }.
+/// `requestExtras` is an object of further request members a provider takes (a field for where its
+/// reasoning goes, another name for the output limit); they are sent as given, and may not replace
+/// the model, the messages or the stream setting.
+const RESERVED = ["model", "messages", "stream"];
 function check(config) {
   const problems = [];
   if (config?.schema !== SCHEMA) problems.push(`schema is ${config?.schema}, expected ${SCHEMA}`);
@@ -26,6 +30,10 @@ function check(config) {
     if (!/^https?:\/\//.test(config?.endpoint ?? "")) problems.push("endpoint is an http(s) URL");
     if (typeof config?.model !== "string" || !config.model) problems.push("model names the model as the provider knows it");
     if (config?.apiKeyEnv !== undefined && !/^[A-Z_][A-Z0-9_]*$/.test(config.apiKeyEnv)) problems.push("apiKeyEnv is the NAME of an environment variable, not a key");
+  }
+  if (config?.requestExtras !== undefined) {
+    if (config.requestExtras === null || typeof config.requestExtras !== "object" || Array.isArray(config.requestExtras)) problems.push("requestExtras is an object of request members");
+    else for (const k of RESERVED) if (k in config.requestExtras) problems.push(`requestExtras may not set ${k}`);
   }
   if (config?.apiKey !== undefined) problems.push("a key is never written in a configuration: name its environment variable in apiKeyEnv");
   if (problems.length) throw new Error(`provider ${config?.name ?? "?"}: ${problems.join("; ")}`);
@@ -48,20 +56,20 @@ async function infer(config, spec, document, { standInAnswer = null, fetchImpl =
   const started = Date.now();
   if (config.kind === "stand-in") {
     if (standInAnswer === null) throw new Error("the stand-in returns what its caller gives it; none was given");
-    return { text: standInAnswer, usage: { inputTokens: null, outputTokens: null, cachedInputTokens: null }, latencyMs: 0, model: "stand-in", standIn: true, inputHash: input.hash };
+    return { text: standInAnswer, finishReason: null, usage: { inputTokens: null, outputTokens: null, cachedInputTokens: null }, latencyMs: 0, model: "stand-in", standIn: true, inputHash: input.hash };
   }
   const key = keyOf(config);
   const signal = AbortSignal.timeout(timeoutMs);
   const res = await fetchImpl(config.endpoint.replace(/\/+$/, "") + "/chat/completions", {
     method: "POST", signal,
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
-    body: JSON.stringify({ model: config.model, messages: [{ role: "user", content: input.text }], temperature: config.temperature ?? 0, max_tokens: config.maxOutputTokens ?? 1024 }),
+    body: JSON.stringify({ temperature: config.temperature ?? 0, max_tokens: config.maxOutputTokens ?? 1024, ...(config.requestExtras ?? {}), model: config.model, messages: [{ role: "user", content: input.text }] }),
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`provider ${config.name}: HTTP ${res.status} ${body?.error?.message ?? ""}`.trim());
   const u = body?.usage ?? {};
   return {
-    text: body?.choices?.[0]?.message?.content ?? "", latencyMs: Date.now() - started, model: body?.model ?? config.model, standIn: false, inputHash: input.hash,
+    text: body?.choices?.[0]?.message?.content ?? "", finishReason: body?.choices?.[0]?.finish_reason ?? null, latencyMs: Date.now() - started, model: body?.model ?? config.model, standIn: false, inputHash: input.hash,
     usage: { inputTokens: u.prompt_tokens ?? null, outputTokens: u.completion_tokens ?? null, cachedInputTokens: u.prompt_tokens_details?.cached_tokens ?? null },
   };
 }

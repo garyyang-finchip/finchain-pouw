@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.1 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.2 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -131,6 +131,10 @@ set by name and SHA-256 only; `client/lib/inference/provider.js` and `scripts/mo
 the worker to any model through a small provider configuration (the chat-completions request
 shape, or the stand-in) and record runs side by side without ranking them. No contract is added
 or changed; nothing is sent on a public chain.
+
+Release 0.3.2 (2026-12-02) follows the first run of a hosted model (`docs/decisions.md` 32.4): a
+provider configuration may carry `requestExtras`, every answer keeps the provider's finish reason,
+and the run record keeps each delivered text.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:

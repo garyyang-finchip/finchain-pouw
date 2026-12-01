@@ -4,7 +4,8 @@
 // not a ranking: the record holds verdicts, reported usage, latency and the cost at a stated
 // price, side by side, and draws no conclusion. The stand-in answers with each fixture's
 // reference and is labelled; a development set's references are public, an acceptance set's are
-// the demander's, so a run on an acceptance set belongs to whoever holds it.
+// the demander's, so a run on an acceptance set belongs to whoever holds it. The record keeps each
+// delivered text and the provider's finish reason, so that a rejection can be read afterwards.
 "use strict";
 
 const fs = require("fs");
@@ -41,6 +42,7 @@ async function main() {
         fixture: f.id, contentKey: f.contentKey, error,
         verdict: verdict ? verdict.verdict : "not-delivered", reason: verdict?.reason ?? null, checks: verdict?.checks ?? null,
         usage: out ? { ...out.usage, origin: out.standIn ? "none: a stand-in" : `reported by ${cfg.name}` } : null,
+        finishReason: out?.finishReason ?? null, delivered: out?.text ?? null,
         latencyMs: out?.latencyMs ?? null, cost: out ? provider.costOf(cfg, out.usage) : null, model: out?.model ?? null,
       });
       console.error(`${cfg.name} ${f.id}: ${deliveries.at(-1).verdict}${error ? ` (${error})` : ""}`);
@@ -49,7 +51,7 @@ async function main() {
     runs.push({ provider: { name: cfg.name, kind: cfg.kind, model: cfg.model ?? null, endpointHost: cfg.endpoint ? new URL(cfg.endpoint).host : null, price: cfg.price ?? null }, standIn: cfg.kind === "stand-in", accepted, of: deliveries.length, deliveries });
   }
   const record = {
-    schema: "finchain-pouw.model-run/1", recordedAt: new Date().toISOString(), profile: "g1.inference", profileVersion: 1,
+    schema: "finchain-pouw.model-run/2", recordedAt: new Date().toISOString(), profile: "g1.inference", profileVersion: 1,
     specification: { instruction: spec.instructionHash, schema: spec.schemaHash }, set: { name: set.name, kind: set.kind, root: set.root, fixtures: set.fixtures.length },
     runs,
     reading: [

@@ -2856,3 +2856,20 @@ transaction on a public chain.
 | The tests | 214 pass: L100 and L101 new |
 | The rehearsal | 83 of 83, part 5 now deploying the profile with an admission and a funding, its plan holding no path |
 | The documents | no line over the width; no Chinese; no attribution |
+
+### 32.4 After the first run of a hosted model (release 0.3.2)
+
+The owner ran `model-run.js` on E06 with a hosted model through the chat-completions kind, on the
+development set: five of six accepted; the sixth, the memorandum with no payment and no issuer,
+rejected by C3 (the amount and the parties differ from the reference) after passing C1 and C2.
+That is the checks doing their work, not a defect. The run showed three things the opening
+needed, added in this release:
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| `requestExtras` in a provider configuration: further request members a provider takes (where its reasoning goes, another name for the output limit), sent as given; the model, the messages and the stream setting cannot be replaced through it | `client/lib/inference/provider.js` | L101 |
+| The provider's finish reason in every answer, so a truncated reply is told from a wrong one | `provider.js`, `model-run.js` | L101 |
+| The delivered text in the run record (`finchain-pouw.model-run/2`), so a rejection can be read afterwards | `scripts/model-run.js` | review |
+
+The model's identity, its price and the run record stay on the owner's host; nothing of the
+provider's account enters the repository. The tests: 214 pass.
