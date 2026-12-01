@@ -134,11 +134,17 @@ two phases before the work and one after it (release 0.2.7, P103):
 - the `review` phase, after the round's last epoch has ended: the same reads for the audit of
   what the round was - every epoch of the round ended at the block, the parties' admissions and
   operators as the policy's log had them for each epoch, the parameter values of each epoch, and
-  the tender where the round file or `--token-id` names it, now required to have been confirmed
-  to the ledger. What the escrow holds and whether recording is paused are reported and decide
-  nothing after the round. The hosted audit runs this phase before `verify` and `audit`
-  (`.github/workflows/ci.yml`, input `round_phase`); the `ready` phase would fail there by design,
-  since an epoch of the round has ended.
+  the round's completion on its tender: the worker's submission accepted, its bounty paid or
+  credited as the events of the accepting transaction say, and its receipt in the ledger (T7, T8),
+  each of which fails where it is not so - a tender with no submission of the worker, a pending or
+  rejected one, an acceptance not confirmed to the ledger (release 0.2.8, V027-02). The tender is
+  the one the round file fixes; `--token-id` may name it and no other, and names it only while
+  the file has not fixed one yet (V027-03); a review with no tender named fails (T0), since the
+  round's completion cannot be reviewed without it. What the escrow holds and whether recording
+  is paused are reported and decide nothing after the round. The hosted audit runs this phase
+  before `verify` and `audit` (`.github/workflows/ci.yml`, input `round_phase`); the `ready`
+  phase would fail there by design, since an epoch of the round has ended. The review is of the
+  round's state and completion; the receipts of the round's epochs are the audit's, which follows.
 
 Everything is read at one finalized block and the block's hash is asked for again after the last
 read. For an epoch that has begun the state is the state in force; for an epoch that has not, it
@@ -149,10 +155,13 @@ for it, the state during it. A run that sends checks the state again when it sen
 the moment before its first transaction - the party of record the round's for the step, the
 chain's epoch one of the round's (a tender step: the round not over), the parameter version in
 force the round's with every value, the party admitted and under the round's operator, the tender
-contract and the tender the round fixes - and a round file not filled in, or a constraint that does
-not hold, means nothing is sent; the run's record lists the constraints and names the round with
-the SHA-256 of its file (P103, `round.js sendGate`). The check and the transaction are two
-moments: the chain can change between them, and the contract decides the transaction. A state
+contract and the tender the round fixes - and a round file not filled in, a constraint that does
+not hold, and a constraint that could not be decided - a fact not given, a read the endpoint did
+not serve, the chain's epoch among them - each mean nothing is sent (release 0.2.8, V027-01: a
+read failure is not permission, and every constraint listed is required); the run's record lists
+the constraints and names the round with the SHA-256 of its file (P103, `round.js sendGate`). The
+check and the transaction are two moments: the chain can change between them, and the contract
+decides the transaction. A state
 that does not hold, a history that could not be replayed in full and a read the endpoint could not
 serve are reported apart (exit 2, 5 and 4). Its record carries the block, read once, as the permit
 check's does (`ledger-v2.md` 13.3).
@@ -171,22 +180,26 @@ submission whose hash matches the demander's committed answer, as in the busines
 produce. The operation package says which.
 
 Before release 0.2.6 the third party had no command for its side of a tender: `scripts/round.js`
-drove both sides for two wallets one operator holds. Release 0.2.6 adds both sides as commands of
-the client (`ledger-v2.md` 13.3): the demander's `pouw tender mint` and `fund`, the worker's
-`pouw tender submit`, the demander's `pouw tender accept`, and `pouw tender read` for anyone. Each
-step finds where the tender stands and sends nothing that is done, and only the worker's own
-submissions are ever looked at. What "done" is differs by step (release 0.2.7, P104): a mint is
-an operation of its own - when the key owns a tender under the label already nothing is sent, and
-the operator goes on from the run that minted it with `--resume` and that run's record or journal
-(the transaction looked up by its hash, its receipt and events read; a pending, unknown or failed
-transaction said apart), or mints another on purpose with `--new`; a deposit is done when this
-key's deposit of the amount is in the contract's events or the escrow holds it, and a complete
-tender, its bounty paid out, is not deposited into again because its escrow is low (`--add` is
-the explicit further deposit); a submission is done when the same result is pending or accepted,
-another result while one is pending or accepted is a conflict and refused, and after a rejection
-a new result is a new attempt (the same result again only with `--again`). Accepted and paid are
-two facts: `accept` and `read` say whether the bounty went to the worker's address or was credited
-in the contract because the address did not take it, from the events of the accepting transaction
+drove both sides for two wallets one operator holds. Release 0.2.6 adds both sides as commands
+of the client (`ledger-v2.md` 13.3): the demander's `pouw tender mint` and `fund`, the worker's
+`pouw tender submit`, the demander's `pouw tender accept`, and `pouw tender read` for anyone.
+Each step finds where the tender stands and sends nothing that is done, and only the worker's
+own submissions are ever looked at. What "done" is differs by step (release 0.2.7, P104): a mint
+is an operation of its own - when the key owns a tender under the label already nothing is sent,
+and the operator goes on from the run that minted it with `--resume` and that run's record or
+journal (the transaction looked up by its hash, its receipt and events read; a pending, unknown
+or failed transaction said apart; and the transaction shown to be the step it is said to be -
+sent by the key the record names, to the tender contract, calling the step's function, with the
+step's event by that sender, a mint's Transfer from the zero address - since a line saying
+`mint` is a claim and not a proof, release 0.2.8, V027-04), or mints another on purpose with
+`--new`; a deposit is done when this key's deposit of the amount is in the contract's events or
+the escrow holds it, and a complete tender, its bounty paid out, is not deposited into again
+because its escrow is low (`--add` is the explicit further deposit); a submission is done when
+the same result is pending or accepted, another result while one is pending or accepted is a
+conflict and refused, and after a rejection a new result is a new attempt (the same result again
+only with `--again`). Accepted and paid are two facts: `accept` and `read` say whether the
+bounty went to the worker's address or was credited in the contract because the address did not
+take it, from the events of the accepting transaction
 - never from the address's credit balance, which every acceptance credited to it shares. A test
 tender allows one completion, so a pending submission by a stranger holds its one slot until it is
 judged or released; the operation package has the demander reject such a submission before the

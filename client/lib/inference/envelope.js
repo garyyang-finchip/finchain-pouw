@@ -44,6 +44,7 @@ function build({
   if (!PAYMENT_STATES.includes(payment.bounty.state)) throw new Error(`payment.bounty.state is ${PAYMENT_STATES.join(", ")}`);
   for (const k of ["modelServiceFundedBy", "route"]) if (funding[k] === undefined) throw new Error(`funding.${k} is required`);
   if (!input || typeof input.template !== "string" || !/^0x[0-9a-f]{64}$/.test(input.hash ?? "")) throw new Error("input is the serialization the counter was given: its template name and the hash of its text (measure.inputSerialization)");
+  if (!measure.ALLOWED_SERIALIZATIONS.includes(input.template)) throw new Error(`the serialization ${input.template} is not one profile version 1 allows (${measure.ALLOWED_SERIALIZATIONS.join(", ")}): the envelope is not built`);
   if (outcome === "completed" && (!usage?.input_tokens || !Number.isInteger(usage.input_tokens.count))) throw new Error("a completed delivery's usage has input_tokens with its count");
   const { description, contentKey } = task.taskDescription(spec, document);
   const env = {
@@ -143,6 +144,7 @@ function checkEnvelope(env) {
   if (!/^[0-9a-f]{64}$/.test(r.sha256 ?? "")) note("domain.measurementRule.sha256", "the rule's content hash", r.sha256);
   const ser = env.specification?.inputSerialization ?? {};
   if (typeof ser.template !== "string" || !/^0x[0-9a-f]{64}$/.test(ser.hash ?? "")) note("specification.inputSerialization", "the serialization's name and the hash of its text", JSON.stringify(ser));
+  else if (!measure.ALLOWED_SERIALIZATIONS.includes(ser.template)) note("specification.inputSerialization.template", `one of ${measure.ALLOWED_SERIALIZATIONS.join(", ")}`, ser.template);
   if ((u.input_tokens?.counter?.standIn || env.supply?.form === "stand-in") && !(env.statements ?? []).some((s) => s.includes("stand-ins"))) note("statements", "the stand-in statement", "absent");
   if (env.verification?.verdict === "accepted" && !(env.verification.checks?.C1?.ok && env.verification.checks?.C2?.ok && env.verification.checks?.C3?.ok)) note("verification.verdict", "accepted only with C1, C2 and C3 ok", JSON.stringify(env.verification.checks));
   if (env.verification?.verdict !== "accepted" && env.verification?.reason === null && env.verification?.verdict !== "accepted-pending-reference") note("verification.reason", "a published reason for a rejection", "null");

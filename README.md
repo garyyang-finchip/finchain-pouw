@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.2.7 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.2.8 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -18,8 +18,8 @@ epochs worked through the delegates, sealed and audited at a finalized block, ea
 advisor technical acceptance on 2026-11-29, B1 to B8 (`docs/decisions.md` 26); the owner
 adopted it the same day (`docs/decisions.md` A89). Release 0.2.6 builds the tools of round R3 and
 the components of the first production increment that do not depend on the model, with the
-economic records; release 0.2.7 corrects them on the eight groups of the advisor's review of
-0.2.6; nothing is on chain, no model is connected (`docs/decisions.md` 28, 29).**
+economic records; releases 0.2.7 and 0.2.8 correct them on the advisor's reviews; nothing is on
+chain, no model is connected (`docs/decisions.md` 28 to 30).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -83,6 +83,24 @@ command its node's service is started with, the deployment sent by a reviewed sc
 of `--epoch`, and an epoch's close record written by the opening of the next. No contract,
 compiled interface or build changed; the release deploys, signs and sends nothing.
 
+Release 0.2.8 (2026-12-01) corrects release 0.2.7 on the ten boundaries the advisor's review of
+it left open, V027-01 to V027-10 (`docs/decisions.md` 30), and builds nothing else. The tools of
+round R3: every constraint of the gate is required, and one that could not be decided - the
+chain's epoch not read, a fact not given, a read the endpoint did not serve - refuses as one that
+fails; the review of a finished round requires the round's completion on the tender it fixes -
+the worker's submission accepted, paid or credited, and its receipt - and `--token-id` may name
+no other tender than the fixed one; a resumed tender step is shown to be the step it is said to
+be, by its sender, its call and its events. The production components: the identity of the task
+is a dimension of the recount that decides; `default/1` is the one input serialization of profile
+version 1, rebuilt by the recount and never taken from a text given; `localQualification` and
+`chainReceiptStatus` are two statuses, neither implying the other. The economic records: a
+missing figure reaches every subtotal with the known part named; one economic flow is counted
+once across records; the procurement's cash paid, credit owed and test payments are three
+figures; the money's source is judged before the demand's relation. One test row, L86, five rows
+extended; 19 changes that should break the tests, all killed; 72 rehearsal checks. No contract,
+compiled interface or build changes; the release deploys, signs and sends nothing. The module of
+the first increment (P101) is release 0.2.9.
+
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
 every step that sends under `--round` is held to the round at the moment before its first
@@ -104,8 +122,7 @@ apart, nothing derived from a missing or unconverted figure, the entity's own de
 denominator (P107). Eight tests, the rows L78 to L85, each the advisor's case written as a
 regression; five rows rewritten; 32 changes that should break the tests, all killed; the rehearsal
 gains a part that runs the R3 tools at the command line, 72 checks. No contract, compiled
-interface or build changes; the release deploys, signs and sends nothing. The module of the first
-increment (P101) is release 0.2.8.
+interface or build changes; the release deploys, signs and sends nothing.
 
 Release 0.2.6 (2026-11-30) builds, in three groups that are reviewed apart (`docs/decisions.md`
 28). The tools of round R3: a round file (`deployments/finchain-sepolia-r3.round.json`, schema

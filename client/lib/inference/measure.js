@@ -51,6 +51,7 @@ function loadRule(file = RULE_FILE) {
   if (r.schema !== "finchain-pouw.measurement-rule/1") throw new Error(`${file}: schema is ${r.schema}`);
   for (const k of RULE_MEMBERS) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${file}: ${k} is a non-negative integer`);
   if (r.weightScale === 0) throw new Error(`${file}: weightScale is zero`);
+  if (!Array.isArray(r.inputSerializations) || r.inputSerializations.join() !== ALLOWED_SERIALIZATIONS.join()) throw new Error(`${file}: inputSerializations names the serializations this client implements (${ALLOWED_SERIALIZATIONS.join(", ")})`);
   return r;
 }
 
@@ -60,18 +61,19 @@ function loadRule(file = RULE_FILE) {
 const ruleHash = (rule) => sha256(canonicalize({ schema: rule.schema, version: rule.version, ...Object.fromEntries(RULE_MEMBERS.map((k) => [k, rule[k]])) }));
 const ruleIdentity = (rule) => ({ schema: rule.schema, version: rule.version, sha256: ruleHash(rule) });
 
-/// The input as the counter is given it (production-service.md 5): without a template, the
-/// instruction, the schema's text as published and the document, each on its own line, in that
-/// order - serialization default/1. A template is another serialization with its own identity;
-/// whichever is used, the envelope commits to the serialization's name and to the hash of the
-/// text, so that a recount counts that text and no other.
+/// The input as the counter is given it (production-service.md 5): the instruction, the schema's
+/// text as published and the document, each on its own line, in that order - serialization
+/// default/1, the one serialization profile version 1 allows (measurement.json
+/// inputSerializations; V027-06). The envelope commits to the serialization's name and to the
+/// hash of the text, so that a recount rebuilds that text from the specification and the document
+/// and counts it and no other; a serialization the profile does not allow is not an input of the
+/// profile, whatever text and hash are offered for it. Another serialization is another profile
+/// version, never a parameter of a delivery.
 const DEFAULT_SERIALIZATION = "default/1";
-function inputSerialization(spec, document, template = null) {
-  if (template !== null) {
-    if (typeof template.id !== "string" || typeof template.render !== "function") throw new Error("a template has an id and render(spec, document)");
-    const text = template.render(spec, document);
-    return { template: template.id, text, hash: keccak(text) };
-  }
+const ALLOWED_SERIALIZATIONS = Object.freeze([DEFAULT_SERIALIZATION]);
+function inputSerialization(spec, document, serialization = DEFAULT_SERIALIZATION) {
+  if (!ALLOWED_SERIALIZATIONS.includes(serialization)) throw new Error(`the serialization ${serialization} is not one profile version 1 allows (${ALLOWED_SERIALIZATIONS.join(", ")})`);
+  if (typeof document !== "string") throw new Error("the document is a text");
   const text = `${spec.instruction}\n${JSON.stringify(spec.schema)}\n${document}`;
   return { template: DEFAULT_SERIALIZATION, text, hash: keccak(text) };
 }
@@ -107,4 +109,4 @@ function usage(rule, publicCounter, { inputText, canonicalText, cachedInputToken
   };
 }
 
-module.exports = { RULE_FILE, RULE_MEMBERS, DEFAULT_SERIALIZATION, ORIGINS, counter, standInCounter, reported, loadRule, ruleHash, ruleIdentity, inputSerialization, units, usage };
+module.exports = { RULE_FILE, RULE_MEMBERS, DEFAULT_SERIALIZATION, ALLOWED_SERIALIZATIONS, ORIGINS, counter, standInCounter, reported, loadRule, ruleHash, ruleIdentity, inputSerialization, units, usage };

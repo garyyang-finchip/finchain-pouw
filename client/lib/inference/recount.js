@@ -2,12 +2,15 @@
 // hashes up to the commitment, the counts that can be counted again, the published checks, the
 // membership of the fixture and whether its content key was counted before. It re-decides a
 // delivery; the audit re-decides the ledger; neither is execution evidence. Version 2 (0.2.7,
-// V026-05) answers each question on its own and lets none stand for another: the envelope's
-// consistency, its binding to the rule, the evaluator, the limits, the counter and the input
-// serialization the recount uses, the membership of the committed set, the quality under the
-// published checks, the metering counted again, the counting once, and the receipt on chain - and
-// says qualified only when every one of them is decided and holds. A question that could not be
-// decided withholds the qualification and is named; it never becomes a yes.
+// V026-05; corrected 0.2.8, V027-05 to 07) answers each question on its own and lets none stand
+// for another: the envelope's consistency, the identity of the task - the content given is the
+// task the envelope names - its binding to the rule, the evaluator, the limits, the counter and
+// the input serialization the profile allows, the membership of the committed set, the quality
+// under the published checks, the metering counted again, the counting once. Its local
+// qualification is yes only when every one of them is decided and holds; a question that could
+// not be decided withholds it and is named, and never becomes a yes. What the ledger did with the
+// delivery - the receipt on chain - is a status of its own, reported apart and never implied by
+// the local qualification, nor the other way round.
 "use strict";
 
 const task = require("./task");
@@ -30,7 +33,8 @@ const SCHEMA = "finchain-pouw.recount/2";
 ///                   them, or null: the counting once is not decided
 ///   receipt       - what the audit read of the ledger's acceptance of this work, or null: not
 ///                   verified here (the on-chain production module is not delivered)
-/// Returns the record: every dimension with its verdict, the findings, and the qualification.
+/// Returns the record: every dimension with its verdict, the findings, the local qualification,
+/// and the chain receipt status apart.
 function recount({ envelope, content = {}, spec, rule, set = null, counters = {}, countedBefore = null, retired = new Set(), receipt = null }) {
   const findings = [];
   const note = (what, stated, recomputed) => findings.push({ what, stated: String(stated), recomputed: String(recomputed) });
@@ -61,37 +65,36 @@ function recount({ envelope, content = {}, spec, rule, set = null, counters = {}
   const counter = named ? counters[`${named.name}@${named.revision}`] ?? null : null;
   // a counter the recount does not have is a count it cannot make again (undecided), not a mismatch
   bound("counter", named ? `${named.name}@${named.revision}` : "none named", counter ? `${counter.name}@${counter.revision}` : "not available to this recount", named === null ? false : counter !== null ? true : null);
-  // the input serialization: the name the envelope commits to, and the text whose hash it commits to
+  // the input serialization: one the profile allows, rebuilt by the recount from the
+  // specification and the document, and its hash the one the envelope commits to. A text handed to
+  // the recount is never what is counted (V027-06): the recount makes the text itself, and a
+  // serialization the profile does not allow is not an input of the profile, whatever text and
+  // hash are offered for it
   const ser = envelope.specification?.inputSerialization ?? {};
   let inputText = null;
   let ignoredInput = null;
-  if (typeof content.document === "string") {
-    if (ser.template === measure.DEFAULT_SERIALIZATION) {
-      const local = measure.inputSerialization(spec, content.document);
-      // a text handed to the recount that is not the committed serialization is not counted: the
-      // recount makes the default serialization itself and counts that
-      if (content.inputText !== undefined && content.inputText !== null && task.keccak(content.inputText) !== ser.hash) ignoredInput = { hash: task.keccak(content.inputText), bytes: Buffer.byteLength(content.inputText, "utf8"), reason: `not the committed serialization ${ser.template} ${ser.hash}; the committed text was counted instead` };
-      inputText = local.hash === ser.hash ? local.text : null;
-      bound("input serialization", `${ser.template} ${ser.hash}`, `${local.template} ${local.hash}`, local.hash === ser.hash);
-    } else if (content.inputText !== undefined && content.inputText !== null) {
-      const h = task.keccak(content.inputText);
-      inputText = h === ser.hash ? content.inputText : null;
-      bound("input serialization", `${ser.template} ${ser.hash}`, `${ser.template} ${h} (the text given)`, h === ser.hash);
-    } else {
-      bound("input serialization", `${ser.template} ${ser.hash}`, "no text given for a serialization that is not the default", null);
-    }
-  } else bound("input serialization", `${ser.template} ${ser.hash}`, "no document", null);
+  if (content.inputText !== undefined && content.inputText !== null) ignoredInput = { hash: task.keccak(content.inputText), bytes: Buffer.byteLength(content.inputText, "utf8"), reason: "a text given to the recount is not counted: the committed serialization is rebuilt from the specification and the document" };
+  if (!measure.ALLOWED_SERIALIZATIONS.includes(ser.template)) bound("input serialization", `${ser.template} ${ser.hash}`, `not one profile version 1 allows (${measure.ALLOWED_SERIALIZATIONS.join(", ")})`, false);
+  else if (typeof content.document === "string") {
+    const local = measure.inputSerialization(spec, content.document, ser.template);
+    inputText = local.hash === ser.hash ? local.text : null;
+    bound("input serialization", `${ser.template} ${ser.hash}`, `${local.template} ${local.hash} (rebuilt)`, local.hash === ser.hash);
+  } else bound("input serialization", `${ser.template} ${ser.hash}`, "no document to rebuild it from", null);
   const bindingOk = bind.every((b) => b.ok === true);
   dim.binding = { verdict: bindingOk ? "bound" : bind.some((b) => b.ok === false) ? "mismatch" : "undecided", checks: bind };
   for (const b of bind) if (b.ok === false) note(`binding: ${b.what}`, b.stated, b.recount);
   if (!bindingOk) undecided.push(...bind.filter((b) => b.ok !== true).map((b) => `binding: ${b.what}`));
 
-  // 3. the task from the content: the same key the envelope names
-  if (typeof content.document !== "string") undecided.push("document");
-  else {
+  // 3. the task: the content given is the task the envelope names - the same content key and the
+  // same task description from the document - and a difference decides (V027-05): a recount of
+  // another document is a recount of another task, whatever it finds
+  if (typeof content.document !== "string") { undecided.push("document"); dim.task = { verdict: "undecided", reason: "no document" }; } else {
     const { description, contentKey } = task.taskDescription(spec, content.document);
-    if (contentKey !== envelope.work.contentKey) note("contentKey from the document", envelope.work.contentKey, contentKey);
-    for (const k of ["instruction", "schema", "document"]) if (description[k] !== envelope.specification?.taskDescription?.[k]) note(`taskDescription.${k}`, envelope.specification?.taskDescription?.[k], description[k]);
+    const sameKey = contentKey === envelope.work.contentKey;
+    if (!sameKey) note("contentKey from the document", envelope.work.contentKey, contentKey);
+    let sameDescription = true;
+    for (const k of ["instruction", "schema", "document"]) if (description[k] !== envelope.specification?.taskDescription?.[k]) { sameDescription = false; note(`taskDescription.${k}`, envelope.specification?.taskDescription?.[k], description[k]); }
+    dim.task = { verdict: sameKey && sameDescription ? "same" : "differs", contentKey: envelope.work.contentKey, fromDocument: contentKey };
   }
 
   // 4. membership of the committed set, and the reference's commitment
@@ -145,29 +148,32 @@ function recount({ envelope, content = {}, spec, rule, set = null, counters = {}
   else if (member === null) { dim.counting = { verdict: "undecided", reason: "membership not decided" }; }
   else dim.counting = { verdict: "counts", reason: null };
 
-  // 8. the receipt on chain: what the audit read, or not verified here
-  dim.receipt = receipt === null
+  // 8. the units, and the local qualification: every dimension decided and holding, or no
+  const accepted = dim.quality.verdict === "accepted";
+  // the units are the rule's: computed only under the rule the envelope was made under (bound), of
+  // the task the envelope names (same), and only when the delivery was accepted, its counts made
+  // again and its counting once decided. A recount of other content keeps its diagnostic values
+  // in the dimensions and yields no units of the task
+  const complete = dim.binding.verdict === "bound" && dim.task.verdict === "same" && accepted && dim.metering.verdict === "recounted" && dim.counting.verdict === "counts";
+  const units = complete ? measure.units(rule, { inputTokens: counts.input_tokens, canonicalDeliveryTokens: counts.canonical_delivery_tokens ?? 0, accepted: true, counts: true }) : null;
+  const holds = { integrity: dim.integrity.verdict === "consistent", task: dim.task.verdict === "same", binding: dim.binding.verdict === "bound", membership: dim.membership.verdict === "member", quality: accepted, metering: dim.metering.verdict === "recounted", counting: dim.counting.verdict === "counts" };
+  const decidedNo = Object.entries(holds).filter(([k, ok]) => !ok && !["undecided", "pending-reference"].includes(dim[k].verdict)).map(([k]) => k);
+  const notDecided = Object.entries(dim).filter(([, d]) => ["undecided", "pending-reference"].includes(d.verdict)).map(([k]) => k);
+  const localQualification = decidedNo.length > 0 ? "not qualified" : notDecided.length > 0 ? "withheld" : "qualified";
+  // 9. the receipt on chain: a status of its own, what the audit read or not verified here; it is
+  // not a dimension of the local qualification and the local qualification says nothing about it
+  const chainReceiptStatus = receipt === null
     ? { verdict: "not-verified", statement: "this recount did not read the ledger: whether the delivery was accepted and recorded on chain is not decided here, and nothing in this record says it was" }
     : { verdict: receipt.verdict ?? "read", ...receipt };
-
-  // 9. the units, and the qualification: every dimension decided and holding, or no
-  const accepted = dim.quality.verdict === "accepted";
-  // the units are the rule's: computed only under the rule the envelope was made under (bound), and
-  // only when the delivery was accepted, its counts made again and its counting once decided
-  const units = dim.binding.verdict === "bound" && accepted && dim.metering.verdict === "recounted" && dim.counting.verdict === "counts"
-    ? measure.units(rule, { inputTokens: counts.input_tokens, canonicalDeliveryTokens: counts.canonical_delivery_tokens ?? 0, accepted: true, counts: true }) : null;
-  const holds = { integrity: dim.integrity.verdict === "consistent", binding: dim.binding.verdict === "bound", membership: dim.membership.verdict === "member", quality: accepted, metering: dim.metering.verdict === "recounted", counting: dim.counting.verdict === "counts" };
-  const decidedNo = Object.entries(holds).filter(([k, ok]) => !ok && !["undecided", "pending-reference", "not-verified"].includes(dim[k].verdict)).map(([k]) => k);
-  const notDecided = Object.entries(dim).filter(([k, d]) => k !== "receipt" && ["undecided", "pending-reference"].includes(d.verdict)).map(([k]) => k);
-  const qualification = decidedNo.length > 0 ? "not qualified" : notDecided.length > 0 ? "withheld" : "qualified";
   return {
     schema: SCHEMA, envelopeHash: envelope.envelopeHash, contentKey: envelope.work?.contentKey ?? null,
-    dimensions: dim, findings, undecided, units, qualification,
-    because: qualification === "qualified" ? "every dimension decided and holding; the receipt on chain apart, as its own verdict says" : qualification === "not qualified" ? `decided against in ${decidedNo.join(", ")}` : `not decided: ${notDecided.join(", ")} (${undecided.join("; ")})`,
+    dimensions: dim, findings, undecided, units, localQualification, chainReceiptStatus,
+    because: localQualification === "qualified" ? "every dimension decided and holding" : localQualification === "not qualified" ? `decided against in ${decidedNo.join(", ")}` : `not decided: ${notDecided.join(", ")} (${undecided.join("; ")})`,
     reading: [
       "The recount re-decides one delivery from the chain's commitments and the content: it is not the audit of the ledger, and it is not execution evidence.",
-      "Each dimension is decided on its own - the envelope's consistency, its binding to the rule, the evaluator, the limits, the counter and the input serialization this recount used (by content, not by name), the membership of the committed set, the quality under the published checks, the metering counted again on the committed input text, the counting once from the history the audit read, and the receipt on chain - and none stands for another. qualified means every one of them was decided and holds; withheld means one was not decided, and names it; not qualified means one was decided against.",
-      "A count made again is made with the counter the envelope names on the text whose hash the envelope committed to; a text given to the recount that is not that one is not counted. A count the public counter cannot make - the provider's report - is not recounted and is held as declared.",
+      "Each dimension is decided on its own - the envelope's consistency, the identity of the task (the content given is the task the envelope names), its binding to the rule, the evaluator, the limits, the counter and the input serialization the profile allows (by content, not by name), the membership of the committed set, the quality under the published checks, the metering counted again on the rebuilt input text, and the counting once from the history the audit read - and none stands for another. localQualification qualified means every one of them was decided and holds; withheld means one was not decided, and names it; not qualified means one was decided against.",
+      "chainReceiptStatus is what the ledger did with the delivery, as the audit read it, or not-verified where this recount did not read the ledger. It is not a dimension of the local qualification: a delivery qualified here may have no receipt, and a receipt on chain does not make a delivery qualified here.",
+      "A count made again is made with the counter the envelope names on the serialization the profile allows, rebuilt from the specification and the document; a text given to the recount is never what is counted. A count the public counter cannot make - the provider's report - is not recounted and is held as declared.",
       "An envelope that agrees with itself shows that it was made under some rule; the binding shows whether that rule is the one this recount holds, and an envelope's own statement of its rule is bound by the rule's content hash, not its name.",
       ...(counts?.counter.standIn ? [measure.standInCounter.statement] : []),
     ],

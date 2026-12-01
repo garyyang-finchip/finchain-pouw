@@ -546,14 +546,17 @@ async function tender(opts) {
     if (step === "mint") must("demander");
     if (step === "submit") must("worker");
     const contract = t2.contractOf(ctx, common.tenderContract);
-    let epoch = null;
-    try { epoch = await ctx.policy.currentEpoch(); } catch { epoch = null; }
-    const facts = { sender: signer.address, epoch, tenderContract: contract.target };
+    // the chain's epoch is a required fact: when it cannot be read the gate records why and refuses
+    const facts = { sender: signer.address, epoch: null, tenderContract: contract.target };
+    try { facts.epoch = await ctx.policy.currentEpoch(); } catch (e) { facts.epochError = e.shortMessage ?? e.message; }
     if (step === "mint") Object.assign(facts, { bounty: given.bounty, acceptanceAuthority: authority });
     else facts.tokenId = given.tokenId;
     if (step === "accept") {
       facts.submissionId = given.submissionId;
-      try { facts.fulfiller = (await contract.submissionOf(given.tokenId, given.submissionId)).fulfiller; } catch { facts.fulfiller = null; }
+      try {
+        const f = (await contract.submissionOf(given.tokenId, given.submissionId)).fulfiller;
+        facts.fulfiller = f === ethers.ZeroAddress ? null : f;
+      } catch { facts.fulfiller = undefined; }
     }
     roundConstraints = await gateOf(ctx, `tender-${step}`)(facts);
   }

@@ -80,10 +80,13 @@
           "revenueUnattributed",
           "internalTransfers",
           "testPayments",
+          "creditOutstanding",
           "fullCost",
           "costByKind",
+          "costByKindCoverage",
           "costCoverage",
           "internalCostsOffset",
+          "linkedToProcurement",
           "retryAndFailureCost",
           "fullCostPerQualifiedDelivery",
           "serviceOperatingBalance",
@@ -130,7 +133,11 @@
             "required": [
               "records",
               "settled",
+              "test",
               "cost",
+              "cashPaid",
+              "creditOwed",
+              "testPayments",
               "commitments",
               "qualifiedBought"
             ],
@@ -141,10 +148,121 @@
               "settled": {
                 "type": "integer"
               },
+              "test": {
+                "type": "integer"
+              },
               "qualifiedBought": {
                 "type": "integer"
               },
               "cost": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "cashPaid": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "creditOwed": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "testPayments": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
@@ -207,7 +325,128 @@
                   }
                 }
               }
-            }
+            },
+            "description": "what the entity bought as demander: cost = cash paid + credit owed over settled, non-test records; test payments apart; commitments the bounties not yet paid"
+          },
+          "costByKindCoverage": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "complete",
+                "known",
+                "unconverted"
+              ],
+              "properties": {
+                "complete": {
+                  "type": "boolean"
+                },
+                "known": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "amount",
+                    "currency",
+                    "source"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "enum": [
+                        "estimate",
+                        "declared",
+                        "billed",
+                        "onchain",
+                        "missing"
+                      ]
+                    },
+                    "ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "unconverted": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": "the kinds whose subtotal is missing, with the part known and the currencies not converted"
+          },
+          "linkedToProcurement": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "purchaseRef",
+                "requestId"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "amount",
+                    "currency",
+                    "source"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "enum": [
+                        "estimate",
+                        "declared",
+                        "billed",
+                        "onchain",
+                        "missing"
+                      ]
+                    },
+                    "ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "purchaseRef": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                },
+                "procurement": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cost lines that name a procurement record of the entity: that procurement, counted once, and no second cost"
           }
         }
       }
@@ -220,11 +459,14 @@
         "revenueUnattributed",
         "internalTransfers",
         "testPayments",
+        "creditOutstanding",
         "revenueByPayerOperator",
         "fullCost",
         "costByKind",
+        "costByKindCoverage",
         "costCoverage",
         "internalCostsOffset",
+        "linkedToProcurement",
         "procurement",
         "serviceOperatingProfit"
       ],
@@ -592,7 +834,11 @@
           "required": [
             "records",
             "settled",
+            "test",
             "cost",
+            "cashPaid",
+            "creditOwed",
+            "testPayments",
             "commitments",
             "qualifiedBought"
           ],
@@ -603,10 +849,121 @@
             "settled": {
               "type": "integer"
             },
+            "test": {
+              "type": "integer"
+            },
             "qualifiedBought": {
               "type": "integer"
             },
             "cost": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "currency",
+                "source"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^-?\\d+(\\.\\d+)?$"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "estimate",
+                    "declared",
+                    "billed",
+                    "onchain",
+                    "missing"
+                  ]
+                },
+                "ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "cashPaid": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "currency",
+                "source"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^-?\\d+(\\.\\d+)?$"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "estimate",
+                    "declared",
+                    "billed",
+                    "onchain",
+                    "missing"
+                  ]
+                },
+                "ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "creditOwed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "currency",
+                "source"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^-?\\d+(\\.\\d+)?$"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "estimate",
+                    "declared",
+                    "billed",
+                    "onchain",
+                    "missing"
+                  ]
+                },
+                "ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "testPayments": {
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -669,7 +1026,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "what the entity bought as demander: cost = cash paid + credit owed over settled, non-test records; test payments apart; commitments the bounties not yet paid"
         },
         "serviceOperatingProfit": {
           "type": "object",
@@ -706,9 +1064,165 @@
               ]
             }
           }
+        },
+        "creditOutstanding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "estimate",
+                "declared",
+                "billed",
+                "onchain",
+                "missing"
+              ]
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "costByKindCoverage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "complete",
+              "known",
+              "unconverted"
+            ],
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "known": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "unconverted": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "description": "the kinds whose subtotal is missing, with the part known and the currencies not converted"
+        },
+        "linkedToProcurement": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "purchaseRef",
+              "requestId"
+            ],
+            "properties": {
+              "amount": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "source"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "estimate",
+                      "declared",
+                      "billed",
+                      "onchain",
+                      "missing"
+                    ]
+                  },
+                  "ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "purchaseRef": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "procurement": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "cost lines that name a procurement record of the entity: that procurement, counted once, and no second cost"
         }
       },
-      "description": "revenueIndependent: demander and payer known, neither the entity's, not related; revenueRelated: related as the ledger says; revenueUnattributed: demander's or payer's operator not known; internalTransfers: paid by the entity's own address; testPayments: flagged test payments, never revenue"
+      "description": "revenueIndependent: demander and payer known, neither the entity's, not related, earned = cash + credit; revenueRelated: the demander the entity's or related, paid by an outside address; revenueUnattributed: demander's or payer's operator not known; internalTransfers: payer and recipient both the entity's; testPayments: flagged test payments, never revenue; creditOutstanding: the credit part of what was earned, owed in the contract"
     },
     "contributionLedger": {
       "type": "object",

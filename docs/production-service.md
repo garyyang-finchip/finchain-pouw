@@ -9,22 +9,22 @@ decisions for the first one, as the owner adopted them on the advisor's recommen
 
 Nothing here changes round R2. What section 7 asks of the ledger - the fields of a receipt, the
 two reasons and the one counting of a content key - is built in ledger v2, deployed on Finchain
-Sepolia for round R2b (`ledger-v2.md`). Of the profile, the off-chain first version is built: the
-specification files, the development fixture set, the evaluator, the measurement, the envelope
-and the recount (release 0.2.6, `specs/g1.inference/1/`, `client/lib/inference/`), corrected after
-the advisor's review (release 0.2.7, `decisions.md` 29); its module on chain, its adapter and the
-qualified acceptance path are not built (release 0.2.8, P101), and no delivery has been recorded
-under the profile. The review of v0.1.4
-required corrections before this plan can serve as an implementation specification: to the
-measurement (section 5), to deduplication (section 7), to the scope of the first increment
-(sections 10 and 11), to what is said of an agent that buys (section 8), and to the way ERC-8506
-is cited (section 4.2). The review of v0.1.5 asked that two things be written exactly: what a
-content key is made of, and which confirmation takes the one counting of a task unit (sections
-4.1 and 7). They are applied here. On the questions this plan raises (Q17 to Q21, Q25, Q27, Q29)
-the owner adopted the advisor's recommendations on 2026-11-24 (`decisions.md` A70, and 12.2):
-the choices those questions put up - P54, P55, P58 and P59 among them - are approved as design,
-with the conditions that the recommendations name. What the plan adds in carrying them out is
-this repository's, and is reviewed with the implementation. Where this plan and
+Sepolia for round R2b (`ledger-v2.md`). Of the profile, the off-chain first version is built:
+the specification files, the development fixture set, the evaluator, the measurement, the
+envelope and the recount (release 0.2.6, `specs/g1.inference/1/`, `client/lib/inference/`),
+corrected after the advisor's reviews (releases 0.2.7 and 0.2.8, `decisions.md` 29, 30); its
+module on chain, its adapter and the qualified acceptance path are not built (release 0.2.9,
+P101), and no delivery has been recorded under the profile. The review of v0.1.4 required
+corrections before this plan can serve as an implementation specification: to the measurement
+(section 5), to deduplication (section 7), to the scope of the first increment (sections 10 and
+11), to what is said of an agent that buys (section 8), and to the way ERC-8506 is cited
+(section 4.2). The review of v0.1.5 asked that two things be written exactly: what a content key
+is made of, and which confirmation takes the one counting of a task unit (sections 4.1 and 7).
+They are applied here. On the questions this plan raises (Q17 to Q21, Q25, Q27, Q29) the owner
+adopted the advisor's recommendations on 2026-11-24 (`decisions.md` A70, and 12.2): the choices
+those questions put up - P54, P55, P58 and P59 among them - are approved as design, with the
+conditions that the recommendations name. What the plan adds in carrying them out is this
+repository's, and is reviewed with the implementation. Where this plan and
 `genesis-mining-mvp.md` 14 differ, that section governs. Where the text says "is", read "is to
 be".
 
@@ -235,11 +235,11 @@ version of the specification of this profile, and never silently. When the incre
 four schema files are copied here byte for byte with a notice, as the ERC-8414 contracts are
 (P31). Nothing in ERC-8506 and nothing in FOGA has to change.
 
-Status at release 0.2.7: the four schema files are not yet copied into this repository, no record
+Status at release 0.2.8: the four schema files are not yet copied into this repository, no record
 of this repository has been validated against them, and the mapping of section 4.1's envelope to
 a Unit, a Grade, a Source and a Receipt of the standard is not written. The envelope of this
 repository (`finchain-pouw.envelope/2`) is a record of its own and is not a record of ERC-8506.
-The copy, the validation and the mapping are delivered with the module (release 0.2.8).
+The copy, the validation and the mapping are delivered with the module (release 0.2.9).
 
 The dependency is a light one and is kept so (A67). The pin names the owner's repository and a
 commit; it does not name the EIP repository, and nothing here depends on the standard's status or
@@ -389,17 +389,26 @@ Verification that is paid for is a later work role with its own assignment, iden
 budget (`genesis-mining-mvp.md` 14.5, 13.1). In the first increment the recount is run by a
 machine that is not the operator's, for no reward, as the audit of round R2 is.
 
-The recount's record (`finchain-pouw.recount/2`, release 0.2.7) answers each question on its own
-and lets none stand for another: the envelope's consistency with itself; its binding to the rule,
-the evaluator, the limits, the counter and the input serialization the recount uses, by content
-(an envelope that agrees with itself shows only that it was made under some rule); the membership
-of the committed fixture set; the quality under the published checks; the metering counted again
-on the committed input text with the counter named; the counting once, from the history of
-content keys the audit read; and the receipt on chain, which this recount does not read and says
-it does not. The delivery is `qualified` only when every dimension was decided and holds;
-`withheld` when one was not decided, naming it - no fixture set given, no history given, the
-counter not at hand, the content not obtained, the reference not revealed; `not qualified` when
-one was decided against. A dimension not decided never becomes a yes.
+The recount's record (`finchain-pouw.recount/2`, release 0.2.7, corrected in 0.2.8) answers
+each question on its own and lets none stand for another: the envelope's consistency with itself;
+the identity of the task - the content given is the task the envelope names, by its content key
+and its task description, and a recount of another document is a recount of another task,
+whatever it finds; its binding to the rule, the evaluator, the limits, the counter and the input
+serialization, by content (an envelope that agrees with itself shows only that it was made under
+some rule); the membership of the committed fixture set; the quality under the published checks;
+the metering counted again with the counter named, on the input serialization the profile allows,
+rebuilt by the recount from the specification and the document - a text handed to the recount is
+never what is counted, and a serialization the profile does not allow is not an input of the
+profile, whatever text and hash are offered for it (profile version 1 allows `default/1` alone);
+and the counting once, from the history of content keys the audit read. The delivery's
+`localQualification` is `qualified` only when every dimension was decided and holds; `withheld`
+when one was not decided, naming it - no fixture set given, no history given, the counter not at
+hand, the content not obtained, the reference not revealed; `not qualified` when one was decided
+against. A dimension not decided never becomes a yes, and no units are awarded unless every
+dimension holds. What the ledger did with the delivery is `chainReceiptStatus`, reported apart:
+what the audit read of the receipt, or `not-verified` where the recount did not read the ledger
+(it does not, in this increment). The two say nothing about each other: a delivery qualified here
+may have no receipt, and a receipt on chain does not make a delivery qualified here.
 
 ## 7. The contribution record, task units and duplicates
 

@@ -2668,3 +2668,71 @@ audit, adapter, reference parties and rehearsal, which needs no third party and 
 In parallel: the model comparison; the second increment's design; the A and B frameworks;
 Finchain's M5 document alignment. The operation package of round R3 when its third party is known
 and these corrections are reviewed.
+
+## 30. The corrections of the advisor's review of 0.2.7 (release 0.2.8)
+
+### 30.1 What this revision is
+
+The advisor reviewed revision 0.2.7 on 2026-12-01: the delivery's consistency passed - main
+4a6c03a byte for byte the baseline e80b65f plus the delta, 197 tests, the rehearsal's 72 checks
+with the new part 4, the build and the compiled interfaces reproduced, the 115 source hashes of
+the record matching - and of the eight groups of the review of 0.2.6, V026-04 and V026-06 were
+closed within their scope and six were closed in part, each with a reproducible boundary case
+left, ten in all, numbered V027-01 to V027-10 in the advisor's package. The owner adopted the
+review and its order on 2026-12-01: the four boundaries of the R3 tools first, the production
+qualification and the economic figures next, the manual's six points in parallel with the model
+comparison. This release is those corrections and nothing else; the on-chain module of the first
+increment (P101) moves to release 0.2.9. No contract, no build and no frozen interface changes;
+no receipt and no sealed evidence is touched. The changes that should break the tests of 0.2.7
+(M214 to M245) were not run by the advisor independently and remain the executor's evidence, as
+the advisor noted; the same holds of M246 to M265 below.
+
+| Group | Boundary left on 0.2.7, as the advisor observed it | Corrected as | Evidence |
+| --- | --- | --- | --- |
+| V027-01 (of V026-01) | with the chain in epoch 1 and a round of epoch 0 alone, `tender fund` was refused when the epoch was read - and when `currentEpoch()` alone failed, S3 was recorded as not decided, the gate said ok, the client exited 0 and sent the deposit | every constraint of the gate is required: one that does not hold and one that could not be decided - the epoch not read, a fact not given, a read the endpoint did not serve - each refuse, and the record names the read that failed; the client passes a read failure to the gate instead of a null | L78: the gate with a null epoch, a missing fact and a failing read; the real client against an endpoint that serves everything but `currentEpoch`, exit 1, nonce unchanged |
+| V027-02 (of V026-02) | a tender of the round's static form with no escrow, no submission, no completion and no receipt passed the review (T7 and T8 were not entered when the worker had no submission) | in the review T7 requires the worker's submission accepted and its bounty paid or credited by the events of the accepting transaction, and T8 its receipt in the ledger; no submission, a pending or rejected one, and no receipt each fail; a review with no tender named fails T0 | L79: an empty tender, a pending submission, no tender |
+| V027-03 (of V026-02) | the round fixed tender 2, whose owner had changed, and the review failed; with `--token-id 3`, another tender, complete, the review passed while the record carried the round's SHA-256 | once the round file fixes a tender, `--token-id` may name it and no other (refused before any read); before it is fixed, `--token-id` names the tender for the check | L79 |
+| V027-04 (of V026-03) | a plain `transferFrom` of a tender, put in a record as a mint step, was recovered as `tender-mint` done | the resumed transaction is shown to be the step it is said to be: sent by the key the record names, to the tender contract, calling the step's function, with the step's event by that sender (a mint's Transfer from the zero address, a deposit by the sender, a submission by the sender), and the record's tender and submission the transaction's; the call is written into the record | L80: a transfer refused by its call, another sender refused, another key's deposit its own, a record naming another tender refused |
+| V027-05 (of V026-05) | the envelope kept the task's content key and description, the recount was given another document with the serialization, the counts and the envelope's hash made consistent with it; two findings were listed and the delivery was qualified with 744 units | the identity of the task is a dimension of its own - the content key and the task description from the document given against the envelope's - which decides: `differs` withholds the units and the qualification whatever the other dimensions find; the diagnostic values stay in the dimensions | L82: the advisor's construction, and the description alone changed |
+| V027-06 (of V026-05) | with no template in the rule or the envelope, `inputSerialization.template = arbitrary-template/999` with a 32,000-character text, its hash and its count was qualified with 2,049 units and no finding | profile version 1 allows one serialization, `default/1`, named in `measurement.json` (`inputSerializations`); the envelope is not built with another, the recount refuses another in its binding and its integrity, and the recount rebuilds the serialization from the specification and the document - a text handed to it is never what is counted. Another serialization is another profile version | L82 |
+| V027-07 (the qualification's wording) | the record's `qualification` excluded the receipt on chain while P105's text counted it among the dimensions that must hold; a `rejected` receipt given by the caller left the delivery qualified | `localQualification` over the dimensions the recount decides, and `chainReceiptStatus` apart - what the audit read, or `not-verified` - neither implying the other, said in the record and in P105 | L82 |
+| V027-08 (of V026-07) | a failed attempt without a cost made the full cost missing and the retry cost 0; an EUR cost vanished from its kind | a missing or unconverted figure reaches every subtotal it is part of - the retry cost, the cost by kind - with the known part and the coverage named | L86 |
+| V027-09 (of V026-08) | a customer task's cost line of 40 and the entity's own procurement record of the same payment of 40 were both counted: cost 80, profit 20 | one economic flow is counted once across records: a cost line that names a procurement record of the entity (by request id, work id or the payment's reference) is that procurement and no second cost, listed under `linkedToProcurement`; cost 40, profit 60; two flows naming no common reference stay two | L86 |
+| V027-10 (of V026-07) | a test payment of 100 the entity made was a procurement cost; a bounty credited 100 and received 0 was a cost of 0 with complete coverage and no obligation; worker and demander both under operator 1 made a payment internal though the payer was operator 2, and though the payer was not known | the procurement's cash paid, credit owed and test payments are three figures, credit owed a cost and an obligation; the money's source is judged before the demand's relation - internal only when payer and recipient are both the entity's, unattributed when the payer is not known, related when the demander is the entity's or related and the money outside, with the payer's operator shown; an outside payer does not make a demand independent, and no internal offset without the payment inside | L86 |
+
+The manual's six points of the same review are the manual's own revision, kept outside the
+repository with the manual (`r3-onboarding.md` is unchanged by them, save that step 19's path is
+named as the independent work wallet's).
+
+### 30.2 Proposals
+
+No new proposal. P103's completion condition is met by V027-01 to 03 and P104's by V027-04;
+P105 is revised to the two statuses and the one serialization of profile version 1 (its text in
+29.2 is read with this section); P106 stands in its scope - the enforced subset named, a keyword
+outside it refused; P107 is carried into the subtotals, the linked flows, the procurement's three
+figures and the payer's precedence.
+
+### 30.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 198 pass, none fails: L78 to L82 extended with the advisor's cases, L86 new |
+| The rows L1 to L86 | every row has a passing test that carries its id |
+| The contracts of the ledger, the builds and the compiled interfaces | byte for byte those of `80809c5`; no contract added |
+| A clean copy | `npm ci`, `npm run local-run`: 72 of 72 checks; its record is named in `evidence/README.md` |
+| The changes that should break the tests | 19 new ones, M246 to M265 (M252 withdrawn as equivalent: a mint's Transfer is from the zero address once the call is checked), all killed |
+| The probes of the review | not run here; each case rewritten as a regression with the input the advisor used and the outcome asserted |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+### 30.4 Recorded, not adopted
+
+As 29.4. The advisor's rulings on the four classes of decision stand as recommendations; the
+owner's adoption is pending. The economic report is not evidence of unit profit or
+self-sustainment and is not an input of framework B until the review of this release closes
+V027-08 to 10; none of this is a condition of round R3.
+
+### 30.5 What comes next
+
+The review of this release; the manual's second version with its attached files; release 0.2.9
+(P101); the model comparison; the second increment's design; the A and B frameworks; Finchain's
+M5 document alignment.

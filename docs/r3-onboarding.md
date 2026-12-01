@@ -49,6 +49,11 @@ reads the transaction back and sends nothing. Under the round file the project g
 client sends only what the round allows - your key for the worker's steps, in the round's epochs
 - and says what it refused and why, with nothing sent.
 
+If you join as an operator with several addresses, the key a node runs the PoUW work with is an
+independent work wallet of that operator, declared under its operator number; it is not the
+FOGA account of the node, which is a contract, and whose own participation goes by a permit
+(`ledger-v2.md` 13.2). The manual the project gives its own nodes names the first path as such.
+
 ## What the steward can do
 
 The steward of this round is one key, held by the project. It can admit an address and withdraw an

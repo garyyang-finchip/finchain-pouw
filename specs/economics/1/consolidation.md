@@ -77,15 +77,29 @@ figure that could not be obtained is `missing`.
    own before any consolidation, so that a bottleneck in one is not hidden by another.
 2. **By operating entity.** The records of every address declared under one operator are
    consolidated under that operator. A payment whose payer and recipient are both under the
-   operator is an internal transfer: it is listed and offset, and it is neither revenue nor cost of
-   the entity.
-3. **One payment, one count.** The same money is counted once along a chain of roles: a bounty
-   paid to a worker that pays a model supplier is the worker's revenue and the worker's cost, not
-   new output at each hand.
-4. **Related-party and independent demand apart.** Revenue from a demander under the same
-   operator as the worker, or related as the ledger says, is reported on its own line and never
-   as evidence of external demand.
-5. **Nothing is derived from a missing figure.** A total that needs a missing figure is missing.
+   operator is an internal transfer: it is listed and offset on both sides - the payment received
+   and the purchase that paid it, where a cost line names it - and it is neither revenue nor cost
+   of the entity. Both ends must be the entity's: a payment to an address of the entity from an
+   address whose operator is not the entity's is not internal whoever the demander is, and a payer
+   whose operator is not known makes the payment unattributed, not internal and not revenue.
+3. **One economic flow, one count.** The same money is counted once along a chain of roles and
+   across records: a bounty paid to a worker that pays a model supplier is the worker's revenue
+   and the worker's cost, not new output at each hand; a cost line of one record that names the
+   payment of a procurement record of the same entity (by its request id, a work id or the
+   payment's reference) is that procurement and no second cost; a record given twice is one
+   record, and two differing records of one request are a conflict, listed and counted nowhere.
+4. **Related-party and independent demand apart, and the money's source apart from both.**
+   Revenue from a demander under the same operator as the worker, or related as the ledger says,
+   is reported on its own line and never as evidence of external demand, whoever paid it; revenue
+   is independent only when the demander and the payer are both known and neither is the
+   entity's nor related. An outside payer does not make a related demand independent, and a
+   related demand does not make outside money internal. The payer's operator is shown for both.
+5. **Nothing is derived from a missing figure.** A total that needs a missing figure is missing,
+   and so is every subtotal the figure is part of - the cost by kind, the retry cost - with the
+   part that is known shown as known and the coverage named. A cost not recorded and a cost in a
+   currency not converted are missing figures; a test payment is listed as one on either side and
+   is never revenue nor cost; a bounty not yet paid is a commitment and not a cost; cash paid and
+   credit owed in the contract are two figures, and what was earned or bought is their sum.
 
 ## 5. What these records are not
 

@@ -215,37 +215,38 @@ describe("g1.inference: the components that do not depend on the model", () => {
     const r = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none });
     expect(r.schema).to.equal("finchain-pouw.recount/2");
     expect(r.findings).to.deep.equal([]);
-    expect(Object.fromEntries(Object.entries(r.dimensions).map(([k, d]) => [k, d.verdict]))).to.deep.equal({ integrity: "consistent", binding: "bound", membership: "member", quality: "accepted", metering: "recounted", counting: "counts", receipt: "not-verified" });
+    expect(Object.fromEntries(Object.entries(r.dimensions).map(([k, d]) => [k, d.verdict]))).to.deep.equal({ integrity: "consistent", binding: "bound", task: "same", membership: "member", quality: "accepted", metering: "recounted", counting: "counts" });
+    expect(r.chainReceiptStatus.verdict).to.equal("not-verified");
     expect(r.dimensions.membership).to.include({ member: true, fixture: "dev-001", commitmentMatches: true, retired: false });
     expect(r.dimensions.metering.counts).to.deep.equal({ input_tokens: usage.input_tokens.count, canonical_delivery_tokens: usage.canonical_delivery_tokens.count, counter: { name: "stand-in", revision: "0", standIn: true }, serialization: "default/1" });
     expect(r.units).to.equal(measure.units(rule, { inputTokens: usage.input_tokens.count, canonicalDeliveryTokens: usage.canonical_delivery_tokens.count, accepted: true, counts: true }));
-    expect([r.qualification, r.undecided]).to.deep.equal(["qualified", []]);
+    expect([r.localQualification, r.undecided]).to.deep.equal(["qualified", []]);
     expect(r.reading.some((l) => l.includes("not a model's tokenizer"))).to.equal(true);
     // the key counted before: a duplicate contribution, no units, the facts kept
     const dup = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: new Set([f1.contentKey.toLowerCase()]) });
-    expect([dup.dimensions.counting.verdict, dup.dimensions.counting.reason, dup.units, dup.qualification]).to.deep.equal(["counted-before", "duplicate-contribution", null, "not qualified"]);
+    expect([dup.dimensions.counting.verdict, dup.dimensions.counting.reason, dup.units, dup.localQualification]).to.deep.equal(["counted-before", "duplicate-contribution", null, "not qualified"]);
     // a retired fixture; a document that is no member of the set
     const ret = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none, retired: new Set([f1.contentKey.toLowerCase()]) });
-    expect([ret.dimensions.membership.verdict, ret.dimensions.counting.reason, ret.findings.map((f) => f.what), ret.qualification]).to.deep.equal(["retired", "retired-fixture", ["retired"], "not qualified"]);
+    expect([ret.dimensions.membership.verdict, ret.dimensions.counting.reason, ret.findings.map((f) => f.what), ret.localQualification]).to.deep.equal(["retired", "retired-fixture", ["retired"], "not qualified"]);
     const stranger = make({ document: "Another document entirely", input: measure.inputSerialization(spec, "Another document entirely") });
     const notMember = recount({ envelope: stranger, content: { document: "Another document entirely" }, spec, rule, set: devSet, counters, countedBefore: none });
-    expect([notMember.dimensions.membership.verdict, notMember.dimensions.counting.reason, notMember.qualification]).to.deep.equal(["not-a-member", "not-a-task-unit", "not qualified"]);
+    expect([notMember.dimensions.membership.verdict, notMember.dimensions.counting.reason, notMember.localQualification]).to.deep.equal(["not-a-member", "not-a-task-unit", "not qualified"]);
     expect(notMember.findings.map((f) => f.what)).to.include("membership");
     // the content differs from what the envelope names: the key, the verdict and the counts are findings
     const other = recount({ envelope: env, content: { document: devSet.fixtures[1].document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none });
     expect(other.findings.map((f) => f.what)).to.include.members(["contentKey from the document", "taskDescription.document", "verdict", "binding: input serialization"]);
-    expect(other.qualification).to.equal("not qualified");
+    expect([other.dimensions.task.verdict, other.localQualification]).to.deep.equal(["differs", "not qualified"]);
     // the counter the envelope names is not at hand, or the document: not decided, qualification withheld and the reason named
     const noCounter = recount({ envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters: {}, countedBefore: none });
-    expect([noCounter.dimensions.metering.verdict, noCounter.undecided, noCounter.qualification]).to.deep.equal(["undecided", ["binding: counter", "counter stand-in@0"], "withheld"]);
+    expect([noCounter.dimensions.metering.verdict, noCounter.undecided, noCounter.localQualification]).to.deep.equal(["undecided", ["binding: counter", "counter stand-in@0"], "withheld"]);
     const noDocument = recount({ envelope: env, content: {}, spec, rule, set: devSet, counters, countedBefore: none });
     expect(noDocument.undecided).to.include("document");
-    expect([noDocument.dimensions.quality.verdict, noDocument.qualification]).to.deep.equal(["undecided", "withheld"]);
+    expect([noDocument.dimensions.quality.verdict, noDocument.dimensions.task.verdict, noDocument.localQualification]).to.deep.equal(["undecided", "undecided", "withheld"]);
     // a reference the set did not commit to
     const wrongRef = recount({ envelope: env, content: { document: f1.document, reference: { ...f1.reference, amount: 1 } }, spec, rule, set: devSet, counters, countedBefore: none });
     expect(wrongRef.dimensions.membership.commitmentMatches).to.equal(false);
     expect(wrongRef.findings.map((f) => f.what)).to.include("reference commitment of dev-001");
-    expect(wrongRef.qualification).to.equal("not qualified");
+    expect(wrongRef.localQualification).to.equal("not qualified");
   });
 
   it("decides each dimension of a recount on its own, binds the rule, the evaluator, the limits, the counter and the input by content, and lets nothing missing become a yes (L82, V026-05)", () => {
@@ -266,18 +267,18 @@ describe("g1.inference: the components that do not depend on the model", () => {
     const base = { envelope: env, content: { document: f1.document, reference: f1.reference }, spec, rule, set: devSet, counters, countedBefore: none };
     const verdicts = (r) => Object.fromEntries(Object.entries(r.dimensions).map(([k, d]) => [k, d.verdict]));
     const control = recount(base);
-    expect([control.qualification, String(control.units)]).to.deep.equal(["qualified", "244"]);
+    expect([control.localQualification, String(control.units)]).to.deep.equal(["qualified", "244"]);
     // the advisor's cases on 0.2.6, now: no fixture set - membership not decided, withheld
     const noSet = recount({ ...base, set: null });
-    expect([noSet.dimensions.membership.verdict, noSet.dimensions.counting.verdict, noSet.qualification, noSet.units]).to.deep.equal(["undecided", "undecided", "withheld", null]);
+    expect([noSet.dimensions.membership.verdict, noSet.dimensions.counting.verdict, noSet.localQualification, noSet.units]).to.deep.equal(["undecided", "undecided", "withheld", null]);
     expect(noSet.because).to.include("fixture set");
     // no history of what was counted before: the counting once not decided
     const noHistory = recount({ ...base, countedBefore: null });
-    expect([noHistory.dimensions.counting.verdict, noHistory.qualification]).to.deep.equal(["undecided", "withheld"]);
+    expect([noHistory.dimensions.counting.verdict, noHistory.localQualification]).to.deep.equal(["undecided", "withheld"]);
     // the counts taken out of the envelope and its hash made again: inconsistent, metering not decided
     const reseal = (change) => { const e = JSON.parse(JSON.stringify(env)); change(e); e.envelopeHash = envelope.envelopeHash(e); return e; };
     const noCounts = recount({ ...base, envelope: reseal((e) => { delete e.usage.input_tokens; delete e.usage.canonical_delivery_tokens; }) });
-    expect([noCounts.dimensions.integrity.verdict, noCounts.dimensions.metering.verdict, noCounts.units, noCounts.qualification]).to.deep.equal(["inconsistent", "undecided", null, "not qualified"]);
+    expect([noCounts.dimensions.integrity.verdict, noCounts.dimensions.metering.verdict, noCounts.units, noCounts.localQualification]).to.deep.equal(["inconsistent", "undecided", null, "not qualified"]);
     expect(noCounts.findings.map((f) => f.what)).to.include("envelope: usage.input_tokens");
     // the envelope claims another rule, evaluator and limits under other names: the binding mismatches
     const claimed = recount({ ...base, envelope: reseal((e) => {
@@ -287,43 +288,61 @@ describe("g1.inference: the components that do not depend on the model", () => {
     }) });
     expect(claimed.dimensions.binding.verdict).to.equal("mismatch");
     expect(claimed.dimensions.binding.checks.filter((c) => c.ok === false).map((c) => c.what)).to.deep.equal(["measurement rule (schema, version, content hash)", "evaluator", "limits"]);
-    expect([claimed.units, claimed.qualification]).to.deep.equal([null, "not qualified"]);
+    expect([claimed.units, claimed.localQualification]).to.deep.equal([null, "not qualified"]);
     // the same rule name and version with another weight: told by the content hash, and no 829 units
     const heavier = recount({ ...base, rule: { ...rule, inputWeight: 1000000 } });
     expect(heavier.dimensions.binding.checks[0].ok).to.equal(false);
     expect(heavier.dimensions.binding.checks[0].stated).to.include(measure.ruleHash(rule));
-    expect([heavier.units, heavier.qualification]).to.deep.equal([null, "not qualified"]);
-    // a free input text: not the committed serialization, so not counted; the committed one is counted, and the units stay 244
+    expect([heavier.units, heavier.localQualification]).to.deep.equal([null, "not qualified"]);
+    // a text given to the recount is never what is counted: the committed serialization is rebuilt, and the units stay 244
     const free = recount({ ...base, content: { ...base.content, inputText: "x".repeat(32000) } });
     expect(free.dimensions.metering.ignoredInput).to.include({ bytes: 32000 });
-    expect(free.dimensions.metering.ignoredInput.reason).to.include("the committed text was counted instead");
-    expect([free.dimensions.metering.counts.input_tokens, String(free.units), free.qualification]).to.deep.equal([usage.input_tokens.count, "244", "qualified"]);
-    // a serialization that is not the default: the text must be given, and must hash to the commitment
-    const template = { id: "test-template/1", render: (sp, doc) => `DOC:${doc}\nINSTR:${sp.instructionHash}` };
-    const tInput = measure.inputSerialization(spec, f1.document, template);
-    const tUsage = measure.usage(rule, measure.standInCounter, { inputText: tInput.text, canonicalText: evaluation.canonical });
-    const tEnv = envelope.build({
-      chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 3"), input: tInput,
+    expect([free.dimensions.metering.counts.input_tokens, String(free.units), free.localQualification]).to.deep.equal([usage.input_tokens.count, "244", "qualified"]);
+    // the advisor's case on 0.2.7 (V027-05): the envelope keeps the task's content key and
+    // description, the recount is given another document, and the serialization, the counts and
+    // the envelope's hash are made consistent with that document - the task differs, which decides
+    const otherDoc = devSet.fixtures[1].document;
+    const otherInput = measure.inputSerialization(spec, otherDoc);
+    const otherUsage = measure.usage(rule, measure.standInCounter, { inputText: otherInput.text, canonicalText: evaluation.canonical });
+    const swapped = reseal((e) => { e.specification.inputSerialization = { template: otherInput.template, hash: otherInput.hash }; e.usage.input_tokens = otherUsage.input_tokens; e.usage.canonical_delivery_tokens = otherUsage.canonical_delivery_tokens; });
+    const swappedRecount = recount({ ...base, envelope: swapped, content: { document: otherDoc, reference: f1.reference } });
+    expect(swappedRecount.findings.map((f) => f.what)).to.include.members(["contentKey from the document", "taskDescription.document"]);
+    expect([swappedRecount.dimensions.integrity.verdict, swappedRecount.dimensions.binding.verdict, swappedRecount.dimensions.task.verdict]).to.deep.equal(["consistent", "bound", "differs"]);
+    expect([swappedRecount.units, swappedRecount.localQualification, swappedRecount.because.startsWith("decided against in task")]).to.deep.equal([null, "not qualified", true]);
+    expect(swappedRecount.dimensions.metering.verdict).to.equal("recounted"); // the diagnostic values stay in the dimensions
+    // the task description alone changed in the envelope, the document the same and the delivery
+    // accepted: the task differs, and no units are awarded however the other dimensions hold
+    const described = reseal((e) => { e.specification.taskDescription.document = `0x${"11".repeat(32)}`; });
+    const describedRecount = recount({ ...base, envelope: described });
+    expect([describedRecount.dimensions.task.verdict, describedRecount.dimensions.quality.verdict, describedRecount.dimensions.metering.verdict, describedRecount.units, describedRecount.localQualification]).to.deep.equal(["differs", "accepted", "recounted", null, "not qualified"]);
+    // the advisor's case on 0.2.7 (V027-06): a serialization the profile does not allow, with a
+    // text, a hash and counts all consistent with each other - not an input of the profile, no units
+    const arbitraryText = "x".repeat(32000);
+    const arbitrary = reseal((e) => { e.specification.inputSerialization = { template: "arbitrary-template/999", hash: task.keccak(arbitraryText) }; e.usage.input_tokens = measure.usage(rule, measure.standInCounter, { inputText: arbitraryText, canonicalText: evaluation.canonical }).input_tokens; });
+    const arbitraryRecount = recount({ ...base, envelope: arbitrary, content: { ...base.content, inputText: arbitraryText } });
+    expect(arbitraryRecount.dimensions.integrity.verdict).to.equal("inconsistent"); // the envelope's own check names the serialization
+    expect(arbitraryRecount.dimensions.binding.checks.find((c) => c.what === "input serialization")).to.include({ ok: false });
+    expect(arbitraryRecount.dimensions.binding.checks.find((c) => c.what === "input serialization").recount).to.include("not one profile version 1 allows (default/1)");
+    expect([arbitraryRecount.dimensions.metering.verdict, arbitraryRecount.units, arbitraryRecount.localQualification]).to.deep.equal(["undecided", null, "not qualified"]);
+    expect(() => measure.inputSerialization(spec, f1.document, "arbitrary-template/999")).to.throw("not one profile version 1 allows");
+    expect(() => envelope.build({ chainId, ledger: "0x00000000000000000000000000000000000000d1", rule, spec, requestId: ethers.id("request 3"), input: { template: "arbitrary-template/999", hash: task.keccak(arbitraryText) },
       tender: { contract, tokenId: 8n, submissionId: 1n }, worker: "0x00000000000000000000000000000000000000b1", demander: "0x00000000000000000000000000000000000000c1", document: f1.document,
-      supply: { form: "stand-in" }, usage: tUsage, delivered, evaluation, requestedAt: "2026-12-01T00:00:00Z", deliveredAt: "2026-12-01T00:00:05Z",
+      supply: { form: "stand-in" }, usage, delivered, evaluation, requestedAt: "2026-12-01T00:00:00Z", deliveredAt: "2026-12-01T00:00:05Z",
       settlementPath: "demander-acceptance", funding: { modelServiceFundedBy: "Holder", route: "by hand" },
-      payment: { bounty: { asset: "native", amount: "1", payer: "demander", recipient: "worker", state: "unpaid" } }, availability: { access: "public" },
-    });
-    expect(tEnv.specification.inputSerialization.template).to.equal("test-template/1");
-    const withoutText = recount({ ...base, envelope: tEnv });
-    expect([withoutText.dimensions.binding.verdict, withoutText.dimensions.metering.verdict, withoutText.qualification]).to.deep.equal(["undecided", "undecided", "withheld"]);
-    const withText = recount({ ...base, envelope: tEnv, content: { ...base.content, inputText: tInput.text } });
-    expect([withText.dimensions.binding.verdict, withText.dimensions.metering.verdict, withText.dimensions.metering.counts.serialization, withText.qualification]).to.deep.equal(["bound", "recounted", "test-template/1", "qualified"]);
-    const wrongText = recount({ ...base, envelope: tEnv, content: { ...base.content, inputText: "another text" } });
-    expect([wrongText.dimensions.binding.verdict, wrongText.qualification]).to.deep.equal(["mismatch", "not qualified"]);
-    // the receipt on chain is not read here, and the record says so; what the audit read is carried
-    expect(control.dimensions.receipt.statement).to.include("did not read the ledger");
+      payment: { bounty: { asset: "native", amount: "1", payer: "demander", recipient: "worker", state: "unpaid" } }, availability: { access: "public" } })).to.throw("the envelope is not built");
+    expect(rule.inputSerializations).to.deep.equal(["default/1"]);
+    // the receipt on chain is a status of its own (V027-07): not read here and said so; what the audit
+    // read is carried; neither way does it enter the local qualification
+    expect(control.chainReceiptStatus.statement).to.include("did not read the ledger");
     const withReceipt = recount({ ...base, receipt: { verdict: "read", receiptId: "12", status: "accepted" } });
-    expect(withReceipt.dimensions.receipt).to.deep.equal({ verdict: "read", receiptId: "12", status: "accepted" });
+    expect(withReceipt.chainReceiptStatus).to.deep.equal({ verdict: "read", receiptId: "12", status: "accepted" });
+    const rejectedOnChain = recount({ ...base, receipt: { verdict: "rejected", reason: "duplicate-contribution" } });
+    expect([rejectedOnChain.localQualification, rejectedOnChain.chainReceiptStatus.verdict, "receipt" in rejectedOnChain.dimensions]).to.deep.equal(["qualified", "rejected", false]);
+    expect(rejectedOnChain.reading.some((l) => l.includes("a receipt on chain does not make a delivery qualified here"))).to.equal(true);
     // the counting decided only from the history given, and the units only when every dimension holds
-    expect(verdicts(control)).to.deep.equal({ integrity: "consistent", binding: "bound", membership: "member", quality: "accepted", metering: "recounted", counting: "counts", receipt: "not-verified" });
+    expect(verdicts(control)).to.deep.equal({ integrity: "consistent", binding: "bound", task: "same", membership: "member", quality: "accepted", metering: "recounted", counting: "counts" });
     const pending = recount({ ...base, content: { document: f1.document } });
-    expect([pending.dimensions.quality.verdict, pending.qualification, pending.units]).to.deep.equal(["pending-reference", "withheld", null]);
+    expect([pending.dimensions.quality.verdict, pending.localQualification, pending.units]).to.deep.equal(["pending-reference", "withheld", null]);
   });
 
   it("reads a result strictly and enforces the schema's every keyword: a member twice, a number no double holds, a lone surrogate, an inherited name, an empty slot (L83, V026-06)", () => {

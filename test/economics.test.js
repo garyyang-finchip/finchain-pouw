@@ -117,9 +117,9 @@ describe("Economic records beside the ledger", () => {
     const c = consolidate(records, { operator: 1, currency: USD });
     // the entity's own deliveries are four; what it bought is procurement, apart
     expect([c.records.length, c.procurement.records, c.procurement.settled]).to.deep.equal([4, 1, 1]);
-    // revenue: independent 0.05 + 0.05 + 0.02 = 0.12, by the payer's operator; related 0.05, apart; nothing internal
+    // revenue: independent 0.05 + 0.05 + 0.02 = 0.12; related 0.05, apart; by the payer's operator over both; nothing internal
     expect(c.revenueIndependent.amount).to.equal("0.12");
-    expect(c.revenueByPayerOperator).to.deep.equal({ 2: A("0.1", "onchain"), 3: A("0.02", "onchain") });
+    expect(c.revenueByPayerOperator).to.deep.equal({ 2: A("0.15", "onchain"), 3: A("0.02", "onchain") });
     expect(c.revenueRelated.amount).to.equal("0.05");
     expect([c.internal.amount, c.revenueUnattributed.amount, c.testPayments.amount]).to.deep.equal(["0", "0", "0"]);
     // the cost: three inference records 0.018 + 0.018 + 0.021, the verification record 0.001, the procurement paid 0.04 = 0.098
@@ -282,5 +282,76 @@ describe("Economic records beside the ledger", () => {
     expect([mixed.outputs.marginalContribution, mixed.byWorkType["inference-and-model-supply"].marginalContribution]).to.deep.equal(["unavailable", "unavailable"]);
     expect(mixed.outputs.serviceOperatingProfit.amount).to.equal("-0.008");
     expect(mixed.byWorkType["inference-and-model-supply"].serviceOperatingBalance.amount).to.equal("-0.008");
+  });
+
+  it("carries a missing figure into every subtotal, counts one economic flow once across records, tells the procurement's cash, credit and test payments apart, and judges the payer before the demand (L86, V027)", () => {
+    const qualified = () => true;
+    const report = (records, over = {}) => operatingReport({ entity: { operator: 1 }, period: { from: "a", to: "b" }, currency: USD, records, qualified, ...over });
+    const F = (over = {}) => ({ outcome: "failed", cost: null, ...over });
+    // 1. a failed attempt whose cost was not recorded: the full cost missing - and the retry cost
+    // missing too, with the known part named, not 0; an EUR cost in a kind makes that kind missing
+    const unknownRetry = real({ attempts: [F(), { outcome: "completed", cost: A("0.0120") }] });
+    const e1 = report([unknownRetry]);
+    expect([e1.outputs.retryCost.source, e1.serviceOperatingLedger.fullCost.source]).to.deep.equal(["missing", "missing"]);
+    expect(e1.missing.some((m) => m.startsWith("retryCost (an attempt's cost not obtained or not converted; 0 USD known)"))).to.equal(true);
+    expect(e1.byWorkType["inference-and-model-supply"].retryAndFailureCost.source).to.equal("missing");
+    const knownRetry = real({ attempts: [F({ cost: A("0.0030") }), { outcome: "completed", cost: A("0.0120") }] });
+    expect(report([knownRetry]).outputs.retryCost.amount).to.equal("0.003");
+    const eurKind = real({ costs: [{ kind: "infrastructure", amount: r.amount("20", "EUR", "billed") }, { kind: "infrastructure", amount: A("0.001", "estimate") }, { kind: "gas", amount: A("0.002", "onchain") }] });
+    const e1b = report([eurKind]);
+    expect([e1b.serviceOperatingLedger.costByKind.infrastructure.source, e1b.serviceOperatingLedger.costByKind.gas.amount]).to.deep.equal(["missing", "0.002"]);
+    expect(e1b.serviceOperatingLedger.costByKindCoverage.infrastructure).to.deep.equal({ complete: false, known: A("0.001", "estimate"), unconverted: ["EUR"] });
+    expect(e1b.missing).to.include("costByKind.infrastructure (amounts in EUR not converted; 0.001 USD known)");
+    // 2. one economic flow across two records: the customer task's cost line of 40 names the
+    // payment of the entity's own procurement record of 40 (the upstream supplier, outside): the
+    // flow is counted once, at the procurement; cost 40, profit 60 - not cost 80
+    const customer = real({ workType: "agent-execution-and-orchestration", attempts: [], payment: { bounty: { asset: USD, amount: "100", state: "paid" }, received: A("100", "onchain") },
+      costs: [{ kind: "model-service", amount: A("40", "declared"), purchaseRef: "supplier-invoice-77" }] });
+    const upstream = real({ identity: { requestId: "0x02", workIds: ["0x12"], contentKey: "0xab" }, parties: { worker: D_OTHER, demander: W1, judge: W1, payer: W1 },
+      quote: { price: A("40", "declared"), unit: "per qualified delivery", validUntil: null, payerOfRecord: W1.address },
+      payment: { bounty: { asset: USD, amount: "40", state: "paid" }, received: r.amount("40", USD, "onchain", "supplier-invoice-77") }, attempts: [], costs: [] });
+    const e2 = report([customer, upstream]);
+    expect([e2.serviceOperatingLedger.fullCost.amount, e2.serviceOperatingLedger.serviceOperatingProfit.amount, e2.serviceOperatingLedger.procurement.cost.amount]).to.deep.equal(["40", "60", "40"]);
+    expect(e2.serviceOperatingLedger.linkedToProcurement).to.deep.equal([{ amount: A("40", "declared"), purchaseRef: "supplier-invoice-77", requestId: "0x01", procurement: "0x02" }]);
+    expect(e2.serviceOperatingLedger.costByKind).to.deep.equal({ procurement: A("40", "onchain", "supplier-invoice-77") });
+    const unlinked = report([customer, real({ ...upstream, identity: { requestId: "0x02", workIds: ["0x12"], contentKey: "0xab" }, payment: { bounty: { asset: USD, amount: "40", state: "paid" }, received: A("40", "onchain") } })]);
+    expect(unlinked.serviceOperatingLedger.fullCost.amount).to.equal("80"); // two flows that name no common reference stay two
+    // 3. the procurement side: a test payment the entity made is listed and is no cost; a bounty
+    // credited in the contract and not received is credit owed, a cost and an obligation, not 0
+    const testBuy = record({ identity: { requestId: "0x03", workIds: ["0x13"], contentKey: "0xac" }, parties: { worker: D_OTHER, demander: W1, judge: W1, payer: W1 },
+      payment: { bounty: { asset: USD, amount: "100", state: "paid" }, received: A("100", "onchain"), testPayment: true }, attempts: [], costs: [] });
+    const e3 = report([testBuy]);
+    expect([e3.serviceOperatingLedger.procurement.cost.amount, e3.serviceOperatingLedger.procurement.testPayments.amount, e3.serviceOperatingLedger.procurement.test, e3.serviceOperatingLedger.fullCost.amount]).to.deep.equal(["0", "100", 1, "0"]);
+    const creditedBuy = real({ identity: { requestId: "0x04", workIds: ["0x14"], contentKey: "0xad" }, parties: { worker: D_OTHER, demander: W1, judge: W1, payer: W1 },
+      payment: { bounty: { asset: USD, amount: "100", state: "credited" }, received: A("0", "onchain"), credit: A("100", "onchain") }, attempts: [], costs: [] });
+    const e3b = report([creditedBuy]);
+    expect([e3b.serviceOperatingLedger.procurement.cost.amount, e3b.serviceOperatingLedger.procurement.cashPaid.amount, e3b.serviceOperatingLedger.procurement.creditOwed.amount, e3b.serviceOperatingLedger.fullCost.amount, e3b.serviceOperatingLedger.costCoverage.complete]).to.deep.equal(["100", "0", "100", "100", true]);
+    // the worker's side of a credit: earned, with the credit listed as outstanding
+    const creditedEarn = real({ payment: { bounty: { asset: USD, amount: "0.05", state: "credited" }, received: A("0", "onchain"), credit: A("0.05", "onchain") } });
+    const e3c = report([creditedEarn]);
+    expect([e3c.serviceOperatingLedger.revenueIndependent.amount, e3c.serviceOperatingLedger.creditOutstanding.amount]).to.deep.equal(["0.05", "0.05"]);
+    // 4. the payer before the demand: worker and demander both the entity's, the payer an outside
+    // operator - related demand with outside money, not an internal transfer; the payer not known -
+    // unattributed; payer and recipient both the entity's - internal
+    const outsidePaid = real({ parties: { worker: W1, demander: D_REL, judge: D_REL, payer: D_IND }, quote: { price: A("0.05", "declared"), unit: "per qualified delivery", validUntil: null, payerOfRecord: D_IND.address } });
+    const e4 = report([outsidePaid]);
+    expect([e4.serviceOperatingLedger.internalTransfers.amount, e4.serviceOperatingLedger.revenueRelated.amount, e4.serviceOperatingLedger.revenueIndependent.amount, e4.serviceOperatingLedger.revenueByPayerOperator]).to.deep.equal(["0", "0.05", "0", { 2: A("0.05", "onchain") }]);
+    const unknownPaid = real({ parties: { worker: W1, demander: D_REL, judge: D_REL, payer: null }, quote: { price: A("0.05", "declared"), unit: "per qualified delivery", validUntil: null, payerOfRecord: "unknown" } });
+    expect(report([unknownPaid]).serviceOperatingLedger.revenueUnattributed.amount).to.equal("0.05");
+    const insidePaid = real({ parties: { worker: W1, demander: D_REL, judge: D_REL, payer: D_REL } });
+    expect(report([insidePaid]).serviceOperatingLedger.internalTransfers.amount).to.equal("0.05");
+    // an outside payer does not make the demand independent: the demander still decides that
+    const outsidePayerIndependentDemand = real({ parties: { payer: D_OTHER } });
+    expect(report([outsidePayerIndependentDemand]).serviceOperatingLedger.revenueIndependent.amount).to.equal("0.05");
+    expect(report([real({ parties: { worker: W1, demander: W2, judge: W2, payer: D_OTHER }, quote: { price: A("0.05", "declared"), unit: "per qualified delivery", validUntil: null, payerOfRecord: D_OTHER.address } })]).serviceOperatingLedger.revenueRelated.amount).to.equal("0.05");
+    // the internal offset of a purchase needs the payment inside: a cost line naming a payment the
+    // entity received from an outside payer is not offset
+    const parentOutside = real({ workType: "agent-execution-and-orchestration", attempts: [], payment: { bounty: { asset: USD, amount: "0.1", state: "paid" }, received: A("0.1", "onchain") },
+      costs: [{ kind: "model-service", amount: A("0.04", "declared"), purchaseRef: "ref-x" }] });
+    const childOutsidePaid = real({ identity: { requestId: "0x05", workIds: ["0x15"], contentKey: "0xae" }, parties: { worker: W2, demander: W1, judge: W1, payer: D_IND },
+      quote: { price: A("0.04", "declared"), unit: "per qualified delivery", validUntil: null, payerOfRecord: D_IND.address },
+      payment: { bounty: { asset: USD, amount: "0.04", state: "paid" }, received: r.amount("0.04", USD, "onchain", "ref-x") }, attempts: [{ outcome: "completed", cost: A("0.01") }], costs: [] });
+    const c4 = consolidate([parentOutside, childOutsidePaid], { operator: 1, currency: USD });
+    expect([c4.internal.amount, c4.internalCostsOffset.amount, c4.revenueRelated.amount, c4.fullCost.amount]).to.deep.equal(["0", "0", "0.04", "0.05"]);
   });
 });

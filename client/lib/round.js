@@ -279,10 +279,17 @@ async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null,
     check("R7", "the round's minimum bounty is the parameter version's", BigInt(round.tender.minBountyWei) === minBounty, `${minBounty} wei in version ${round.params.version}`);
   }
 
-  // the tender itself: in the tender phase, and in the review where the round file or the call names it
+  // the tender itself: in the tender phase, and in the review. The round file's tender, once
+  // fixed, is the tender: --token-id may name the same one and no other (V027-03), and a review
+  // without a tender is a review without the round's completion, which fails (V027-02)
   let tender = null;
-  const id = tokenId ?? round.tender.tokenId ?? null;
+  const fixedId = round.tender.tokenId === null || round.tender.tokenId === undefined ? null : BigInt(round.tender.tokenId);
+  if (fixedId !== null && tokenId !== null && tokenId !== undefined && BigInt(tokenId) !== fixedId) {
+    throw new Error(`the round fixes tender ${fixedId}; --token-id ${tokenId} is another tender, and another tender's state is not this round's: give the round's or none`);
+  }
+  const id = fixedId ?? (tokenId === undefined || tokenId === null ? null : BigInt(tokenId));
   if (phase === "tender" && id === null) throw new Error("the tender phase needs the tender: --token-id, or tender.tokenId in the round file");
+  if (review && id === null) check("T0", "the round's tender is named (tender.tokenId in the round file, or --token-id before it is filled in)", false, "no tender: the round's completion - the worker's accepted submission, its payment, its receipt - cannot be reviewed");
   if (phase !== "ready" && id !== null) {
     if (tenderState === null) throw new Error(`the ${phase} phase needs the tender reader`);
     tender = await tenderState(ctx, round.deployment.tenderContract, BigInt(id), pin, { demander: parties.demander?.address ?? null, worker: parties.worker?.address ?? null });
@@ -311,11 +318,19 @@ async function roundCheck(ctx, r, { phase = "ready", tokenId = null, pin = null,
         `${tender.submissions.length} submission(s): ${mine.length} by the worker, ${others.length} by others${others.length > 0 ? ` (${others.map((s) => `${s.submissionId} ${s.status}`).join(", ")})` : ""}`);
       if (mine.length > 0) {
         const s = mine[mine.length - 1];
-        check("T7", "the worker's submission, where accepted, was paid or credited as the record says", s.status !== "accepted" || s.payment === null ? null : !["unknown", "evidence-insufficient"].includes(s.payment.state),
+        // before the round: reported where there is something to report. In the review the
+        // completion is what is checked: the worker's submission accepted, its bounty paid or
+        // credited as the events of the accepting transaction say, and its receipt in the ledger
+        check("T7", review ? "the worker's submission was accepted and its bounty paid or credited (the events of the accepting transaction)" : "the worker's submission, where accepted, was paid or credited as the record says",
+          review ? s.status === "accepted" && s.payment !== null && ["paid", "credited", "withdrawn", "credited-withdrawn-partly"].includes(s.payment.state)
+            : s.status !== "accepted" || s.payment === null ? null : !["unknown", "evidence-insufficient"].includes(s.payment.state),
           `submission ${s.submissionId}: ${s.status}${s.payment ? `; payment ${s.payment.state}` : ""}`);
-        // before the round the receipt is reported where there is one; after it the accepted submission is to have been confirmed to the ledger
         check("T8", review ? "the worker's accepted submission was confirmed to the ledger (the bridge)" : "the receipt of the worker's accepted submission, where the ledger has one",
-          s.receiptId !== null ? true : review && s.status === "accepted" ? false : null, s.receiptId === null ? "not bridged at the block" : `receipt ${s.receiptId}`);
+          s.receiptId !== null ? true : review ? false : null, s.receiptId === null ? "not bridged at the block" : `receipt ${s.receiptId}`);
+      } else if (review) {
+        // no submission of the worker is no completion: the review does not hold on an empty tender
+        check("T7", "the worker's submission was accepted and its bounty paid or credited", false, "the round's worker made no submission on the tender");
+        check("T8", "the worker's accepted submission was confirmed to the ledger (the bridge)", false, "no submission, no receipt");
       }
     }
   }
@@ -351,50 +366,62 @@ function partyFor(r, step) {
 /// send now. `step` is work, bridge, tender-mint, tender-fund, tender-submit or tender-accept, and
 /// `facts` what the step knows: the participant (the party of record) and the sender, the chain's
 /// epoch, the epoch asked for with --epoch, the tender contract and the tokenId and submission of
-/// the step. Every constraint is listed with its outcome; the result goes into the run's record.
-/// A constraint that does not hold, or a round file not filled in, means nothing is sent: the
-/// caller throws `sendGateError(result)`. The check and the transaction are two moments: the
+/// the step. Every constraint the step needs is listed with its outcome, and every one is
+/// required: a constraint that does not hold, and one that could not be decided - a fact not
+/// given, a read the endpoint did not serve - each mean nothing is sent (V027-01: a read failure
+/// is not permission). The result goes into the run's record; the caller throws
+/// `sendGateError(result)` when `ok` is false. The check and the transaction are two moments: the
 /// chain can change between them, and the contract decides the transaction, as always.
 async function sendGate(ctx, r, step, facts = {}) {
   const round = r.round;
   const checks = [];
-  const check = (id, what, ok, detail) => { checks.push({ id, what, ok: ok === null ? null : Boolean(ok), ...(detail === undefined ? {} : { detail: String(detail) }) }); };
+  const check = (id, what, ok, detail) => { checks.push({ id, what, required: true, ok: ok === null || ok === undefined ? null : Boolean(ok), ...(detail === undefined ? {} : { detail: String(detail) }) }); };
+  /// a read of the chain: its value, or null with the reason, never an exception that hides which constraint it was
+  const read = async (call) => { try { return { value: await call(), error: null }; } catch (e) { return { value: null, error: `could not be read: ${e.shortMessage ?? e.message}` }; } };
   const tenderStep = step.startsWith("tender-");
+  const ledgerStep = step === "work" || step === "bridge";
   const expected = partyFor(r, step);
-  const actor = step === "work" || step === "bridge" ? facts.participant : facts.sender;
+  const actor = ledgerStep ? facts.participant : facts.sender;
 
   // S1 the file: a member not filled in is not no constraint
   check("S1", "the round file is filled in", r.incomplete.length === 0, r.incomplete.length === 0 ? "every member filled in" : `not filled in: ${r.incomplete.join(", ")}`);
   // S2 the party of record is the round's party for the step
-  check("S2", `the ${step === "work" || step === "bridge" ? "participant" : "sender"} is the round's ${expected.role}`, expected.address === null || actor === undefined ? null : same(expected.address, actor),
+  check("S2", `the ${ledgerStep ? "participant" : "sender"} is the round's ${expected.role}`, expected.address === null || actor === undefined || actor === null ? null : same(expected.address, actor),
     `${actor ?? "not given"}; the round's ${expected.role} is ${expected.address ?? "not filled in"}`);
   // S3 the epoch: a run of work or bridge is recorded in the epoch the chain is in, which must be
-  // the round's; a tender step is not recorded by the ledger, and is refused once the round is over
+  // the round's; a tender step is not recorded by the ledger, and is refused once the round is
+  // over. An epoch not read is an epoch not decided, and nothing is sent on it
   const epoch = facts.epoch === undefined || facts.epoch === null ? null : BigInt(facts.epoch);
   const { first, last } = round.epochs;
   const range = first === null || last === null ? "the round's epochs are not filled in" : `the round's epochs are ${first} to ${last}`;
-  if (epoch === null) check("S3", "the chain's epoch is read", null, "not given");
+  if (epoch === null) check("S3", tenderStep ? "the round is not over at the chain's epoch" : "the chain's epoch is one of the round's", null, `the chain's epoch was not read${facts.epochError ? ` (${facts.epochError})` : ""}; ${range}`);
   else if (tenderStep) check("S3", "the round is not over at the chain's epoch", last === null ? null : epoch <= BigInt(last), `the chain is in epoch ${epoch}; ${range}`);
   else check("S3", "the chain's epoch is one of the round's", first === null || last === null ? null : epochWithin(r, epoch), `the chain is in epoch ${epoch}; ${range}`);
   if (facts.expectEpoch !== undefined && facts.expectEpoch !== null) {
     check("S3e", "the epoch asked for (--epoch) is one of the round's", first === null || last === null ? null : epochWithin(r, facts.expectEpoch), `--epoch ${facts.expectEpoch}; ${range}`);
   }
-  // S4 the parameters in force in the chain's epoch are the round's version with every value,
-  // for a step the ledger records in it
-  if (epoch !== null && !tenderStep) {
-    const [version, params] = await ctx.policy.paramsFor(epoch);
-    const values = paramsOfChain(params);
-    const hash = sha256(canonicalize(values));
-    check("S4", `the parameter version in force in epoch ${epoch} is ${round.params.version}, with the round's values`, Number(version) === Number(round.params.version) && hash === round.params.sha256,
-      `version ${version}, values ${hash}${hash === round.params.sha256 ? "" : ` (differ in ${differing(values, r.params).join(", ") || "the version only"})`}`);
-  }
-  // S5 the party of record is admitted and declared under the round's operator for it, as the
-  // policy has it now, for a step the ledger records
-  if (!tenderStep && expected.address !== null && actor !== undefined && same(expected.address, actor)) {
-    const admitted = await ctx.policy.isAdmitted(actor);
-    const operator = Number(await ctx.policy.operatorOf(actor));
-    check("S5a", `the ${expected.role} is admitted`, admitted, admitted ? "admitted" : "not admitted");
-    check("S5b", `the ${expected.role} is declared under operator ${expected.operator}`, operator === Number(expected.operator), `operator ${operator || "undeclared"}`);
+  if (ledgerStep) {
+    // S4 the parameters in force in the chain's epoch are the round's version with every value
+    if (epoch === null) check("S4", `the parameter version in force is ${round.params.version}, with the round's values`, null, "not decided: the chain's epoch was not read");
+    else {
+      const p = await read(() => ctx.policy.paramsFor(epoch));
+      if (p.error) check("S4", `the parameter version in force in epoch ${epoch} is ${round.params.version}, with the round's values`, null, p.error);
+      else {
+        const [version, params] = p.value;
+        const values = paramsOfChain(params);
+        const hash = sha256(canonicalize(values));
+        check("S4", `the parameter version in force in epoch ${epoch} is ${round.params.version}, with the round's values`, Number(version) === Number(round.params.version) && hash === round.params.sha256,
+          `version ${version}, values ${hash}${hash === round.params.sha256 ? "" : ` (differ in ${differing(values, r.params).join(", ") || "the version only"})`}`);
+      }
+    }
+    // S5 the party of record is admitted and declared under the round's operator for it, as the
+    // policy has it now
+    if (expected.address === null || actor === undefined || actor === null) { check("S5a", `the ${expected.role} is admitted`, null, "not decided: the party is not known"); check("S5b", `the ${expected.role} is declared under operator ${expected.operator}`, null, "not decided: the party is not known"); } else {
+      const a = await read(() => ctx.policy.isAdmitted(actor));
+      check("S5a", `the ${expected.role} is admitted`, a.error ? null : a.value, a.error ?? (a.value ? "admitted" : "not admitted"));
+      const o = await read(() => ctx.policy.operatorOf(actor));
+      check("S5b", `the ${expected.role} is declared under operator ${expected.operator}`, o.error ? null : Number(o.value) === Number(expected.operator), o.error ?? `operator ${Number(o.value) || "undeclared"}`);
+    }
   }
   // S6 the tender: the round's contract, and the tokenId the round fixes - none before the mint,
   // the one minted after it; the submission of a step that names one is the worker's
@@ -404,30 +431,32 @@ async function sendGate(ctx, r, step, facts = {}) {
     const fixed = round.tender.tokenId === null || round.tender.tokenId === undefined ? null : BigInt(round.tender.tokenId);
     if (step === "tender-mint") {
       check("S6b", "the round fixes no tender yet (a second tender is not minted under it)", fixed === null, fixed === null ? "tender.tokenId is null" : `the round fixes tender ${fixed}`);
-      if (facts.bounty !== undefined) check("S6c", `the bounty is at least the round's minimum (${r.params.minBountyWei} wei)`, BigInt(facts.bounty) >= BigInt(r.params.minBountyWei), `${facts.bounty} wei`);
-      if (facts.acceptanceAuthority !== undefined) {
-        const judge = round.tender.acceptance === "demander" ? round.parties.demander.address : round.tender.verifier;
-        check("S6d", `the acceptance authority is the round's ${round.tender.acceptance}`, judge === null ? null : same(facts.acceptanceAuthority, judge), `${facts.acceptanceAuthority}; the round's is ${judge ?? "not filled in"}`);
-      }
+      check("S6c", `the bounty is at least the round's minimum (${r.params.minBountyWei} wei)`, facts.bounty === undefined || facts.bounty === null ? null : BigInt(facts.bounty) >= BigInt(r.params.minBountyWei), facts.bounty === undefined || facts.bounty === null ? "not given" : `${facts.bounty} wei`);
+      const judge = round.tender.acceptance === "demander" ? round.parties.demander.address : round.tender.verifier;
+      check("S6d", `the acceptance authority is the round's ${round.tender.acceptance}`, judge === null || facts.acceptanceAuthority === undefined || facts.acceptanceAuthority === null ? null : same(facts.acceptanceAuthority, judge), `${facts.acceptanceAuthority ?? "not given"}; the round's is ${judge ?? "not filled in"}`);
     } else {
       const given = facts.tokenId === undefined || facts.tokenId === null ? null : BigInt(facts.tokenId);
       check("S6b", "the tender is the one the round fixes (tender.tokenId)", fixed === null ? false : given === null ? null : given === fixed,
         fixed === null ? `the round fixes no tender yet: fill in tender.tokenId after the mint` : `tender ${given ?? "not given"}; the round fixes ${fixed}`);
-      if (facts.fulfiller !== undefined) {
+      if (step === "bridge" || step === "tender-accept") {
         const worker = round.parties.worker.address;
-        check("S6e", `submission ${facts.submissionId ?? "?"} is the round's worker's`, worker === null || facts.fulfiller === null ? null : same(facts.fulfiller, worker), `by ${facts.fulfiller ?? "nobody (no such submission)"}; the round's worker is ${worker ?? "not filled in"}`);
+        check("S6e", `submission ${facts.submissionId ?? "?"} is the round's worker's`, worker === null || facts.fulfiller === undefined || facts.fulfiller === null ? null : same(facts.fulfiller, worker),
+          `by ${facts.fulfiller === undefined ? "not read" : facts.fulfiller === null ? "nobody (no such submission)" : facts.fulfiller}; the round's worker is ${worker ?? "not filled in"}`);
       }
     }
   }
   const failed = checks.filter((c) => c.ok === false);
   const undecided = checks.filter((c) => c.ok === null);
-  const ok = failed.length === 0; // S1 fails when the file is not filled in
-  return { step, round: { name: round.name, file: r.file, sha256: r.sha256 }, checkedAt: new Date().toISOString(), epoch, ok, checks, failed: failed.map((c) => c.id), undecided: undecided.map((c) => c.id) };
+  // every constraint is required: one that failed, and one that could not be decided, each refuse
+  const ok = failed.length === 0 && undecided.length === 0;
+  return { step, round: { name: round.name, file: r.file, sha256: r.sha256 }, checkedAt: new Date().toISOString(), epoch, ok, checks, failed: failed.map((c) => c.id), undecided: undecided.map((c) => c.id),
+    rule: "every constraint listed is required: nothing is sent unless each holds, and one not decided - a fact not given or not read - refuses as one that does not hold" };
 }
 
-/// The error a step stops with when the gate does not allow it: every constraint that failed, in words.
+/// The error a step stops with when the gate does not allow it: every constraint that failed or
+/// could not be decided, in words.
 function sendGateError(gate) {
-  const why = gate.checks.filter((c) => c.ok === false).map((c) => `${c.id} ${c.what} (${c.detail})`);
+  const why = gate.checks.filter((c) => c.ok !== true).map((c) => `${c.id} ${c.what} (${c.ok === false ? c.detail : `not decided: ${c.detail}`})`);
   return new Error(`under the round ${gate.round.name} this ${gate.step} is not allowed: ${why.join("; ")}; nothing was sent`);
 }
 

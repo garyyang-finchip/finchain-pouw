@@ -21,6 +21,9 @@
     "task": "task/1"
   },
   "template": null,
+  "inputSerializations": [
+    "default/1"
+  ],
   "reading": [
     "units = 0 unless the delivery was accepted under the published checks and counts under the contribution rules; otherwise floor((min(input_tokens, inputLimit) * inputWeight + min(canonical_delivery_tokens, outputLimit) * outputWeight) / weightScale)."
   ]

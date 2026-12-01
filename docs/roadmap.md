@@ -341,11 +341,11 @@ The order (Q23; adopted, A70):
    deployed on 2026-11-28 and run on 2026-11-29 with host and hosted-runner audits. R3 uses v2
    as required by A35, with a configuration and an operation package of its own; its design is
    `r3-plan.md` (A89) and its tools are release 0.2.6 (`decisions.md` 28), corrected on the
-   advisor's review in release 0.2.7 (`decisions.md` 29).
+   advisor's reviews in releases 0.2.7 and 0.2.8 (`decisions.md` 29, 30).
 4. The first production increment, beside R3: the mechanism, its build designed in
    `production-increment-1.md` (A89); the components that do not depend on the model and the
-   economic records are release 0.2.6, corrected in 0.2.7; the acceptance path with its module,
-   audit and rehearsal release 0.2.8 (P101). It needs no third party and no cell. The three
+   economic records are release 0.2.6, corrected in 0.2.7 and 0.2.8; the acceptance path with its
+   module, audit and rehearsal release 0.2.9 (P101). It needs no third party and no cell. The three
    further acceptances follow as their parties are there, in no fixed order; by A54 the business
    loop needs acceptances 1, 2 and 4 with one continuous chain from a request to a payment and a
    recomputable GMU and cost, and acceptance 3 is an extension of its own.

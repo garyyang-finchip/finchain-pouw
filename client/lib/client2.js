@@ -423,8 +423,9 @@ async function confirmTender(ctx, signer, { tokenId, submissionId, permit = null
   }
   let roundConstraints = null;
   if (gate !== null) {
-    let fulfiller = null;
-    try { fulfiller = (await token.submissionOf(tokenId, submissionId)).fulfiller; } catch { fulfiller = null; }
+    // the submission's fulfiller is a required fact of the gate: not read (undefined) is not nobody (null)
+    let fulfiller;
+    try { const f = (await token.submissionOf(tokenId, submissionId)).fulfiller; fulfiller = f === ethers.ZeroAddress ? null : f; } catch { fulfiller = undefined; }
     roundConstraints = await gate({ participant, sender, epoch, expectEpoch, tenderContract: source, tokenId, submissionId, fulfiller });
   }
   const contributionId = v2.g1ContributionId(ctx.domain, source, tokenId, submissionId);

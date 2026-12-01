@@ -27,12 +27,16 @@ const pouw = (...args) => spawnSync(process.execPath, [path.join(root, "client",
 
 /// The in-process network behind an endpoint on the loopback, for the command line as a subprocess:
 /// the client that a third party runs, not this process's provider.
-async function endpoint() {
+async function endpoint(intercept = null) {
   const hre = require("hardhat");
   const server = http.createServer((req, res) => {
     let body = ""; req.on("data", (x) => { body += x; });
     req.on("end", async () => {
-      const one = async (q) => { try { return { jsonrpc: "2.0", id: q.id, result: await hre.network.provider.request({ method: q.method, params: q.params ?? [] }) }; } catch (e) { return { jsonrpc: "2.0", id: q.id, error: { code: e.code ?? -32000, message: e.message, data: e.data } }; } };
+      const one = async (q) => {
+        const held = intercept ? intercept(q) : null;
+        if (held) return { jsonrpc: "2.0", id: q.id, error: held };
+        try { return { jsonrpc: "2.0", id: q.id, result: await hre.network.provider.request({ method: q.method, params: q.params ?? [] }) }; } catch (e) { return { jsonrpc: "2.0", id: q.id, error: { code: e.code ?? -32000, message: e.message, data: e.data } }; }
+      };
       const input = JSON.parse(body);
       const out = Array.isArray(input) ? await Promise.all(input.map(one)) : await one(input);
       res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(out));
@@ -437,6 +441,35 @@ describe("Ledger v2: a round on a deployment used again", () => {
       const draftGate = await roundLib.sendGate(await w.connect(draft), draft, "work", { participant: theWorker.address, sender: theWorker.address, epoch: 1n });
       expect([draftGate.ok, draftGate.failed, draftGate.undecided]).to.deep.equal([false, ["S1"], ["S3"]]);
       expect(draftGate.checks[0].detail).to.equal("not filled in: epochs.first, epochs.last");
+      // a constraint that could not be decided refuses as one that does not hold (V027-01): the
+      // chain's epoch not read, a fact not given, a read the endpoint did not serve
+      const boundCtx = await w.connect(bound);
+      const unread = await roundLib.sendGate(boundCtx, bound, "tender-fund", { sender: w.demander.address, epoch: null, epochError: "connection refused", tenderContract: w.d.taskToken.target, tokenId: 7n });
+      expect([unread.ok, unread.failed, unread.undecided]).to.deep.equal([false, ["S6b"], ["S3"]]);
+      expect(unread.checks.find((c) => c.id === "S3").detail).to.include("the chain's epoch was not read (connection refused)");
+      expect(unread.checks.every((c) => c.required === true)).to.equal(true);
+      expect(() => { throw roundLib.sendGateError(unread); }).to.throw("S3 the round is not over at the chain's epoch (not decided: the chain's epoch was not read (connection refused)");
+      const noFacts = await roundLib.sendGate(boundCtx, bound, "work", { epoch: 1n });
+      expect([noFacts.ok, noFacts.undecided]).to.deep.equal([false, ["S2", "S5a", "S5b"]]);
+      const noEpoch = await roundLib.sendGate(boundCtx, bound, "work", { participant: theWorker.address, sender: theWorker.address });
+      expect([noEpoch.ok, noEpoch.undecided]).to.deep.equal([false, ["S3", "S4"]]);
+      const broken = { ...boundCtx, policy: { ...boundCtx.policy, paramsFor: async () => { throw new Error("endpoint gone"); }, isAdmitted: boundCtx.policy.isAdmitted.bind(boundCtx.policy), operatorOf: boundCtx.policy.operatorOf.bind(boundCtx.policy) } };
+      const readFailed = await roundLib.sendGate(broken, bound, "work", { participant: theWorker.address, sender: theWorker.address, epoch: 1n });
+      expect([readFailed.ok, readFailed.undecided, readFailed.checks.find((c) => c.id === "S4").detail]).to.deep.equal([false, ["S4"], "could not be read: endpoint gone"]);
+      const noFulfiller = await roundLib.sendGate(boundCtx, bound, "tender-accept", { sender: w.demander.address, epoch: 1n, tenderContract: w.d.taskToken.target, tokenId: 7n, submissionId: 1n });
+      expect(noFulfiller.undecided).to.include("S6e");
+      // at the command line, the real client refuses a tender step whose epoch the endpoint cannot
+      // serve: an endpoint that answers everything but currentEpoch
+      const selector = w.d.policy.interface.getFunction("currentEpoch").selector;
+      const partial = await endpoint((q) => (q.method === "eth_call" && typeof q.params?.[0]?.data === "string" && q.params[0].data.startsWith(selector) ? { code: -32000, message: "no" } : null));
+      try {
+        const demanderKey = await keyFile(w.dir, "the-demander", w.steward);
+        w.writeRound({ ...bound.round, parties: { ...bound.round.parties, demander: { ...bound.round.parties.demander, address: demanderKey.address } }, tender: { ...bound.round.tender, tokenId: null } });
+        const nonceD = await ethers.provider.getTransactionCount(demanderKey.address);
+        const r2 = await partial.run("tender", "mint", "--manifest", w.manifestPath, "--round", w.roundPath, "--key-file", demanderKey.file, "--bounty-eth", "0.002", "--label", "unread");
+        expect([r2.status, r2.stderr.includes("S3 the round is not over at the chain's epoch (not decided: the chain's epoch was not read"), r2.stderr.includes("nothing was sent")], r2.stderr).to.deep.equal([1, true, true]);
+        expect(await ethers.provider.getTransactionCount(demanderKey.address)).to.equal(nonceD);
+      } finally { await partial.close(); w.writeRound(draft.round); }
       r = await ep.run("work", "--manifest", w.manifestPath, "--round", w.roundPath, "--key-file", theWorker.file, "--epoch", "1");
       expect([r.status, r.stderr.includes("is not one of the round fixture-round's epochs (not filled in); nothing was sent")]).to.deep.equal([1, true]);
       expect(await receipts()).to.equal(1n);
@@ -521,11 +554,31 @@ describe("Ledger v2: a round on a deployment used again", () => {
       await t2.fund(ctx, w.demander, { tokenId: second.tokenId, amount: bounty });
       const sub2 = await t2.submit(ctx, w.worker, { tokenId: second.tokenId, resultHash: ethers.id("r2") });
       await t2.accept(ctx, w.demander, { tokenId: second.tokenId, submissionId: sub2.submissionId });
-      ({ result } = await w.check({ phase: "review", round: fixed, tokenId: second.tokenId }));
+      const unfixed = w.writeRound({ ...fixed.round, tender: { ...fixed.round.tender, tokenId: null } });
+      ({ result } = await w.check({ phase: "review", round: unfixed, tokenId: second.tokenId }));
       expect([result.ok, w.byId(result, "T8").ok, w.byId(result, "T8").detail]).to.deep.equal([false, false, "not bridged at the block"]);
-      // the review without a tender, where the round file names none and none is given
+      // the round's fixed tender is the tender: --token-id may name it and no other (V027-03)
+      let other = null;
+      try { await w.check({ phase: "review", round: fixed, tokenId: second.tokenId }); } catch (e) { other = e; }
+      expect(other.message).to.include(`the round fixes tender ${minted.tokenId}; --token-id ${second.tokenId} is another tender`);
+      ({ result } = await w.check({ phase: "review", round: fixed, tokenId: minted.tokenId }));
+      expect(result.ok).to.equal(true);
+      // an empty tender - funded or not, no submission, no completion, no receipt - is no completed round (V027-02)
+      const empty = await t2.mint(ctx, w.demander, { bounty, label: "r3-review-empty" });
+      ({ result } = await w.check({ phase: "review", round: unfixed, tokenId: empty.tokenId }));
+      expect([result.ok, w.byId(result, "T7"), w.byId(result, "T8")]).to.deep.equal([false,
+        { id: "T7", what: "the worker's submission was accepted and its bounty paid or credited", ok: false, detail: "the round's worker made no submission on the tender" },
+        { id: "T8", what: "the worker's accepted submission was confirmed to the ledger (the bridge)", ok: false, detail: "no submission, no receipt" }]);
+      // a submission of the worker pending or rejected at the review: not a completion either
+      const pendingT = await t2.mint(ctx, w.demander, { bounty, label: "r3-review-pending" });
+      await t2.fund(ctx, w.demander, { tokenId: pendingT.tokenId, amount: bounty });
+      await t2.submit(ctx, w.worker, { tokenId: pendingT.tokenId, resultHash: ethers.id("p") });
+      ({ result } = await w.check({ phase: "review", round: unfixed, tokenId: pendingT.tokenId }));
+      expect([result.ok, w.byId(result, "T7").ok, w.byId(result, "T7").detail, w.byId(result, "T8").ok]).to.deep.equal([false, false, "submission 1: pending", false]);
+      // the review without a tender, where the round file names none and none is given: no completion to review, and it does not hold
       ({ result } = await w.check({ phase: "review", round: w.writeRound(w.round) }));
-      expect([result.ok, result.tender, result.checks.some((c) => c.id.startsWith("T"))]).to.deep.equal([true, null, false]);
+      expect([result.ok, result.tender, w.byId(result, "T0").ok]).to.deep.equal([false, null, false]);
+      expect(w.byId(result, "T0").detail).to.include("cannot be reviewed");
       // the tender phase still needs one
       let none = null;
       try { await w.check({ phase: "tender", round: w.writeRound(w.round) }); } catch (e) { none = e; }
@@ -569,16 +622,44 @@ describe("Ledger v2: a round on a deployment used again", () => {
       fs.writeFileSync(unknown, JSON.stringify({ transactions: [{ step: "mint", txHash: ethers.id("never"), from: w.demander.address, nonce: nonceNow + 5, status: "unknown" }] }));
       try { await t2.resume(ctx, "mint", unknown); } catch (e) { said = e; }
       expect(said.message).to.include("is still unused: the transaction was dropped");
-      fs.writeFileSync(unknown, JSON.stringify({ transactions: [{ step: "fund", txHash: ethers.id("x"), from: w.demander.address, nonce: 0 }] }));
+        fs.writeFileSync(unknown, JSON.stringify({ transactions: [{ step: "fund", txHash: ethers.id("x"), from: w.demander.address, nonce: 0 }] }));
       try { await t2.resume(ctx, "mint", unknown); } catch (e) { said = e; }
       expect(said.message).to.include("names no transaction of a mint step with a hash");
+      // the transaction is the step it is said to be (V027-04): a transfer of a tender put in a
+      // record as a mint is not a mint - the call is transferFrom and the Transfer is not from the
+      // zero address; a deposit by another key is not this key's; a record naming another tender
+      const moved = await (await w.d.taskToken.connect(w.demander).transferFrom(w.demander.address, w.other.address, second.tokenId)).wait();
+      const claimed = path.join(w.dir, "claimed.json");
+      fs.writeFileSync(claimed, JSON.stringify({ transactions: [{ step: "mint", txHash: moved.hash, from: w.demander.address, nonce: moved.nonce ?? null }] }));
+      let notMint = null;
+      try { await t2.resume(ctx, "mint", claimed); } catch (e) { notMint = e; }
+      expect(notMint.message).to.include("called a function this client does not know (selector 0x23b872dd), not mintTask: it is not a mint; nothing was sent");
+      await (await w.d.taskToken.connect(w.other).transferFrom(w.other.address, w.demander.address, second.tokenId)).wait();
+      fs.writeFileSync(claimed, JSON.stringify({ transactions: [{ step: "mint", txHash: first.txHash, from: w.other.address, nonce: 0 }] }));
+      try { await t2.resume(ctx, "mint", claimed); } catch (e) { notMint = e; }
+      expect(notMint.message, notMint.message).to.include(`was sent by ${w.demander.address}, not by ${w.other.address} as the record says`);
+      const byOther = await (await w.d.taskToken.connect(w.other).fundTask(second.tokenId, 1n, { value: 1n })).wait();
+      fs.writeFileSync(claimed, JSON.stringify({ transactions: [{ step: "fund", txHash: byOther.hash, from: w.other.address, nonce: null }] }));
+      const othersDeposit = await t2.resume(ctx, "fund", claimed);
+      expect([othersDeposit.funder, othersDeposit.amount]).to.deep.equal([w.other.address, 1n]); // the journal names the other key: its own deposit
+      fs.writeFileSync(claimed, JSON.stringify({ transactions: [{ step: "fund", txHash: byOther.hash, from: w.demander.address, nonce: null }] }));
+      try { await t2.resume(ctx, "fund", claimed); } catch (e) { notMint = e; }
+      expect(notMint.message).to.include(`was sent by ${w.other.address}, not by ${w.demander.address}`);
+
       // the deposit: done by this key's deposit in the events; after the payout, a complete tender is
       // not deposited into again by itself, and --add is the explicit further deposit
       const funded = await t2.fund(ctx, w.demander, { tokenId: first.tokenId, amount: bounty });
       const fundRecord = path.join(w.dir, "fund.json");
       fs.writeFileSync(fundRecord, JSON.stringify(t2.runRecord(ctx, funded, { rpc: "http://x" })));
       const fundResumed = await t2.resume(ctx, "fund", fundRecord);
-      expect([fundResumed.command, fundResumed.tokenId, fundResumed.amount, fundResumed.done.txHash]).to.deep.equal(["tender-fund", first.tokenId, bounty, funded.txHash]);
+      expect([fundResumed.command, fundResumed.tokenId, fundResumed.amount, fundResumed.done.txHash, fundResumed.recovered.call]).to.deep.equal(["tender-fund", first.tokenId, bounty, funded.txHash, "fundTask"]);
+      // a record of this client that names another tender than the transaction's is refused
+      const misnamed = JSON.parse(JSON.stringify(t2.runRecord(ctx, funded, { rpc: "http://x" })));
+      misnamed.tokenId = String(second.tokenId);
+      fs.writeFileSync(claimed, JSON.stringify(misnamed));
+      let misnamedErr = null;
+      try { await t2.resume(ctx, "fund", claimed); } catch (e) { misnamedErr = e; }
+      expect(misnamedErr.message).to.include(`is of tender ${first.tokenId}, and the record says tender ${second.tokenId}`);
       const sub = await t2.submit(ctx, w.worker, { tokenId: first.tokenId, resultHash: ethers.id("r") });
       const subRecord = path.join(w.dir, "submit.json");
       fs.writeFileSync(subRecord, JSON.stringify(t2.runRecord(ctx, sub, { rpc: "http://x" })));

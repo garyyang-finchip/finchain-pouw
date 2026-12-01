@@ -331,7 +331,7 @@ function transactionsOf(file) {
   const text = fs.readFileSync(file, "utf8");
   let value = null;
   try { value = JSON.parse(text); } catch { value = null; }
-  if (value && typeof value === "object" && Array.isArray(value.transactions)) return { kind: "record", transactions: value.transactions };
+  if (value && typeof value === "object" && Array.isArray(value.transactions)) return { kind: "record", transactions: value.transactions, record: value };
   const events = [];
   for (const line of text.split("\n")) {
     if (line.trim() === "") continue;
@@ -354,7 +354,7 @@ async function resume(ctx, step, file, { tenderContract = null } = {}) {
   const name = { mint: "mint", fund: "fund", submit: "submit", accept: "accept" }[step];
   if (!name) throw new Error(`--resume is for mint, fund, submit or accept, not ${step}`);
   const contract = contractOf(ctx, tenderContract, ctx.provider);
-  const { kind, transactions } = transactionsOf(file);
+  const { kind, transactions, record } = transactionsOf(file);
   const sent = transactions.filter((t) => t.step === name && t.txHash);
   if (sent.length === 0) {
     throw new Error(`${file} (${kind}) names no transaction of a ${name} step with a hash: there is nothing to go on from, and a run without --resume is a new operation; nothing was sent`);
@@ -374,17 +374,31 @@ async function resume(ctx, step, file, { tenderContract = null } = {}) {
   }
   if (!same(rc.to, contract.target)) throw new Error(`${where} was sent to ${rc.to}, not to the tender contract ${contract.target}; nothing was sent`);
   if (rc.status !== 1) throw new Error(`${where} failed in block ${rc.blockNumber}: the ${name} did not happen; a run without --resume is a new operation; nothing was sent`);
+  // the transaction is the step it is said to be (V027-04): a journal line saying mint is a claim,
+  // and the transaction's own call, sender and events are the proof - a transfer of a tender, a
+  // deposit by another address, a submission by another address are not this run's step
+  if (t.from && !same(rc.from, t.from)) throw new Error(`${where} was sent by ${rc.from}, not by ${t.from} as the ${kind} says; nothing was sent`);
+  const tx = await ctx.provider.getTransaction(t.txHash);
+  let call = null;
+  try { call = tx ? contract.interface.parseTransaction({ data: tx.data, value: tx.value }) : null; } catch { call = null; }
+  const method = { mint: "mintTask", fund: "fundTask", submit: "submitFulfillment", accept: "acceptFulfillment" }[name];
+  if (!call || call.name !== method) throw new Error(`${where} called ${call ? call.name : `a function this client does not know (selector ${tx ? tx.data.slice(0, 10) : "unknown"})`}, not ${method}: it is not a ${name}; nothing was sent`);
   const events = eventsIn(contract, rc);
-  const recovered = { file, kind, txHash: rc.hash, block: rc.blockNumber, from: rc.from };
+  const recovered = { file, kind, txHash: rc.hash, block: rc.blockNumber, from: rc.from, call: method };
   const common = { contract: contract.target, transactions: [], txHash: null, block: null, gasUsed: null, alreadyDone: true, recovered };
-  const one = (eventName) => {
-    const ev = events.find((e) => e.name === eventName);
-    if (!ev) throw new Error(`${where} shows no ${eventName} event of the tender contract: it was not a ${name}; nothing was sent`);
+  const one = (eventName, fits = () => true, why = "") => {
+    const ev = events.find((e) => e.name === eventName && fits(e));
+    if (!ev) throw new Error(`${where} shows no ${eventName} event of the tender contract${why ? ` ${why}` : ""}: it was not a ${name}${why ? " of this run" : ""}; nothing was sent`);
     return ev;
   };
+  /// what the earlier run's record says the step was given, where it says it: compared with the call
+  const said = kind === "record" ? record : null;
+  const expectId = (value) => { if (said && said.tokenId !== undefined && said.tokenId !== null && BigInt(said.tokenId) !== BigInt(value)) throw new Error(`${where} is of tender ${value}, and the record says tender ${said.tokenId}; nothing was sent`); };
   if (name === "mint") {
-    const ev = one("Transfer");
+    // a mint is a Transfer from the zero address in a mintTask call by this sender
+    const ev = one("Transfer", (e) => e.args.from === ethers.ZeroAddress, "from the zero address (a mint, not a transfer)");
     const tokenId = ev.args.tokenId;
+    if (said && said.taskHash && said.taskHash !== call.args[4]) throw new Error(`${where} minted a tender with the task hash ${call.args[4]}, and the record says ${said.taskHash}; nothing was sent`);
     const terms = await contract.tenderTermsOf(tokenId);
     const task = await contract.taskOf(tokenId);
     return { command: "tender-mint", ...common, tokenId, owner: await contract.ownerOf(tokenId), acceptanceAuthority: await contract.acceptanceAuthorityOf(tokenId),
@@ -392,16 +406,20 @@ async function resume(ctx, step, file, { tenderContract = null } = {}) {
       taskHash: task.taskHash, label: null };
   }
   if (name === "fund") {
-    const ev = one("TenderFunded");
+    const ev = one("TenderFunded", (e) => same(e.args.funder, rc.from), "by the sender (a deposit of this key)");
+    expectId(ev.args.tokenId);
     return { command: "tender-fund", ...common, tokenId: ev.args.tokenId, funder: ev.args.funder, amount: ev.args.amount, escrowBefore: ev.args.escrowBalance - ev.args.amount, escrowAfter: await contract.escrowBalanceOf(ev.args.tokenId),
       done: { how: "this run's deposit was found by its transaction", txHash: rc.hash, block: rc.blockNumber, escrowThen: ev.args.escrowBalance } };
   }
   if (name === "submit") {
-    const ev = one("FulfillmentSubmitted");
+    const ev = one("FulfillmentSubmitted", (e) => same(e.args.fulfiller, rc.from), "by the sender (a submission of this key)");
+    expectId(ev.args.tokenId);
     const s = await contract.submissionOf(ev.args.tokenId, ev.args.submissionId);
     return { command: "tender-submit", ...common, tokenId: ev.args.tokenId, fulfiller: ev.args.fulfiller, resultHash: ev.args.resultHash, resultURI: ev.args.resultURI, submissionId: ev.args.submissionId, status: STATUS_NAME[Number(s.status)] };
   }
   const ev = one("FulfillmentAccepted");
+  expectId(ev.args.tokenId);
+  if (said && said.submissionId !== undefined && said.submissionId !== null && BigInt(said.submissionId) !== ev.args.submissionId) throw new Error(`${where} accepted submission ${ev.args.submissionId}, and the record says ${said.submissionId}; nothing was sent`);
   return { command: "tender-accept", ...common, tokenId: ev.args.tokenId, submissionId: ev.args.submissionId, judge: rc.from, fulfiller: ev.args.fulfiller, status: "accepted",
     payment: await paymentOf(ctx, contract, ev.args.tokenId, ev.args.submissionId, ev.args.fulfiller, { rc }) };
 }
