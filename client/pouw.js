@@ -88,9 +88,10 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        declaration, or the supply, funding and payment block of --supply. The
                                        record holds the salt and the envelope: keep it; the reveal needs both.
                                        --envelope-out writes the envelope alone, to give to the demander
-  pouw inference reveal --from <commit record>
+  pouw inference reveal --from <commit record> --published-set <file>
                                        the worker, after the commit deadline: open the commitment with the
-                                       membership proof and the envelope's hash
+                                       membership proof and the envelope's hash; the set must be the one the
+                                       commit's record names by SHA-256
   pouw inference decide <tokenId> <submissionId> --set <file> --fixture <id>
                                        anyone, after the reveal deadline, with the demander's set: settle the
                                        submission when its answer equals the reference, refuse it on the

@@ -774,9 +774,10 @@ async function main() {
   // the copier: the worker's commitment on acc-1, submitted as the delegate's own
   const copied5 = await inf5.tender.connect(anyone5).submitFulfillment(tenders5["acc-1"].tokenId, commits5["acc-1"].commitment, "finchain-pouw:copied").then((tx) => tx.wait());
   const copiedId5 = await inf5.tender.submissionCountOf(tenders5["acc-1"].tokenId);
-  check("inference: the worker commits an answer per tender as the result hash (the answer shown to nobody), and the envelope of each delivery names the stand-in; pouw inference commit keeps the salt and the envelope in its record and writes the envelope apart, its hash the one the reveal will state",
+  check("inference: the worker commits an answer per tender as the result hash (the answer shown to nobody), and the envelope of each delivery names the stand-in; pouw inference commit keeps the salt and the envelope in its record and writes the envelope apart, its hash the one the reveal will state; the records name the sets by name and SHA-256, never by a path of this machine",
     Object.values(commits5).every((x) => x.transaction.status === 1) && Object.values(envelopes5).every((e) => e.supply.form === "stand-in") && copied5.status === 1
-    && commitCli5.envelope.envelopeHash === envelopes5["acc-3"].envelopeHash && /^0x[0-9a-f]{64}$/.test(commitCli5.salt) && envelopes5["acc-3"].work.worker === address["wallet-b"] && envelopes5["acc-3"].work.demander === address["wallet-a"]);
+    && commitCli5.envelope.envelopeHash === envelopes5["acc-3"].envelopeHash && /^0x[0-9a-f]{64}$/.test(commitCli5.salt) && envelopes5["acc-3"].work.worker === address["wallet-b"] && envelopes5["acc-3"].work.demander === address["wallet-a"]
+    && commitCli5.publishedSet.name === "published-set.json" && commitCli5.publishedSet.file === undefined && demandCli5.set.file === undefined && !JSON.stringify([demandCli5, commitCli5]).includes(OUT5));
   const f1 = set5.fixtures[0];
   const revealArgs5 = (id, by, extra = {}) => ({ verifier: inf5.verifier, tender: inf5.tender, set: published5, tokenId: tenders5[id].tokenId, submissionId: commits5[id].submissionId, contentKey: set5.fixtures.find((f) => f.id === id).contentKey, answer: commits5[id].answer, salt: commits5[id].salt, envelopeHash: envelopes5[id].envelopeHash, ...extra });
   // a reveal before the deadline is refused; then the reveals
@@ -786,7 +787,7 @@ async function main() {
   await setTime(latestOf5("commitDeadline") + 1n);
   const reveals5 = {};
   for (const f of inProcess5) reveals5[f.id] = await chain5.reveal(ctx5, worker5, revealArgs5(f.id));
-  const revealCli5 = must(await pouw5(["inference", "reveal", "--from", commitRecord5, "--out", path.join(OUT5, "reveal-acc-3.json")], "wallet-b"), "pouw inference reveal").json;
+  const revealCli5 = must(await pouw5(["inference", "reveal", "--from", commitRecord5, "--published-set", path.join(OUT5, "published-set.json"), "--out", path.join(OUT5, "reveal-acc-3.json")], "wallet-b"), "pouw inference reveal").json;
   reveals5["acc-3"] = { ...revealCli5, transaction: revealCli5.transactions[0] };
   const copierReveal5 = await chain5.reveal(ctx5, anyone5, revealArgs5("acc-1", anyone5, { submissionId: copiedId5 })).then(() => null, refused5);
   check("inference: a reveal before the commit deadline is refused (RevealBeforeDeadline); after it each worker's reveal opens its commitment with the published set's membership proof - pouw inference reveal from the commit's record; the copied commitment opens nothing under the copier (CommitmentNotOpened)",

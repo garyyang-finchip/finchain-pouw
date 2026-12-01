@@ -4,7 +4,9 @@
 "use strict";
 
 const fs = require("fs");
+const path = require("path");
 const { ethers } = require("ethers");
+const crypto = require("crypto");
 const g = require("../genesis");
 const { sealed } = require("../canonical");
 const { CLIENT } = require("../report");
@@ -23,6 +25,8 @@ const endpointHost = (rpc) => { try { return new URL(rpc).host; } catch { return
 const whole = (v, what) => { if (!/^\d+$/.test(v ?? "")) throw new Error(`${what} is a whole number`); return BigInt(v); };
 const eth = (v, name) => { if (!/^\d+(\.\d+)?$/.test(v ?? "")) throw new Error(`--${name} is an amount in ETH, such as 0.002`); return ethers.parseEther(v); };
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+// a file is named in a record by its name and its SHA-256, never by where it lay on the machine that ran
+const fileRef = (file) => ({ name: path.basename(file), sha256: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex") });
 
 function record(ctx, rpc, host, body) {
   const d = ctx.deployment ?? {};
@@ -53,7 +57,7 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
       judgmentWindow: opts["judgment-window"] === undefined ? null : Number(whole(opts["judgment-window"], "--judgment-window")), taskURI: opts["task-uri"] ?? null,
     });
     return {
-      record: record(ctx, rpc, host, { command: "inference-demand", ...r, set: { file: opts.set, name: set.name, root: set.root } }),
+      record: record(ctx, rpc, host, { command: "inference-demand", ...r, set: { ...fileRef(opts.set), name: set.name, root: set.root } }),
       text: `demanded: tender ${r.tokenId} of fixture ${r.fixtureId} (content key ${r.contentKey}), commit by ${r.commitDeadline}, reveal by ${r.revealDeadline}, bounty ${ethers.formatEther(r.bounty)} ETH, ${r.completions} commitment(s) at once (escrow ${ethers.formatEther(r.escrow)} ETH)\n  ${r.transactions.map(txLine).join("\n  ")}`,
     };
   }
@@ -89,14 +93,16 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
       fs.writeFileSync(opts["envelope-out"], JSON.stringify(g.jsonable(env), null, 2) + "\n", { flag: "wx" });
     }
     return {
-      record: record(ctx, rpc, host, { command: "inference-commit", tokenId, submissionId: cm.submissionId, worker: cm.worker, contentKey: cm.contentKey, fixtureId: fixture.id, commitment: cm.commitment, salt: cm.salt, answerHash: cm.answerHash, answer, envelope: env, publishedSet: { file: opts["published-set"], root: published.root }, transactions: [cm.transaction] }),
+      record: record(ctx, rpc, host, { command: "inference-commit", tokenId, submissionId: cm.submissionId, worker: cm.worker, contentKey: cm.contentKey, fixtureId: fixture.id, commitment: cm.commitment, salt: cm.salt, answerHash: cm.answerHash, answer, envelope: env, publishedSet: { ...fileRef(opts["published-set"]), root: published.root }, transactions: [cm.transaction] }),
       text: `committed: tender ${tokenId} submission ${cm.submissionId}, commitment ${cm.commitment}, envelope ${env.envelopeHash}\n  keep this record: the reveal needs its salt and its envelope${opts["envelope-out"] !== undefined ? `; the envelope alone is in ${opts["envelope-out"]}` : ""}\n  ${txLine(cm.transaction)}`,
     };
   }
   if (step === "reveal") {
     const from = readJson(need(opts.from, "--from"));
     if (from.schema !== RUN_SCHEMA || from.command !== "inference-commit") throw new Error("--from is the record of pouw inference commit");
-    const published = chain.loadPublishedSet(opts["published-set"] ?? from.publishedSet.file, spec);
+    const published = chain.loadPublishedSet(need(opts["published-set"], "--published-set (the record names the set by name and SHA-256, not by a path)"), spec);
+    const have = crypto.createHash("sha256").update(fs.readFileSync(opts["published-set"])).digest("hex");
+    if (have !== from.publishedSet.sha256) throw new Error(`--published-set is not the set the commit was made from (SHA-256 ${have}, the record's ${from.publishedSet.sha256})`);
     const r = await chain.reveal(ctx, signer, { verifier: inf.verifier, tender: inf.tender, set: published, tokenId: BigInt(from.tokenId), submissionId: BigInt(from.submissionId), contentKey: from.contentKey, answer: from.answer, salt: from.salt, envelopeHash: from.envelope.envelopeHash });
     return { record: record(ctx, rpc, host, { command: "inference-reveal", ...r, transactions: [r.transaction] }), text: `revealed: tender ${r.tokenId} submission ${r.submissionId}, answer ${r.answerHash}, envelope ${r.envelopeHash}\n  ${txLine(r.transaction)}` };
   }
