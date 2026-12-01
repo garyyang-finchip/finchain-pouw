@@ -1,0 +1,23 @@
+ERC-8506 AI Inference Token Onchain - the four record schemas at the pinned revision (P59)
+
+Source    https://github.com/garyyang-finchip/ai-inference-token
+Commit    2b62b6171a504dc504cbb89a1b2b5d13520e1595 (2026-11-23; repository version 0.3.0)
+License   CC0-1.0 (the source repository's LICENSE)
+
+The four JSON files in this directory are copies, byte for byte, of
+assets/erc-8506/schemas/unit.schema.json, grade.schema.json, source.schema.json and
+receipt.schema.json of the source at that commit. SHA256SUMS lists them;
+client/lib/inference/erc8506.js holds the same hashes and refuses a copy that differs;
+test/erc8506.test.js checks both.
+
+Why they are here. docs/production-service.md 4.2 maps this protocol's records to the
+standard's: two Unit records and a Grade record are written as conformant records and
+validated against these schemas when they are written; from the Source record a vocabulary
+is taken and from the Receipt record the format of two members. The copies are what the
+validation reads. No build, test or run of this repository fetches the standard; nothing
+here depends on the standard's status in the EIP repository (A67). The envelope of this
+repository (finchain-pouw.envelope/2) is a record of its own and not a record of ERC-8506.
+
+The standard is a draft and may change. A later revision is adopted by a new pin: a new
+directory named by the new commit's first eight characters, with its own NOTICE and
+SHA256SUMS, a new version of the profile's specification, and never silently.

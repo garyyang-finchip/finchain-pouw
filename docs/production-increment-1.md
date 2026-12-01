@@ -57,7 +57,7 @@ reserve.
 | 0.2.6 | Built. Off chain: the specification files - the instruction, the output schema, the canonical forms `text/1`, `result/1` and `task/1` - under `specs/g1.inference/1/`, with measurement rule version 1 and its stand-in counter; the development fixture set of six, each with its content key, its reference commitment and the set's root; the evaluator C1 to C3 with its published reasons; the measurement interface, every count naming its counter and origin, the stand-in labelled wherever its count goes; the envelope, its builder and its check; the recount from the content, with `unauditable` where content is missing (`client/lib/inference/`, rows L71 to L74). The economic records: the work record, the operating report and the consolidation (`specs/economics/1/`, `client/lib/economics/`, rows L75 to L77). The canonical form of a result writes numbers as RFC 8785 does, so that an amount of 14.5 can be delivered (P99) |
 | 0.2.7 | Built. The corrections of the advisor's review of 0.2.6 (`decisions.md` 29): the recount decides each dimension on its own and binds the rule, the evaluator, the limits, the counter and the input serialization by content (`finchain-pouw.recount/2`, `finchain-pouw.envelope/2`); the result is read strictly and the schema's every keyword enforced; the economic records count a request once, offset an internal payment on both sides, list test payments and unattributed revenue apart and derive nothing from a missing figure; and the tools of round R3 hold a send to the round, check a finished round in a review phase, recover a tender step from its transaction and attribute a payment to its own acceptance. No module on chain |
 | 0.2.8 | Built. The corrections of the advisor's review of 0.2.7 (`decisions.md` 30): the gate of a round refuses what it cannot decide; the review of a finished round requires the round's completion on the tender it fixes; a resumed tender step is shown to be the step; the recount's task identity decides, `default/1` is the one serialization of profile version 1 and the local qualification is told from the chain receipt status; the economic figures carry a missing figure into every subtotal, count one flow once across records, tell the procurement's cash, credit and test payments apart and judge the payer before the demand. No module on chain |
-| 0.2.9 | On chain and in the client, together (P101): the profile's acceptance path with its enforced timing - the commitment before the deadline, the reveal after it, the reference revealed after the reveals - so that no party has to rely on the other's patience; the profile's module, which shows that a delivery is a member of the committed set, was issued by a named demander and settled by that path; the client's audit re-deciding the module's receipts the same way (section 5); the adapter; the reference worker and demander; the rehearsal of the whole on a development network with the stand-in. A default tender's `Accepted` does not qualify a delivery under the profile. The ledger's frozen interfaces stay as they are |
+| 0.2.9 | Built (`decisions.md` 31). On chain and in the client, together (P101): the profile's acceptance path with its enforced timing - the commitment before the deadline, the reveal after it, the reference revealed after the reveals - as `InferenceVerifierV1`, the tender's acceptance authority, with every hash defined in `specs/g1.inference/1/commitments.md`; the profile's module, `InferenceModuleV1`, which records a settlement by that path alone, with the worker's envelope hash and the unit derived from the proofs against the version's roots; the client's audit re-deciding the module's receipts from the chain, the commitment recomputed from the reveal's transaction (`ledger-v2.md` 13.4); the deployment of the profile beside a v2 deployment (`deploy-inference.js`); the reference demander, worker and settling party as a library and as `pouw inference`; the rehearsal's part 5 with the stand-in; the ERC-8506 copies, the validator for their keywords, and the two Units and the Grade written and validated for the stand-in. A default tender's `Accepted` does not qualify a delivery under the profile. The ledger's frozen interfaces stay as they are. Not deployed on a public chain by this release |
 | a later package | the candidates of the model and their comparison, for the owner's choice; then the counting version locked |
 | the run | acceptance 1 on Finchain Sepolia, under an operation package of its own |
 
@@ -111,15 +111,24 @@ when it minted the tender. Set against the checks of the profile:
 
 Equal hashes are no evidence of the quality of an extraction beyond the reference, of where it came
 from, or that a model ran. The hashlock verifier settles before any commitment of the worker, so
-it does not meet section 4 as it is. The interface of the verifier and of its use is compared with
-the route of section 4 in release 0.2.9; if it cannot carry a commitment before the reveal, the
-profile has a verifier of its own, which the tender names as its acceptance authority. Either way
-the ledger's frozen interfaces do not change: the ledger reads the settlement through the adapter.
+it does not meet section 4 as it is. The comparison was made in release 0.2.9 (`decisions.md`
+31.1): the hashlock verifier cannot carry a commitment before the reveal, since the submission's
+hash is the answer's and is readable at once. The profile therefore has a verifier of its own,
+`InferenceVerifierV1`, which the tender names as its acceptance authority and which the ERC-8414
+contract calls inside `settleFulfillment`; the reference and its salt are the proof it is handed.
+The ledger's frozen interfaces do not change: the profile's module records the settlement to the
+ledger as `g1.tender`'s adapter does for the default path.
 
 The module and its audit come together. The profile's module enters a deployment only when the
 client's audit re-decides its receipts - the membership of the committed set and the named
 demander - so that an epoch with such receipts is `complete`. An increment whose receipts the audit
-could only list as undecided is not accepted.
+could only list as undecided is not accepted. In release 0.2.9 the audit re-decides them (P113):
+the epoch of the rehearsal's part 5 is `complete`, with each receipt's path read from the chain.
+
+What section 4 wrote as `H(domain, contentKey, worker, H(canonical answer), salt)` is built as
+`keccak256(abi.encode(COMMIT_DOMAIN, chainId, taskContract, tokenId, contentKey, worker,
+keccak256(canonical answer), salt))`: the chain, the tender contract and the tender are in the
+commitment too, so that a commitment made for one tender opens nothing on another (P108).
 
 ## 6. The operating report, and what is paid (P97)
 

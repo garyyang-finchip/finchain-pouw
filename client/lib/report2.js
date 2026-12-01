@@ -105,6 +105,7 @@ function auditRecord(ctx, report, { deployment = {}, rpc = "", recordedAt = new 
       blockNumber: it.blockNumber, txHash: it.txHash, facts: it.facts ?? null,
       ...(it.entry ? { entry: it.entry } : {}),
       ...(it.tender ? { tender: it.tender } : {}),
+      ...(it.inference ? { inference: it.inference } : {}),
     })),
     reading: [
       "Test points are the value of a function of the ledger; nothing was issued, credited or made claimable.",
@@ -118,6 +119,7 @@ function auditRecord(ctx, report, { deployment = {}, rpc = "", recordedAt = new 
       "A receipt listed under undecided was not re-decided: its work is of a function or a module this client does not read. Its recorded status is in the totals as recorded, and complete is false. complete says that the work of every receipt was re-decided within what this client reads; it does not say that the authorization behind each receipt was shown, which each receipt's entry says for itself.",
       "The ledger reads a tender as it stands when it is confirmed; observations list what the tender's log shows about the moment it settled.",
       "The tender's log shows the authority that was registered before an acceptance. It does not establish who carried out a verification; where the authority changed in the acceptance's own transaction the record says evidence-insufficient and concludes nothing about a party.",
+      ...(report.receipts.some((it) => it.inference) ? ["A receipt of the inference module carries the path re-decided from the chain: the verifier's configuration and outcome, the commitment recomputed from the reveal transaction's input, the timings held to the deadlines, and the task unit re-derived from the proofs in the confirming transaction against the profile version's roots. It says that the settlement followed the path; it says nothing about the model, the worker's program, or the quality of the answer beyond its equality with the reference."] : []),
       "A work fact is what anyone had the module read from a settled tender; it is no receipt, and it counts nothing.",
       "Everything was read at the one block named in snapshot; sealed and closeRecord are as of that block.",
       ...(labels.includes("controlled-self-test")

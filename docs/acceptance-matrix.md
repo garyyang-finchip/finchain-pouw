@@ -1,6 +1,6 @@
 # Acceptance and Failure Matrix
 
-Design revision 0.2.8, with software release 0.2.8, after the reviews of v0.1.4 to v0.1.7, the
+Design revision 0.2.9, with software release 0.2.9, after the reviews of v0.1.4 to v0.1.7, the
 owner's adoption of the recommendations on Q17 to Q29, the run of round R2a with its review, the
 owner's rulings of 2026-11-25, the review of the local implementation of ledger v2, the reviews of
 releases 0.1.10 and 0.1.11, the review of 2026-11-28, the review of release 0.2.2, and the reviews
@@ -203,6 +203,8 @@ also worked with the client's commands. Its checks, all of which must hold for t
 | the audit of the accounts' epoch agrees with the ledger: two accounts and one key are three workers of record | T6, N5 |
 | ledger v2: without `--yes` planned and nothing sent, the plan naming what it supersedes and what the cell guard would answer; deployed from `build/v2` and read back as configured; the manifest names the superseded deployment and the guard; the journal holds every transaction, written down when taken and again when confirmed, and ends with the manifest; a second deployment over the manifest is refused and the manifest stays; checked from the outside at the finalized block | `ledger-v2.md` L48 to L50, L55 |
 | ledger v2, worked: the cell's audit job sent by the delegate under the cell's permit, labelled `delegated-by-owner-permit`, its record listing the opening of the epoch and the entry; a wallet for itself, labelled `direct-by-key`; the job again finds its receipt; an `--out` in a directory that does not exist refused with nothing sent; a key that is not the delegate refused; a tender confirmed by the delegate under its owner's permit; an `--out` that exists refused; the epoch audited, agreeing and complete, both delegated receipts read from the delegate's own transactions; the next epoch's job through the delegate; the deployment checked once started | `ledger-v2.md` L52 to L54, L56, L58 |
+| the g1.inference profile (release 0.2.9, part 5): planned and nothing sent without `--yes`; its verifier and module deployed beside the v2 deployment, the version registered with the set's root and the issuers' root, the committed set published without a reference or a salt, the new manifest extending the deployment's; `pouw verify` on it; one tender per fixture minted with the verifier as authority, configured and funded, in process and by `pouw inference demand`; the commitments submitted and the envelopes naming the stand-in, the commit's record keeping the salt and the envelope; a reveal before the deadline refused, the reveals after it, a copied commitment opening nothing; the reference refused before the reveals close, then two settlements, a mismatch refused on the record and a silent copy refused as unrevealed; the confirmations recording whole units - the first eligible, the second under the pair cap - and `NotSettled`, `EnvelopeNotTheWorkers`, `NotDemander`, `NotSettledByTheProfilePath` each refused; the delivery read back and recounted; the audit `complete` with each receipt's path re-decided and the commitment recomputed, the same with the deployment's older manifest | L87 to L96, D20, D21 |
+
 
 ## 9. Round R2 on Finchain Sepolia
 
@@ -457,8 +459,11 @@ extends L66, 189 with release 0.2.6, whose eleven are the rows L67 to L77: four 
 on a deployment used again, four on the components of the first production increment that do not
 depend on the model, three on the economic records, 197 with release 0.2.7, whose eight are the
 rows L78 to L85, each a case of the advisor's review of 0.2.6 written as a regression, beside the
-five rows that review rewrote, and is 198 with release 0.2.8, whose one is the row L86, beside the
-five rows (L78 to L82) the review of 0.2.7 extended. The six that 0.1.5 added
+five rows that review rewrote, 198 with release 0.2.8, whose one is the row L86, beside the
+five rows (L78 to L82) the review of 0.2.7 extended, and is 212 with release 0.2.9, whose
+fourteen are the rows L87 to L96 (the on-chain path of the first production increment: eleven
+tests, two of them carrying L90) and L97 to L99 (the ERC-8506 pin and mapping), beside L83
+extended with the validator's new keywords. The six that 0.1.5 added
 carry no row: three hold the frozen interfaces, and three
 are regressions on the signing script's output path, on a statement verified at each submission
 and on an array with an empty slot (`decisions.md` 15.4, 15.7). The six that 0.1.6 adds carry no
@@ -467,7 +472,7 @@ ran the 131 tests again on its own and found all 35 ids of that release in its o
 (`decisions.md` 15.2). From release 0.1.6 on the rows are run on the builds of the v2 compiler,
 solc 0.8.39, and no longer on those of solc 0.8.24.
 
-The ids L1 to L86 are those of that document. They are not row L1 of section 11 here, the
+The ids L1 to L99 are those of that document. They are not row L1 of section 11 here, the
 linked chain of evidence: where both could be meant, the document is named.
 
 | Rows of `ledger-v2.md` 14 | What they cover | Tests |
@@ -491,6 +496,8 @@ linked chain of evidence: where both could be meant, the document is named.
 | L82, L83 | release 0.2.7: the recount's dimensions and bindings by content (V026-05); the strict reader and the validator of the published schemas (V026-06) | `inference` |
 | L84, L85 | release 0.2.7: the economic figures - test payments, missing and unconverted figures, commitments, demand relation and funding source apart (V026-07); one count per request, the operator normalized, both sides of an internal payment offset, the entity's own deliveries (V026-08) | `economics` |
 | L86 | release 0.2.8: a missing figure in every subtotal, one flow counted once across records, the procurement's cash, credit and test payments apart, the payer judged before the demand (V027-08 to 10) | `economics` |
+| L87 to L96 | release 0.2.9: the on-chain path of the first production increment - the membership proofs (L87); a tender configured once with deadlines its terms can carry (L88); a delivery committed, revealed and settled by the reference, recorded as a whole unit (L89); a late commitment, a copied commitment, a key outside the set, an empty envelope, a closed window refused (L90); a mismatch refused on the record and a silent delivery refused (L91); no receipt for a judge's acceptance or a mismatched envelope (L92); a task unit counted once (L93); not a member and a demander the version does not name (L94); a confirmation under the owner's permit (L95); the audit re-deciding the path from the chain (L96) | `v2.inference` |
+| L97 to L99 | release 0.2.9: the ERC-8506 pin held byte for byte and compiled with every keyword enforced (L97); the two Units and the Grade of the profile written for the stand-in, conformant, identified by the canonical hash and reproduced by the script (L98); what the schemas refuse refused, the Source's vocabulary and the Receipt's two members as formats (L99) | `erc8506` |
 | L63 to L66 | release 0.2.3: the read-only check of a permit, read through ethers' own provider - its estimate at the block it names, a read the endpoint could not serve apart from a refusal, every read before the last recheck; work sent only in the epoch it is meant for; the endpoint reading and the funds check, with, from release 0.2.4, an oracle that refuses the upper bound and answers `getL1Fee`: the data fee unavailable and coverage not established; a key's address alone | `v2.client` |
 | L56 to L58 | the corrections of the client in release 0.2.1: what the audit job checks before the epoch is opened and the function it does, a run that stops after sending saying what it sent, the receipt held to the computed fields; the record of a receipt found apart from what the run was given, the declared signer apart from the key that signed; the place of `--out` taken first and the journal of a run | `v2.client` |
 | L52 to L54 | the client of release 0.1.11: a cell's audit job and a tender's confirmation through a delegate under the participant's permit, everything the ledger or the adapter would refuse refused before sending; the run record and its label; the command line on a v2 manifest and on a kernel's, and the audit's exit statuses | `v2.client` |

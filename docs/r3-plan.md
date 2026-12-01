@@ -52,8 +52,9 @@ Round R3 uses the deployment of round R2b - ledger `0xA37C344559cebC73086DBfAe8f
 `deployments/finchain-sepolia-r2b.json` - and deploys nothing (adopted, A89; P85). Its clock does
 not change: the genesis stays 2026-11-29T03:30:00Z and the epochs stay two hours long; a later
 epoch is the round's, and no epoch already passed is written again. Its profiles are the round's:
-`g0.ref` (AuditV1) and `g1.tender` (the ERC-8414 adapter); the production module is not a
-precondition of this round (A87, A89).
+`g0.ref` (AuditV1) and `g1.tender` (the ERC-8414 adapter); the production module, built in
+release 0.2.9, is not a precondition of this round and is not added to its deployment by it
+(A87, A89).
 
 **The round's own view of the deployment (P86).** The manifest of round R2b and its records stay as
 they are; round R3 does not reuse its labels. Those labels say `controlled-self-test`, and from

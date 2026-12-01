@@ -15,6 +15,7 @@ const c2 = require("./lib/client2");
 const permitLib = require("./lib/permit");
 const roundLib = require("./lib/round");
 const t2 = require("./lib/tender2");
+const inferenceCli = require("./lib/inference/cli");
 
 const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
 
@@ -69,6 +70,37 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        is sent, and a pending, unknown or failed transaction is said apart
   pouw tender read <tokenId>           everything about a tender at one block, for anyone: owner,
                                        authorities, terms, escrow, submissions, payment, the ledger's receipt
+  pouw inference <step> ...            the g1.inference profile's reference flows (release 0.2.9), on a manifest
+                                       that names the profile (scripts/deploy-inference.js). The answer comes
+                                       from whatever the worker runs; this client only commits, reveals and
+                                       records it, and the envelope says what produced it
+  pouw inference demand --set <file> --fixture <id> --bounty-eth <x> --commit-after <s> --reveal-after <s>
+                        [--completions <n>] [--judgment-window <s>] [--task-uri <u>]
+                                       the demander: mint a tender of one fixture with the verifier as its
+                                       acceptance authority, configure the set's root and the deadlines, fund
+                                       the bounty. --set is the demander's acceptance set with its references.
+                                       --completions is how many commitments the tender takes at once (default
+                                       1): the contract holds one bounty in escrow for each pending one
+  pouw inference commit <tokenId> --published-set <file> --fixture <id> --answer-file <file>
+                        [--stand-in | --supply <file>] [--operator <n>] [--demander-operator <n>] [--envelope-out <file>]
+                                       the worker: commit to the answer in the file (a JSON text) by submitting
+                                       its commitment, and build the delivery's envelope - with a stand-in's
+                                       declaration, or the supply, funding and payment block of --supply. The
+                                       record holds the salt and the envelope: keep it; the reveal needs both.
+                                       --envelope-out writes the envelope alone, to give to the demander
+  pouw inference reveal --from <commit record>
+                                       the worker, after the commit deadline: open the commitment with the
+                                       membership proof and the envelope's hash
+  pouw inference decide <tokenId> <submissionId> --set <file> --fixture <id>
+                                       anyone, after the reveal deadline, with the demander's set: settle the
+                                       submission when its answer equals the reference, refuse it on the
+                                       record when it differs, refuse it as unrevealed when it never opened
+  pouw inference confirm <tokenId> <submissionId> --published-set <file> --envelope <file>
+                                       the demander: confirm the settled delivery to the ledger with the
+                                       worker's envelope hash and the proofs against the version's roots
+  pouw inference read <tokenId> <submissionId>
+                                       the delivery at one block, for anyone: configuration, submission,
+                                       reveal, outcome, the ledger's receipt
 
   --manifest <path>    deployment manifest                       (or POUW_MANIFEST)
   --round <path>       ledger v2: the round file (schema finchain-pouw.round/1) this run is made under. It
@@ -124,7 +156,7 @@ identity is a contract account takes part only when that account is the sender.`
 
 function parse(argv) {
   const opts = { _: [] };
-  const flags = new Set(["json", "help", "require-sealed", "add", "new", "again"]);
+  const flags = new Set(["json", "help", "require-sealed", "add", "new", "again", "stand-in"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith("--")) { opts._.push(a); continue; }
@@ -575,11 +607,24 @@ async function tender(opts) {
   return 0;
 }
 
+async function inference(opts) {
+  const step = need(opts._[1], "inference step (demand, commit, reveal, decide, confirm or read)");
+  if (opts.round !== undefined) throw new Error("--round is not taken by inference: a round file fixes a tender of g1.tender; the profile's tenders are fixed by their set and their deadlines");
+  const sends = ["demand", "commit", "reveal", "decide", "confirm"].includes(step);
+  if (!sends && step !== "read") throw new Error(`unknown inference step ${step}: demand, commit, reveal, decide, confirm or read`);
+  const { ctx, rpc, signer } = await open(opts, { signer: sends, pinned: !sends });
+  if (!ctx.v2) throw new Error("inference is for a deployment of ledger v2 that names the g1.inference profile");
+  const host = { node: process.version, platform: `${process.platform}/${process.arch}` };
+  const r = await inferenceCli.run(step, opts, { ctx, signer, rpc, host, need });
+  emitRecord(opts, r.record, r.text);
+  return r.code ?? 0;
+}
+
 async function main() {
   const opts = parse(process.argv.slice(2));
   const command = opts._[0];
   if (opts.help || !command) { console.log(USAGE); return opts.help ? 0 : 1; }
-  const commands = { status, work, bridge, seal, audit, verify, "check-permit": checkPermit, "round-check": roundCheck, tender };
+  const commands = { status, work, bridge, seal, audit, verify, "check-permit": checkPermit, "round-check": roundCheck, tender, inference };
   if (!commands[command]) throw new Error(`unknown command ${command}\n\n${USAGE}`);
   return (await commands[command](opts)) ?? 0;
 }
@@ -592,7 +637,7 @@ main().then((code) => { process.exitCode = code; }, (e) => {
   if (e instanceof g.StateUnavailable) { console.error(`no state at the block: ${e.message}`); process.exitCode = 4; return; }
   if (e instanceof g.AuditMismatch) { console.error(`nothing submitted: ${e.message}`); process.exitCode = 2; return; }
   if (e instanceof c2.AuditIncomplete) { console.error(`nothing submitted: ${e.message}`); process.exitCode = 5; return; }
-  const refused = c2.refusal(e);
+  const refused = require("./lib/inference/chain").refusal(e);
   console.error(refused ? `pouw: refused by the contract: ${refused.name}(${refused.args.join(", ")})` : `pouw: ${e.shortMessage ?? e.message}`);
   process.exitCode = 1;
 });

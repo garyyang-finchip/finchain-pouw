@@ -157,7 +157,7 @@ describe("Ledger v2: its compile boundary and its builds", () => {
 
   it("ships v2 builds that are what the v2 sources compile to, by the v2 compiler and from v2 sources alone", () => {
     expect(Object.keys(deployableV2)).to.deep.equal(["GenesisPolicyV2", "GenesisLedgerV2", "TenderAdapter8414V2", "FogaCellGuard",
-      "AuditV1", "L1BlockSeedSource", "PrevBlockSeedSource"]);
+      "AuditV1", "L1BlockSeedSource", "PrevBlockSeedSource", "InferenceVerifierV1", "InferenceModuleV1"]); // the last two: release 0.2.9
     for (const [name, rel] of Object.entries(deployableV2)) {
       const shipped = fs.readFileSync(path.join(root, "build", "v2", `${name}.json`), "utf8");
       expect(shipped, `build/v2/${name}.json is stale: run npm run export-abi`).to.equal(`${JSON.stringify(buildOfV2(name), null, 2)}\n`);

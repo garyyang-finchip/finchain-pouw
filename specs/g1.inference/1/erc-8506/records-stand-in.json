@@ -1,0 +1,227 @@
+{
+  "schema": "finchain-pouw.erc8506-records/1",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "measurementRule": 1,
+  "specification": {
+    "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+    "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14"
+  },
+  "counter": {
+    "name": "stand-in",
+    "revision": "0",
+    "standIn": true
+  },
+  "execution": {
+    "kind": "stand-in",
+    "identity": {
+      "name": "deterministic stand-in",
+      "statement": "no model: the output is the reference of the fixture, or a stated variation of it, produced by the rehearsal; every record under this execution object describes the path and nothing a model did"
+    },
+    "config": "undeclared"
+  },
+  "settlement": "commit-reveal-verifier",
+  "pin": {
+    "repository": "garyyang-finchip/ai-inference-token",
+    "commit": "2b62b6171a504dc504cbb89a1b2b5d13520e1595",
+    "schemas": {
+      "unit.schema.json": "0f789b3537f9d82d6177e0dcc27809095d47f669c10b894be900767fa850ebf5",
+      "grade.schema.json": "3a4f6938adb13711d89a381fcde472509e25513e0bf6003d7f209c7ea73491a7",
+      "source.schema.json": "7125ca8c9aea85e635cfe7c043d5707f9884688f4062f06e9cf0aff0240cd3d7",
+      "receipt.schema.json": "687786ea7fc15413336da9164152c2a8313de75e30a688f0701a42cbbe50c79b"
+    }
+  },
+  "units": [
+    {
+      "id": "0xf8f48a88b19547872911e0765f7195d19d04a5a9582653283a24baba009ea5f1",
+      "record": {
+        "aito": "1",
+        "kind": "unit",
+        "name": "finchain-pouw g1.inference v1 generation usage (rule 1)",
+        "description": "Tokens of a text inference under the g1.inference profile: the input as serialized for the counter, the part of it served from a cache, and the raw generation the provider reports.",
+        "quantityKind": "inference-usage",
+        "modality": "text",
+        "basis": "the input text as serialized by the profile's rule and the provider's report of generation",
+        "denomination": "token",
+        "components": [
+          {
+            "id": "input",
+            "description": "input_tokens: the serialized input (instruction, output schema, document), counted by the counter named"
+          },
+          {
+            "id": "cache_read",
+            "description": "cached_input_tokens: the part of the input served from a cache, as the provider reports it; included in input"
+          },
+          {
+            "id": "output",
+            "description": "generated_tokens: raw generation as the provider reports it, reasoning included"
+          }
+        ],
+        "relations": [
+          {
+            "a": "input",
+            "b": "cache_read",
+            "relation": "includes"
+          },
+          {
+            "a": "input",
+            "b": "output",
+            "relation": "additive"
+          },
+          {
+            "a": "cache_read",
+            "b": "output",
+            "relation": "additive"
+          }
+        ],
+        "boundary": {
+          "scope": "one delivery under one tender submission",
+          "counted": [
+            "the serialized input",
+            "the provider's reported generation"
+          ],
+          "notCounted": [
+            "retries",
+            "the demander's own reading",
+            "the canonical form of the result (a Unit of its own)"
+          ]
+        },
+        "precision": "1",
+        "rounding": "down",
+        "counterRef": {
+          "name": "stand-in:stand-in",
+          "version": "0"
+        }
+      }
+    },
+    {
+      "id": "0x08fedb225b2a60b3f0aad6abccbe72ba6f5c07e45a098543ae17d80decd97182",
+      "record": {
+        "aito": "1",
+        "kind": "unit",
+        "name": "finchain-pouw g1.inference v1 canonical delivery length (rule 1)",
+        "description": "The length, in the counter's tokens, of the canonical form of an accepted result: a standardized measure of what was delivered, not a count of what was generated.",
+        "quantityKind": "finchain-pouw:canonical-delivery-length",
+        "modality": "text",
+        "basis": "the canonical form of the result under result/1",
+        "denomination": "token",
+        "components": [
+          {
+            "id": "canonical_delivery",
+            "description": "canonical_delivery_tokens: the canonical result text, counted by the counter named"
+          }
+        ],
+        "boundary": {
+          "scope": "one accepted result",
+          "counted": [
+            "the canonical form of the delivered object"
+          ],
+          "notCounted": [
+            "the delivered text as sent",
+            "whitespace and member order the canonical form removes",
+            "any generation that was not delivered"
+          ]
+        },
+        "precision": "1",
+        "rounding": "down",
+        "counterRef": {
+          "name": "stand-in:stand-in",
+          "version": "0"
+        }
+      }
+    }
+  ],
+  "grade": {
+    "id": "0x12d28706f7de1289c309b530dc7dc925f230eef932ff8b619db59f27a05f7f8e",
+    "record": {
+      "aito": "1",
+      "kind": "grade",
+      "name": "finchain-pouw g1.inference v1 (stand-in)",
+      "description": "One delivery of the structured-extraction task class of profile version 1, judged by the published checks C1 to C3 against a committed reference, settled by the path named in verificationPolicy.",
+      "unit": "0xf8f48a88b19547872911e0765f7195d19d04a5a9582653283a24baba009ea5f1",
+      "ordering": "none",
+      "executionObject": {
+        "kind": "stand-in",
+        "identity": {
+          "name": "deterministic stand-in",
+          "statement": "no model: the output is the reference of the fixture, or a stated variation of it, produced by the rehearsal; every record under this execution object describes the path and nothing a model did"
+        },
+        "config": "undeclared"
+      },
+      "requirements": [
+        {
+          "id": "C1",
+          "family": "format",
+          "statement": "one JSON object valid against the output schema 0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14, canonical form within 4096 bytes",
+          "scope": "per-request",
+          "compensable": false
+        },
+        {
+          "id": "C2",
+          "family": "grounding",
+          "statement": "every extracted value is found in the document under the normalization rule",
+          "scope": "per-request",
+          "compensable": false
+        },
+        {
+          "id": "C3",
+          "family": "reference",
+          "statement": "the canonical result equals the committed reference of the task unit",
+          "scope": "per-request",
+          "compensable": false
+        }
+      ],
+      "obligations": [
+        {
+          "id": "O1",
+          "family": "disclosure",
+          "statement": "the worker states in the envelope what produced the output: an external service, an operated model, or a stand-in",
+          "obligor": "worker",
+          "compensable": false
+        },
+        {
+          "id": "O2",
+          "family": "availability",
+          "statement": "the envelope and the delivered text are kept for the period the envelope states",
+          "obligor": "worker",
+          "compensable": false
+        }
+      ],
+      "verificationPolicy": {
+        "origin": {
+          "evidence": "self-attested",
+          "acceptance": "the envelope's supply block, kept as declared; no execution evidence is claimed"
+        },
+        "metering": {
+          "evidence": "counterparty-recountable",
+          "acceptance": "input_tokens and canonical_delivery_tokens recounted by anyone from the public content with the counter named; generated_tokens held as the provider's report"
+        },
+        "execution": {
+          "evidence": "self-attested",
+          "acceptance": "the execution object as the envelope names it; nothing here shows which program ran"
+        },
+        "quality": {
+          "evidence": "onchain",
+          "acceptance": "the answer revealed on chain equals the reference revealed on chain: InferenceVerifierV1 settles or refuses"
+        },
+        "deliverySettlement": {
+          "evidence": "onchain",
+          "acceptance": "ERC-8414 submission as the commitment, settleFulfillment by the verifier's proof, the ledger's receipt through InferenceModuleV1"
+        }
+      },
+      "attributes": {
+        "profile": "g1.inference",
+        "profileVersion": 1,
+        "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+        "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+        "measurementRule": 1,
+        "settlement": "commit-reveal-verifier"
+      }
+    }
+  },
+  "claims": [
+    "The two Units and the Grade are conformant records of ERC-8506 at the pinned revision: each validated against the pinned schema by this client, and identified by keccak256 of its canonical form (section 3.1).",
+    "No Source and no Receipt record is written: the first increment issues no units and has no home ledger; from those records a vocabulary and the format of two members are taken (production-service.md 4.2).",
+    "The execution object is a stand-in: the records describe the path with no model, and no count or statement in them is a model's."
+  ]
+}

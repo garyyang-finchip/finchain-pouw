@@ -1,0 +1,8 @@
+{
+  "kind": "stand-in",
+  "identity": {
+    "name": "deterministic stand-in",
+    "statement": "no model: the output is the reference of the fixture, or a stated variation of it, produced by the rehearsal; every record under this execution object describes the path and nothing a model did"
+  },
+  "config": "undeclared"
+}

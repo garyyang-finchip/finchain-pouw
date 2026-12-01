@@ -30,6 +30,10 @@ const sources = {
   TenderAdapter8414V2: "contracts/v2/TenderAdapter8414V2.sol/TenderAdapter8414V2.json",
   IParticipantGuard: "contracts/v2/interfaces/IParticipantGuard.sol/IParticipantGuard.json",
   FogaCellGuard: "contracts/v2/guards/FogaCellGuard.sol/FogaCellGuard.json",
+  // the g1.inference profile (release 0.2.9, P101): its acceptance authority and its module, beside
+  // the frozen contracts and changing none of them
+  InferenceVerifierV1: "contracts/v2/inference/InferenceVerifierV1.sol/InferenceVerifierV1.json",
+  InferenceModuleV1: "contracts/v2/inference/InferenceModuleV1.sol/InferenceModuleV1.json",
 };
 // the contracts of a deployment of the kernel; nothing under contracts/testing or contracts/vendor
 // is ever one. These six builds are those of release 0.1.3 and are not made again.
@@ -54,6 +58,10 @@ const deployableV2 = {
   AuditV1: "contracts/v2/functions/AuditV1.sol/AuditV1.json",
   L1BlockSeedSource: "contracts/v2/seed/L1BlockSeedSource.sol/L1BlockSeedSource.json",
   PrevBlockSeedSource: "contracts/v2/seed/PrevBlockSeedSource.sol/PrevBlockSeedSource.json",
+  // the two contracts of the g1.inference profile (release 0.2.9): a deployment adds them beside a
+  // ledger v2 deployment; the seven builds above are not made again
+  InferenceVerifierV1: "contracts/v2/inference/InferenceVerifierV1.sol/InferenceVerifierV1.json",
+  InferenceModuleV1: "contracts/v2/inference/InferenceModuleV1.sol/InferenceModuleV1.json",
 };
 // the package the v2 compiler comes from, as hardhat.config.js names it
 const V2_COMPILER_PACKAGE = "solc-0.8.39";

@@ -665,16 +665,220 @@ async function main() {
   const round4 = { file: round3Path, checks: { ready: ready4.json, tender: tenderPhase4.json, review: review4.json }, runs: [work4.json, mint4, fund4, fundAgain4, submit4, accept4, resume4, bridge4], refused: [notWorker4.stderr.trim(), outside4.stderr.trim(), mintAgain4.stderr.trim(), mintFixed4.stderr.trim(), fundWrong4.stderr.trim(), submitBy4.stderr.trim()], audit: audit4.json };
   log("a round of R3's shape on the v2 deployment: checked before, worked by its worker, a tender from either side with its recovery, bridged; reviewed and audited after", { tokenId: mint4.tokenId, receipts: audit4.json?.receiptCount });
 
+  // ================================================================ 5. the g1.inference profile on the v2 deployment (0.2.9, P101)
+  // The acceptance path of the first production increment, on chain: the profile's verifier and
+  // module deployed beside the v2 deployment by scripts/deploy-inference.js, the profile version
+  // registered with the roots of an acceptance set and of its issuers; then the reference flows of
+  // the client - wallet-a the demander, wallet-b the worker, the delegate key as anyone who settles
+  // or refuses - with a deterministic stand-in in the model's place: a correct answer settled and
+  // confirmed, a wrong one refused on the record, a copied commitment that opens nothing, a silent
+  // delivery refused once the reveals close, a judge's acceptance that the module does not take;
+  // the delivery recounted from the published set; the epoch audited with the path re-decided.
+  console.log("");
+  console.log("5. the g1.inference profile: commit, reveal, the reference, the module, the audit");
+  const task5 = require("../client/lib/inference/task");
+  const commit5 = require("../client/lib/inference/commit");
+  const chain5 = require("../client/lib/inference/chain");
+  const envelope5 = require("../client/lib/inference/envelope");
+  const measure5 = require("../client/lib/inference/measure");
+  const { evaluate: evaluate5 } = require("../client/lib/inference/evaluate");
+  const { recount: recount5 } = require("../client/lib/inference/recount");
+  const refused5 = (e) => chain5.refusal(e)?.name ?? e.shortMessage ?? e.message;
+  const OUT5 = path.join(OUT3, "inference");
+  fs.mkdirSync(OUT5, { recursive: true });
+  const spec5 = task5.loadSpec();
+  const rule5 = measure5.loadRule();
+  // the demander's acceptance set: three fixtures made from the development documents with fresh
+  // salts; the references stay in this file, which is the demander's, and the committed form is
+  // what deploy-inference publishes
+  const dev5 = c.readJson(path.join(task5.SPEC_DIR, "fixtures-dev.json"));
+  const setFile5 = path.join(OUT5, "acceptance-set.json");
+  c.writeJson(setFile5, {
+    schema: "finchain-pouw.fixture-set/1", name: "local-run acceptance set", profile: "g1.inference", profileVersion: 1, taskClass: task5.TASK_CLASS, kind: "acceptance",
+    reading: ["Made by the rehearsal from the development documents with fresh salts: the documents are public, the references and the salts are the demander's until the reveals close."],
+    fixtures: dev5.fixtures.slice(0, 3).map((f, i) => ({ id: `acc-${i + 1}`, document: f.document, reference: f.reference, salt: ethers.hexlify(ethers.randomBytes(32)) })),
+  });
+  const set5 = task5.loadFixtureSet(setFile5, spec5);
+  const epochNow5 = Number(must(await pouw3(["status"]), "pouw status (before inference)").json.epoch.epoch);
+  const deployArgs5 = ["--manifest", manifest3Path, "--keys", KEYS, "--set", setFile5, "--issuers", "wallet-a", "--active-from", String(epochNow5 + 1), "--out", OUT5];
+  const planned5 = show(must(await run("scripts/deploy-inference.js", deployArgs5), "scripts/deploy-inference.js (plan)"));
+  check("inference: without --yes the profile's deployment is planned and nothing is sent", planned5.stdout.includes("nothing sent") && !fs.existsSync(path.join(OUT5, "manifest.json")));
+  show(must(await run("scripts/deploy-inference.js", [...deployArgs5, "--yes"]), "scripts/deploy-inference.js"));
+  const manifest5Path = path.join(OUT5, "manifest.json");
+  const manifest5 = c.readJson(manifest5Path);
+  const published5 = chain5.loadPublishedSet(path.join(OUT5, "published-set.json"), spec5);
+  check("inference: the verifier and the module are deployed from build/v2 beside the v2 deployment, the profile version registered with the set's root and the issuers' root, the committed set published without a reference or a salt, and the new manifest names all of it while the deployment's manifest is unchanged",
+    Boolean(manifest5.contracts.InferenceVerifierV1 && manifest5.contracts.InferenceModuleV1) && manifest5.profiles["g1.inference"].unitSetRoot === set5.root
+    && published5.root === set5.root && published5.fixtures.every((f) => f.reference === undefined && f.salt === undefined) && manifest5.profiles["g1.inference"].issuers[0] === address["wallet-a"]
+    && c.readJson(manifest3Path).contracts.InferenceModuleV1 === undefined && manifest5.extends.name === manifest3.name);
+  const pouw5 = (args, key, extra = []) => run("client/pouw.js", [...args, "--manifest", manifest5Path, "--json", ...(key ? ["--key-file", keyFile(key)] : []), ...extra]);
+  // the version applies from the next epoch: move there
+  await setTime(BigInt(manifest3.clock.genesisTime) + BigInt(epochNow5 + 1) * EPOCH3 + 5n);
+  const verified5 = await pouw5(["verify"]);
+  check("inference: pouw verify with the new manifest checks the two contracts' code, their wiring and the profile version in force with its roots", verified5.status === 0 && verified5.json?.ok === true
+    && verified5.json.checks.some((x) => /g1\.inference/.test(x.what) && x.ok === true));
+  // the parties, in process, with the keys of the run
+  const wallet5 = (name) => new ethers.Wallet(c.readKeyFile(keyFile(name)), provider);
+  const demander5 = wallet5("wallet-a"); const worker5 = wallet5("wallet-b"); const anyone5 = wallet5("delegate");
+  const ctx5 = await a2.connect(manifest5, provider, { tag: "latest" });
+  ctx5.manifest = manifest5;
+  const inf5 = chain5.contractsOf(ctx5);
+  const issuers5 = commit5.issuerSet(manifest5.profiles["g1.inference"].issuers);
+  // a stand-in in the model's place: deterministic, and labelled so in every envelope
+  const standIn5 = (fixture, { wrong = false } = {}) => (wrong ? { ...fixture.reference, amount: Number(fixture.reference.amount) + 1 } : fixture.reference);
+  // acc-1 and acc-2 are driven in process through the client's library; acc-3 is driven at the
+  // command line, each step a process with a key file and a record, as an operator would
+  const inProcess5 = set5.fixtures.filter((f) => f.id !== "acc-3");
+  const f3 = set5.fixtures.find((f) => f.id === "acc-3");
+  const tenders5 = {};
+  for (const f of inProcess5) {
+    // acc-1 takes two commitments at once (a second worker will copy the first's), the others one
+    tenders5[f.id] = await chain5.demand(ctx5, demander5, { verifier: inf5.verifier, tender: inf5.tender, set: set5, fixtureId: f.id, bounty: ethers.parseEther("0.002"), commitAfter: 120, revealAfter: 240, completions: f.id === "acc-1" ? 2 : 1 });
+  }
+  const demandCli5 = must(await pouw5(["inference", "demand", "--set", setFile5, "--fixture", "acc-3", "--bounty-eth", "0.002", "--commit-after", "120", "--reveal-after", "240", "--out", path.join(OUT5, "demand-acc-3.json")], "wallet-a"), "pouw inference demand").json;
+  tenders5["acc-3"] = { ...demandCli5, tokenId: BigInt(demandCli5.tokenId), commitDeadline: BigInt(demandCli5.commitDeadline), revealDeadline: BigInt(demandCli5.revealDeadline), bounty: BigInt(demandCli5.bounty), escrow: BigInt(demandCli5.escrow), requestId: demandCli5.requestId };
+  check("inference: the demander mints one tender per fixture with the verifier as acceptance authority, configures the set's root and the two deadlines, and funds one bounty per commitment the tender takes at once - in process, and by pouw inference demand with its record",
+    Object.values(tenders5).every((t) => t.transactions.length === 3 && t.transactions.every((x) => x.status === 1)) && tenders5["acc-1"].escrow === 2n * tenders5["acc-1"].bounty
+    && demandCli5.command === "inference-demand" && demandCli5.schema === "finchain-pouw.inference-run/1" && demandCli5.contentKey === f3.contentKey && demandCli5.unitSetRoot === set5.root);
+  const commits5 = {};
+  const envelopes5 = {};
+  for (const f of inProcess5) {
+    const wrong = f.id === "acc-2";
+    const answer = standIn5(f, { wrong });
+    const delivered = JSON.stringify(answer);
+    const t = tenders5[f.id];
+    const cm = await chain5.commitAnswer(ctx5, worker5, { tender: inf5.tender, tokenId: t.tokenId, contentKey: f.contentKey, answer });
+    // the envelope the worker states for the delivery, built once the submission has its id
+    const evaluation = evaluate5(spec5, { delivered, document: f.document, reference: null });
+    const input = measure5.inputSerialization(spec5, f.document);
+    const usage = measure5.usage(rule5, measure5.standInCounter, { inputText: input.text, canonicalText: evaluation.canonical, generatedTokens: null });
+    const env = envelope5.build({
+      chainId, ledger: ledger3, rule: rule5, spec: spec5, requestId: t.requestId, input, tender: { contract: inf5.tender.target, tokenId: t.tokenId, submissionId: cm.submissionId },
+      worker: worker5.address, demander: demander5.address, operators: { worker: 2, demander: 1 }, document: f.document,
+      supply: { form: "stand-in", provider: { class: "none" }, facts: [{ what: "a deterministic stand-in produced the output; no model ran", status: "declared" }] },
+      usage, delivered, evaluation, requestedAt: new Date().toISOString(), deliveredAt: new Date().toISOString(),
+      settlementPath: chain5.SETTLEMENT_PATH, funding: { modelServiceFundedBy: "nobody: a stand-in", route: "none" },
+      payment: { bounty: { asset: "native", amount: t.bounty, payer: demander5.address, recipient: worker5.address, state: "unpaid" }, modelCost: null, gas: null },
+      availability: { access: "public", kept: { where: "the rehearsal's output", until: "the end of the run" } },
+    });
+    c.writeJson(path.join(OUT5, `envelope-${f.id}.json`), env);
+    commits5[f.id] = { ...cm, answer, delivered, wrong }; envelopes5[f.id] = env;
+  }
+  // acc-3 at the command line: the answer in a file, the stand-in declared, the envelope written apart
+  const answerFile5 = path.join(OUT5, "answer-acc-3.json");
+  fs.writeFileSync(answerFile5, JSON.stringify(standIn5(f3)) + "\n");
+  const commitRecord5 = path.join(OUT5, "commit-acc-3.json");
+  const commitCli5 = must(await pouw5(["inference", "commit", String(tenders5["acc-3"].tokenId), "--published-set", path.join(OUT5, "published-set.json"), "--fixture", "acc-3", "--answer-file", answerFile5, "--stand-in", "--operator", "2", "--demander-operator", "1", "--envelope-out", path.join(OUT5, "envelope-acc-3.json"), "--out", commitRecord5], "wallet-b"), "pouw inference commit").json;
+  commits5["acc-3"] = { tokenId: tenders5["acc-3"].tokenId, submissionId: BigInt(commitCli5.submissionId), commitment: commitCli5.commitment, answerHash: commitCli5.answerHash, salt: commitCli5.salt, answer: standIn5(f3), delivered: JSON.stringify(standIn5(f3)), wrong: false, transaction: commitCli5.transactions[0] };
+  envelopes5["acc-3"] = c.readJson(path.join(OUT5, "envelope-acc-3.json"));
+  // the copier: the worker's commitment on acc-1, submitted as the delegate's own
+  const copied5 = await inf5.tender.connect(anyone5).submitFulfillment(tenders5["acc-1"].tokenId, commits5["acc-1"].commitment, "finchain-pouw:copied").then((tx) => tx.wait());
+  const copiedId5 = await inf5.tender.submissionCountOf(tenders5["acc-1"].tokenId);
+  check("inference: the worker commits an answer per tender as the result hash (the answer shown to nobody), and the envelope of each delivery names the stand-in; pouw inference commit keeps the salt and the envelope in its record and writes the envelope apart, its hash the one the reveal will state",
+    Object.values(commits5).every((x) => x.transaction.status === 1) && Object.values(envelopes5).every((e) => e.supply.form === "stand-in") && copied5.status === 1
+    && commitCli5.envelope.envelopeHash === envelopes5["acc-3"].envelopeHash && /^0x[0-9a-f]{64}$/.test(commitCli5.salt) && envelopes5["acc-3"].work.worker === address["wallet-b"] && envelopes5["acc-3"].work.demander === address["wallet-a"]);
+  const f1 = set5.fixtures[0];
+  const revealArgs5 = (id, by, extra = {}) => ({ verifier: inf5.verifier, tender: inf5.tender, set: published5, tokenId: tenders5[id].tokenId, submissionId: commits5[id].submissionId, contentKey: set5.fixtures.find((f) => f.id === id).contentKey, answer: commits5[id].answer, salt: commits5[id].salt, envelopeHash: envelopes5[id].envelopeHash, ...extra });
+  // a reveal before the deadline is refused; then the reveals
+  // each tender's deadlines were set from the block its demand read: the clock moves past the latest of them
+  const latestOf5 = (name) => Object.values(tenders5).reduce((m, t) => (t[name] > m ? t[name] : m), 0n);
+  const tooEarly5 = await chain5.reveal(ctx5, worker5, revealArgs5("acc-1")).then(() => null, refused5);
+  await setTime(latestOf5("commitDeadline") + 1n);
+  const reveals5 = {};
+  for (const f of inProcess5) reveals5[f.id] = await chain5.reveal(ctx5, worker5, revealArgs5(f.id));
+  const revealCli5 = must(await pouw5(["inference", "reveal", "--from", commitRecord5, "--out", path.join(OUT5, "reveal-acc-3.json")], "wallet-b"), "pouw inference reveal").json;
+  reveals5["acc-3"] = { ...revealCli5, transaction: revealCli5.transactions[0] };
+  const copierReveal5 = await chain5.reveal(ctx5, anyone5, revealArgs5("acc-1", anyone5, { submissionId: copiedId5 })).then(() => null, refused5);
+  check("inference: a reveal before the commit deadline is refused (RevealBeforeDeadline); after it each worker's reveal opens its commitment with the published set's membership proof - pouw inference reveal from the commit's record; the copied commitment opens nothing under the copier (CommitmentNotOpened)",
+    tooEarly5 === "RevealBeforeDeadline" && Object.values(reveals5).every((r) => r.transaction.status === 1) && copierReveal5 === "CommitmentNotOpened" && revealCli5.envelopeHash === envelopes5["acc-3"].envelopeHash && revealCli5.answerHash === commitCli5.answerHash);
+  // the reference before the reveals close is refused; after, each delivery is decided
+  const decideArgs5 = (f, submissionId) => ({ verifier: inf5.verifier, tender: inf5.tender, tokenId: tenders5[f.id].tokenId, submissionId, reference: f.reference, salt: f.salt });
+  const referenceEarly5 = await chain5.decide(ctx5, anyone5, decideArgs5(f1, commits5["acc-1"].submissionId)).then(() => null, refused5);
+  await setTime(latestOf5("revealDeadline") + 1n);
+  const decided5 = {};
+  for (const f of inProcess5) decided5[f.id] = await chain5.decide(ctx5, anyone5, decideArgs5(f, commits5[f.id].submissionId));
+  const decideCli5 = must(await pouw5(["inference", "decide", String(tenders5["acc-3"].tokenId), String(commits5["acc-3"].submissionId), "--set", setFile5, "--fixture", "acc-3", "--out", path.join(OUT5, "decide-acc-3.json")], "delegate"), "pouw inference decide").json;
+  decided5["acc-3"] = decideCli5;
+  const copierDecided5 = await chain5.decide(ctx5, anyone5, decideArgs5(f1, copiedId5));
+  check("inference: the reference before the reveals close is refused (RevealWindowOpen); after, the two correct answers settle (one by pouw inference decide, by a key that is neither party's), the wrong one is refused on the record with the reference revealed, and the silent copy is refused as unrevealed",
+    referenceEarly5 === "RevealWindowOpen" && decided5["acc-1"].outcome === "settled" && decided5["acc-3"].outcome === "settled" && decided5["acc-2"].outcome === "refused" && decided5["acc-2"].reason === "mismatch"
+    && copierDecided5.outcome === "refused" && copierDecided5.reason === "unrevealed");
+  // the confirmations: by the demander, with the worker's envelope hash and the two proofs
+  const confirmArgs5 = (id, extra = {}) => ({ module: inf5.module, set: published5, issuers: issuers5, tokenId: tenders5[id].tokenId, submissionId: commits5[id].submissionId, contentKey: set5.fixtures.find((f) => f.id === id).contentKey, envelopeHash: envelopes5[id].envelopeHash, ...extra });
+  const confirmed5 = {};
+  confirmed5["acc-1"] = await chain5.confirm(ctx5, demander5, confirmArgs5("acc-1"));
+  const confirmCli5 = must(await pouw5(["inference", "confirm", String(tenders5["acc-3"].tokenId), String(commits5["acc-3"].submissionId), "--published-set", path.join(OUT5, "published-set.json"), "--envelope", path.join(OUT5, "envelope-acc-3.json"), "--out", path.join(OUT5, "confirm-acc-3.json")], "wallet-a"), "pouw inference confirm").json;
+  confirmed5["acc-3"] = { ...confirmCli5, receiptId: BigInt(confirmCli5.receiptId) };
+  const wrongConfirm5 = await chain5.confirm(ctx5, demander5, confirmArgs5("acc-2")).then(() => null, refused5);
+  const otherEnvelope5 = await chain5.confirm(ctx5, demander5, confirmArgs5("acc-1", { envelopeHash: ethers.id("another envelope") })).then(() => null, refused5);
+  const byWorker5 = await chain5.confirm(ctx5, worker5, confirmArgs5("acc-1", { demander: demander5.address })).then(() => null, refused5);
+  // the second delivery of the same pair in the epoch meets the pair cap of these parameters: a whole
+  // unit, recorded and measured, not subsidized (reason 9); the ledger's caps hold for the profile too
+  check("inference: the demander's confirmation of each settled delivery records a whole task unit with the content key and the worker's envelope hash - the first eligible, the second (by pouw inference confirm with the envelope the worker gave) of the same pair in the epoch measured under the pair cap (not subsidized); the refused delivery is not a settlement (NotSettled); an envelope hash the worker did not state is refused (EnvelopeNotTheWorkers); the worker cannot confirm (NotDemander)",
+    confirmed5["acc-1"].unit === 1 && confirmed5["acc-1"].ineligible === 0 && confirmed5["acc-3"].unit === 1 && confirmed5["acc-3"].ineligible === 9 && wrongConfirm5 === "NotSettled" && otherEnvelope5 === "EnvelopeNotTheWorkers" && byWorker5 === "NotDemander");
+  // a judged tender: accepted by its owner by hand, outside the path
+  const judgedId5 = await inf5.tender.nextId();
+  const terms5 = { asset: ethers.ZeroAddress, rewardPerCompletion: ethers.parseEther("0.002"), maxCompletions: 0, submitBy: 0, settleBy: 0, epochLength: 0, maxCompletionsPerEpoch: 0, judgmentWindow: 3600 };
+  await inf5.tender.connect(demander5).mintTask(demander5.address, demander5.address, demander5.address, ethers.id("td"), ethers.id("task"), "finchain-pouw:judged", terms5).then((tx) => tx.wait());
+  await inf5.tender.connect(demander5).fundTask(judgedId5, ethers.parseEther("0.002"), { value: ethers.parseEther("0.002") }).then((tx) => tx.wait());
+  await inf5.tender.connect(worker5).submitFulfillment(judgedId5, ethers.id("an answer in the open"), "finchain-pouw:open").then((tx) => tx.wait());
+  await inf5.tender.connect(demander5).acceptFulfillment(judgedId5, 1n).then((tx) => tx.wait());
+  const judgedConfirm5 = await chain5.confirm(ctx5, demander5, { module: inf5.module, set: published5, issuers: issuers5, tokenId: judgedId5, submissionId: 1n, contentKey: set5.fixtures[2].contentKey, envelopeHash: ethers.id("env") }).then(() => null, refused5);
+  check("inference: a tender accepted by its owner's judgment is Accepted on the tender and is not of the profile: the module refuses it (NotSettledByTheProfilePath), whatever the demander states", judgedConfirm5 === "NotSettledByTheProfilePath");
+  // what anyone reads, and the recount from the published set and the content
+  const read5 = await chain5.readDelivery(ctx5, { ...inf5, tokenId: tenders5["acc-1"].tokenId, submissionId: commits5["acc-1"].submissionId });
+  const readCli5 = await pouw5(["inference", "read", String(tenders5["acc-3"].tokenId), String(commits5["acc-3"].submissionId), "--tag", "latest", "--out", path.join(OUT5, "read-acc-3.json")]);
+  const readWrong5 = await chain5.readDelivery(ctx5, { ...inf5, tokenId: tenders5["acc-2"].tokenId, submissionId: commits5["acc-2"].submissionId });
+  const recounted5 = recount5({
+    envelope: envelopes5["acc-1"], content: { document: f1.document, reference: f1.reference }, spec: spec5, rule: rule5, set: set5,
+    counters: { "stand-in@0": measure5.standInCounter }, countedBefore: new Set(),
+    receipt: { verdict: "read", receiptId: String(read5.receipt.id), ineligible: read5.receipt.status.ineligible, unit: read5.receipt.receipt.unit, contentKey: read5.receipt.receipt.contentKey, outcome: read5.outcome.name },
+  });
+  c.writeJson(path.join(OUT5, "recount-acc-1.json"), g.jsonable(recounted5));
+  check("inference: the delivery read back (in process, and by pouw inference read at one block) names the settled outcome and the receipt; the refused one names its reference's hash and no receipt; the recount of the settled delivery from the published set and the content qualifies it locally, with the chain's receipt reported apart",
+    read5.outcome.name === "settled" && read5.receipt?.id === confirmed5["acc-1"].receiptId && read5.reveal.answerHash === read5.outcome.referenceHash
+    && readCli5.status === 0 && readCli5.json?.outcome.name === "settled" && readCli5.json.receipt?.id === String(confirmed5["acc-3"].receiptId) && readCli5.json.receipt.status.ineligible === 9
+    && readWrong5.outcome.name === "refused" && readWrong5.receipt === null && readWrong5.outcome.referenceHash !== readWrong5.reveal.answerHash
+    && recounted5.localQualification === "qualified" && recounted5.chainReceiptStatus.outcome === "settled");
+  // after the epoch: the audit re-decides the path of each receipt, from the chain alone
+  const epoch5 = Number(must(await pouw5(["status"]), "pouw status (inference)").json.epoch.epoch);
+  await setTime(BigInt(manifest3.clock.genesisTime) + BigInt(epoch5 + 1) * EPOCH3 + 5n);
+  must(await pouw5(["seal", epoch5], "delegate"), `pouw seal ${epoch5} (inference)`);
+  const audit5 = await pouw5(["audit", epoch5, "--require-sealed", "--out", path.join(OUT5, `audit-epoch-${epoch5}.json`)]);
+  const auditOld5 = await pouw3(["audit", epoch5]);
+  const inferenceReceipts5 = (audit5.json?.receipts ?? []).filter((x) => x.inference);
+  check("inference: pouw audit of the epoch agrees with the ledger and is complete; each receipt of the profile carries the path re-decided - committed before the deadline, revealed after it, the reference after the reveals, the commitment recomputed from the reveal's transaction, the unit from the proofs - and the audit with the deployment's older manifest, which names no inference contract, reads the module the same",
+    audit5.status === 0 && audit5.json?.ok === true && audit5.json.complete === true && inferenceReceipts5.length === 2
+    && inferenceReceipts5.every((x) => x.inference.outcome === 1 && x.inference.commitment === a2.COMMITMENT_EVIDENCE.RECOMPUTED && x.inference.unit.expected === x.inference.unit.stated && x.facts === a2.FACTS_EVIDENCE.DERIVED && x.tender.settlement === "verified" && x.unit === "whole")
+    && inferenceReceipts5.map((x) => x.eligibility).sort().join() === "eligible,pair-cap"
+    && auditOld5.status === 0 && auditOld5.json?.ok === true && auditOld5.json.complete === true);
+  console.log("");
+  console.log((await run("client/pouw.js", ["inference", "read", String(tenders5["acc-3"].tokenId), String(commits5["acc-3"].submissionId), "--manifest", manifest5Path, "--tag", "latest"])).stdout.trimEnd());
+  console.log("");
+  console.log((await run("client/pouw.js", ["audit", epoch5, "--manifest", manifest5Path])).stdout.trimEnd());
+  const inference5 = {
+    manifest: relative(manifest5Path), publishedSet: { file: relative(path.join(OUT5, "published-set.json")), root: set5.root }, profile: manifest5.profiles["g1.inference"],
+    tenders: Object.fromEntries(Object.entries(tenders5).map(([k, t]) => [k, { tokenId: t.tokenId, contentKey: t.contentKey, commitDeadline: t.commitDeadline, revealDeadline: t.revealDeadline, transactions: t.transactions }])),
+    commits: Object.fromEntries(Object.entries(commits5).map(([k, x]) => [k, { submissionId: x.submissionId, commitment: x.commitment, answerHash: x.answerHash, wrong: x.wrong, transaction: x.transaction }])),
+    copied: { submissionId: copiedId5, reveal: copierReveal5, decided: copierDecided5 },
+    reveals: reveals5, refusedEarly: { reveal: tooEarly5, reference: referenceEarly5 }, decided: decided5, confirmed: confirmed5,
+    refusedConfirmations: { wrongAnswer: wrongConfirm5, otherEnvelope: otherEnvelope5, byWorker: byWorker5, judgedTender: judgedConfirm5 },
+    read: { settled: read5, refused: readWrong5 }, recount: { file: relative(path.join(OUT5, "recount-acc-1.json")), localQualification: recounted5.localQualification, chainReceiptStatus: recounted5.chainReceiptStatus },
+    commandLine: { demand: demandCli5, commit: { ...commitCli5, salt: "(kept in the worker's record)", answer: undefined }, reveal: revealCli5, decide: decideCli5, confirm: confirmCli5, read: readCli5.json },
+    verification: verified5.json, audit: audit5.json, auditWithOlderManifest: { ok: auditOld5.json?.ok, complete: auditOld5.json?.complete, resultHash: auditOld5.json?.resultHash },
+  };
+  log("the g1.inference profile on the v2 deployment: deployed and registered, three tenders of a committed set worked by commit, reveal and the reference, two settled and confirmed as task units, one refused on the record, a copy and a judged acceptance kept out; recounted and audited", { receipts: inferenceReceipts5.length });
+
   // ---------------------------------------------------------------- evidence
   const ok = checks.every((x) => x.ok);
   const recordedAt = new Date().toISOString();
   const sources = [...filesUnder("contracts"), ...filesUnder("build"), ...filesUnder("client"), ...filesUnder("scripts"), R2_CONFIG, "hardhat.config.js", "package.json", "package-lock.json"];
   const gasOf = (list, step) => list.filter((s) => s.step === step);
   const record = {
-    schema: "finchain-pouw.local-run/5",
+    schema: "finchain-pouw.local-run/6",
     environment: "local-devnet",
     recordedAt,
-    what: "Rehearsal of round R2 with the commands of a public deployment: keys, deployment from the committed builds, verification, an operator's round over two epochs (controlled self-test, then standard) with a settled block that lags, close records, audits; then two contract accounts taking part as themselves on a deployment of their own; then ledger v2 deployed from its own builds, superseding the first deployment, checked against its manifest, worked through a delegate under its participants' permits, and audited; then a round of R3's shape on that deployment: checked before, worked under it by its worker only, its tender driven from either side with its recovery, bridged, reviewed and audited after",
+    what: "Rehearsal of round R2 with the commands of a public deployment: keys, deployment from the committed builds, verification, an operator's round over two epochs (controlled self-test, then standard) with a settled block that lags, close records, audits; then two contract accounts taking part as themselves on a deployment of their own; then ledger v2 deployed from its own builds, superseding the first deployment, checked against its manifest, worked through a delegate under its participants' permits, and audited; then a round of R3's shape on that deployment: checked before, worked under it by its worker only, its tender driven from either side with its recovery, bridged, reviewed and audited after; then the g1.inference profile added to that deployment: its verifier and module deployed and the version registered with a committed set, the commit-reveal-reference path worked with a stand-in in the model's place, the module's receipts, the refusals on the record, the recount and the audit that re-decides the path",
     ok,
     host: c.hostInfo(),
     tools: { hardhat: versionOf("hardhat"), ethers: ethers.version, solc: versionOf("solc") },
@@ -684,7 +888,7 @@ async function main() {
     operatorWallets: { configuration: config, deployment, verification: verified.json, rounds, audits },
     contractAccounts: { identities, configuration: config2, deployment: deployment2, steps: g.jsonable(steps), audits: [audit2.json] },
     ledgerV2: { configuration: config3, deployment: deployment3, verification: g.jsonable({ ok: check3.ok, block: check3.pin.number, checks: check3.checks }),
-      runs: runs3, audits: [audit3.json], check: verified3.json, round: round4 },
+      runs: runs3, audits: [audit3.json], check: verified3.json, round: round4, inference: inference5 },
     gasUsed: {
       deployment: deployment.gasUsed,
       work: rounds.flatMap((r) => gasOf(r.did, "work").map((s) => s.gasUsed)),
@@ -705,6 +909,7 @@ async function main() {
       "The contract accounts are the test account of contracts/testing: one owner key and an execute call. They show that the kernel and the client treat an account as the party; they are not an agent's node, and nothing here was done through one.",
       "The test tenders settle a fixed result and carry no task.",
       "The v2 deployment of part 3 is made, checked and worked with the client's commands. Its cell is a stand-in from contracts/v2/testing with the views the cell guard reads and its owner's signature rule; no FOGA build product is used. The permits were signed by scripts/sign-permit.js with keys made for the run, and the delegate key sent for the accounts. The run records say how each transaction was authorized; they are no evidence of which program decided to do the work.",
+      "Part 5 adds the g1.inference profile to the v2 deployment (release 0.2.9, P101): scripts/deploy-inference.js deploys InferenceVerifierV1 and InferenceModuleV1 from build/v2, publishes the committed form of an acceptance set the rehearsal made from the development documents, and registers the profile version; the demander, the worker and the settling party are this run's wallets, and the answers come from a deterministic stand-in - no model ran, no count is a model's, and every envelope says so. The path's order is enforced by the verifier and re-decided by the audit from the chain; the recount reads the published set and the content.",
       "Part 4 rehearses the client's paths of round R3 at the command line on the v2 deployment, with two wallets of this run as the round's parties: a round file of the committed form, the check before the work, a work and a mint the round does not allow with nothing sent, the worker's work and the tender from either side under the round, the bridge, and after the round's epoch the review and the audit under the round in the order of the hosted workflow. Both wallets are this run's; the round is a controlled self-test and is evidence of the commands, not of a third party.",
     ],
   };

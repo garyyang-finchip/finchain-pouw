@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.2.8 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.2.9 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -18,8 +18,11 @@ epochs worked through the delegates, sealed and audited at a finalized block, ea
 advisor technical acceptance on 2026-11-29, B1 to B8 (`docs/decisions.md` 26); the owner
 adopted it the same day (`docs/decisions.md` A89). Release 0.2.6 builds the tools of round R3 and
 the components of the first production increment that do not depend on the model, with the
-economic records; releases 0.2.7 and 0.2.8 correct them on the advisor's reviews; nothing is on
-chain, no model is connected (`docs/decisions.md` 28 to 30).**
+economic records; releases 0.2.7 and 0.2.8 correct them on the advisor's reviews; release 0.2.9
+builds the increment's on-chain path - the profile's verifier and module beside the frozen
+contracts, the client's steps for it, the audit's re-decision of its receipts - and rehearses it
+with a stand-in on a development network; nothing of it is on a public chain, no model is
+connected (`docs/decisions.md` 28 to 31).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -100,6 +103,25 @@ figures; the money's source is judged before the demand's relation. One test row
 extended; 19 changes that should break the tests, all killed; 72 rehearsal checks. No contract,
 compiled interface or build changes; the release deploys, signs and sends nothing. The module of
 the first increment (P101) is release 0.2.9.
+
+Release 0.2.9 (2026-12-01) carries out P101 (`docs/decisions.md` 31). Two contracts beside the
+frozen set, which is byte for byte that of 0.2.8: `InferenceVerifierV1`, the acceptance
+authority of a tender of the `g1.inference` profile - configured once with the set's root and
+two deadlines, it takes the ERC-8414 submission as the worker's commitment, opens it at the
+reveal with a membership proof and the envelope's hash, and settles or refuses by the reference
+revealed after the reveals close; and `InferenceModuleV1`, which records to the ledger a
+settlement by that path alone, with the worker's envelope hash and the task unit derived from the
+proofs against the version's roots. Every hash of the path is defined in
+`specs/g1.inference/1/commitments.md`. The audit re-decides each such receipt from the chain, the
+commitment recomputed from the reveal's transaction; `scripts/deploy-inference.js` adds the
+profile beside a v2 deployment and writes a manifest that extends the deployment's; `pouw
+inference demand | commit | reveal | decide | confirm | read` are the reference parties' steps;
+the rehearsal's part 5 runs the whole with a deterministic stand-in (83 checks). The four
+ERC-8506 schemas of the pin are copied with their hashes, the validator enforces their keywords,
+and the two Units and the Grade of the mapping are written and validated for the stand-in. Ten
+test rows, L87 to L96, three more, L97 to L99; 212 tests; 25 changes that should break the tests,
+M266 to M291, all killed (one withdrawn as equivalent). The release deploys nothing on a public
+chain, signs and sends nothing.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -333,6 +355,9 @@ contracts/             the kernel
     GenesisLedgerV2.sol      permits checked at each use, operator aggregation, facts and receipts
     TenderAdapter8414V2.sol  a fact by anyone; a confirmation by the owner or its delegate
     guards/FogaCellGuard.sol an optional guard for FOGA cells; nothing of the kernel names it
+    inference/               release 0.2.9, beside the frozen set: InferenceVerifierV1 (the profile's
+                             acceptance authority: commit, reveal, the reference) and InferenceModuleV1
+                             (its receipts to the ledger), with MerkleV1 and the interfaces they read
     external/                v2's own copies of the three kernel interfaces it calls
     testing/                 fixtures of the v2 tests; never deployed
 build/                 the deployable contracts of the kernel as compiled: what a deployment is made from
@@ -347,6 +372,11 @@ client/                the reference client: pouw.js, lib/, abi/
   lib/manifest2.js       the manifest of a v2 deployment, and the check of a deployment against it
   lib/client2.js         work and confirmation on ledger v2, for a key itself or through a delegate
                          under a permit, and the record of each run
+  lib/inference/         the first production profile: task identities and fixture sets, the
+                         evaluator, the measurement, the envelope, the recount; and from 0.2.9 the
+                         commitments and proofs (commit.js), the reference parties' steps on chain
+                         (chain.js, cli.js) and the ERC-8506 mapping (erc8506.js)
+  lib/jsonschema.js      the validator of the published schemas: every keyword enforced or refused
 test/                  the test suite; v2.*.test.js for ledger v2, vectors/ for the typed statements
 scripts/               the tooling of a deployment and a round
   sign-permit.js         one statement of ledger v2, signed off line from a key file; no network;
@@ -357,6 +387,11 @@ scripts/               the tooling of a deployment and a round
   deploy.js              a deployment from a configuration file and build/, with a read-back
   deploy-v2.js           a deployment of ledger v2 from a configuration file and build/v2/, with a
                          read-back; its manifest and record are created and overwrite nothing
+  deploy-inference.js    the g1.inference profile added beside a v2 deployment: its two contracts,
+                         the version registered, the set's committed form published, a manifest
+                         that extends the deployment's
+  erc8506-records.js     the two Units and the Grade of the profile for one execution object,
+                         validated against the pinned ERC-8506 schemas
   round.js               an operator's round: test tenders, confirmations, audit jobs, close records
   identity-check.js      who is who on a chain whose agents are contract accounts (read-only)
   cell-probe.js          what the cell guard would answer for each contract account, and the gas
@@ -491,7 +526,8 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/r2b-operation.md` | Round R2b on Finchain Sepolia: the operation package, its steps and their waits, the funds check, the expected figures and the acceptance table B1 to B8 |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
-| `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the development fixtures and measurement rule version 1 with its stand-in counter |
+| `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the commitments of the on-chain path (`commitments.md`), the development fixtures, measurement rule version 1 with its stand-in counter, and the ERC-8506 records written for the stand-in (`erc-8506/`) |
+| `specs/erc-8506/2b62b617/` | The four record schemas of ERC-8506 at the pinned commit, byte for byte, with NOTICE and SHA256SUMS (P59, P114) |
 | `specs/economics/1/` | The economic records: the work record and the operating report schemas, and the rules of consolidation (`consolidation.md`) |
 | `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |

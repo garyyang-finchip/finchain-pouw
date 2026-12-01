@@ -16,6 +16,10 @@ const MANIFEST_SCHEMA = "finchain-pouw.deployment/2";
 const ROLES = ["GenesisPolicyV2", "SeedSource", "GenesisLedgerV2", "AuditV1", "TenderAdapter8414V2"];
 const SEED_SOURCES = ["L1BlockSeedSource", "PrevBlockSeedSource"];
 const GUARDS = ["FogaCellGuard"];
+// the contracts of the g1.inference profile (release 0.2.9): named when the profile is deployed, not required
+const INFERENCE = ["InferenceVerifierV1", "InferenceModuleV1"];
+const PROFILE_G1_INFERENCE = "g1.inference";
+const inferenceAbi = { verifier: require("../abi/InferenceVerifierV1.json"), module: require("../abi/InferenceModuleV1.json") };
 const root = path.join(__dirname, "..", "..");
 
 /// A build of ledger v2, as committed under build/v2.
@@ -82,7 +86,7 @@ async function verifyDeployment(ctx, { pin = null, build = loadBuild } = {}) {
   for (const [role, entry] of Object.entries(m.code ?? {})) {
     const address = m.contracts?.[role];
     if (!address) { check(`${role}: the manifest records its code and names its address`, false, "no address"); continue; }
-    const known = ROLES.includes(role) || GUARDS.includes(role);
+    const known = ROLES.includes(role) || GUARDS.includes(role) || INFERENCE.includes(role);
     const fits = role === "SeedSource" ? SEED_SOURCES.includes(entry.contract) : entry.contract === role;
     if (!check(`${role}: a role of a v2 deployment, filled by the build it names`, known && fits, entry.contract)) continue;
     const onchain = await codeAt(address);
@@ -147,6 +151,25 @@ async function verifyDeployment(ctx, { pin = null, build = loadBuild } = {}) {
     check("the adapter reads the manifest's ERC-8414 contract", eq(reads, m.external?.taskToken8414?.address), reads ?? "no answer");
     check("the adapter records under g1.tender", (await read("the adapter's profile", (o) => adapter.profileKey(o))) === g.profileKey(g.PROFILE_G1_TENDER));
   }
+  if (m.contracts?.InferenceModuleV1 || m.contracts?.InferenceVerifierV1 || m.profiles?.[PROFILE_G1_INFERENCE]) {
+    // the g1.inference profile: both contracts named and recorded, the module wired to this ledger,
+    // the manifest's verifier and the ERC-8414 contract, and the profile version the policy has in
+    // force carrying the module and the two roots the manifest records
+    const both = Boolean(m.contracts?.InferenceModuleV1) && Boolean(m.contracts?.InferenceVerifierV1) && Boolean(m.code?.InferenceModuleV1?.codeHash) && Boolean(m.code?.InferenceVerifierV1?.codeHash);
+    if (check("the g1.inference profile names its verifier and its module and records their code", both)) {
+      const mod = new ethers.Contract(m.contracts.InferenceModuleV1, inferenceAbi.module, ctx.provider);
+      check("the inference module reports to this ledger", eq(await read("the inference module's ledger", (o) => mod.ledger(o)), ledgerAddress));
+      check("the inference module reads this policy", eq(await read("the inference module's policy", (o) => mod.policy(o)), ctx.policy.target));
+      const reads = await read("the inference module's tender contract", (o) => mod.taskToken(o));
+      check("the inference module reads the manifest's ERC-8414 contract", eq(reads, m.external?.taskToken8414?.address), reads ?? "no answer");
+      const ver = await read("the inference module's verifier", (o) => mod.verifier(o));
+      check("the inference module reads the manifest's InferenceVerifierV1", eq(ver, m.contracts.InferenceVerifierV1), ver ?? "no answer");
+      check("the inference module records under g1.inference", (await read("the inference module's profile", (o) => mod.profileKey(o))) === g.profileKey(PROFILE_G1_INFERENCE));
+      const verifier = new ethers.Contract(m.contracts.InferenceVerifierV1, inferenceAbi.verifier, ctx.provider);
+      check("the verifier declares itself a machine-settlement verifier of ERC-8414",
+        (await read("the verifier's interface", (o) => verifier.supportsInterface(ethers.dataSlice(ethers.id("verifyFulfillment(address,uint256,uint256,address,bytes32,bytes)"), 0, 4), o))) === true);
+    }
+  }
   const external = m.external?.taskToken8414;
   if (check("the manifest records the ERC-8414 contract's code", Boolean(external?.address) && Boolean(external?.codeHash))) {
     const hash = ethers.keccak256(await codeAt(external.address));
@@ -161,6 +184,20 @@ async function verifyDeployment(ctx, { pin = null, build = loadBuild } = {}) {
   check(`epoch ${epoch}: the g0.ref profile's function is the manifest's AuditV1`, g0Module && eq(g0Module, m.contracts?.AuditV1), g0Module ?? "no profile in force");
   const g1Module = await moduleOf(g.PROFILE_G1_TENDER);
   check(`epoch ${epoch}: the g1.tender profile's adapter is the manifest's TenderAdapter8414V2`, g1Module && eq(g1Module, m.contracts?.TenderAdapter8414V2), g1Module ?? "no profile in force");
+  if (m.profiles?.[PROFILE_G1_INFERENCE]) {
+    const want = m.profiles[PROFILE_G1_INFERENCE];
+    const inForce = await read("the g1.inference profile", (o) => ctx.policy.activeProfile(g.profileKey(PROFILE_G1_INFERENCE), epoch, o));
+    check(`epoch ${epoch}: the g1.inference profile version in force is the manifest's: version ${want.version}, the module, counting task units, with the two roots recorded`,
+      Boolean(inForce) && Number(inForce.version) === Number(want.version) && eq(inForce.module, m.contracts?.InferenceModuleV1) && inForce.countsUnits === true
+        && eq(inForce.unitSetRoot, want.unitSetRoot) && eq(inForce.issuerSetRoot, want.issuerSetRoot),
+      inForce ? `version ${inForce.version}, module ${inForce.module}, countsUnits ${inForce.countsUnits}, unitSetRoot ${inForce.unitSetRoot}, issuerSetRoot ${inForce.issuerSetRoot}` : "no profile in force");
+    check("the manifest names the fixture set the root commits to, by file and SHA-256",
+      typeof want.fixtureSet?.file === "string" && /^[0-9a-f]{64}$/.test(want.fixtureSet?.sha256 ?? "") && eq(want.fixtureSet?.root, want.unitSetRoot),
+      "the set's content is held to the root by the client that loads it, not here");
+    // the profile's record formats: the pinned ERC-8506 schemas are the copies this client holds (P59)
+    const pin = require("./inference/erc8506").checkPin();
+    check(`the ERC-8506 pin (${require("./inference/erc8506").PIN.commit.slice(0, 8)}): the four schema copies carry the pinned hashes and compile`, pin.every((p) => p.ok), pin.filter((p) => !p.ok).map((p) => `${p.file}: ${p.detail}`).join("; ") || undefined);
+  }
 
   // the guards: each binding the manifest records was made as it records it - by the policy's own
   // event, with the guard's code hash at the time - the guard's code is still that code, and the
@@ -248,4 +285,4 @@ async function cellGuardReading(provider, account, { blockTag = "latest", pin = 
   return out;
 }
 
-module.exports = { MANIFEST_SCHEMA, ROLES, SEED_SOURCES, GUARDS, loadBuild, guardAbi, logStarts, historyCovered, verifyDeployment, cellGuardReading };
+module.exports = { MANIFEST_SCHEMA, ROLES, SEED_SOURCES, GUARDS, INFERENCE, PROFILE_G1_INFERENCE, loadBuild, guardAbi, logStarts, historyCovered, verifyDeployment, cellGuardReading };

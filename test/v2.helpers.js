@@ -33,8 +33,9 @@ const PROFILE = { G0: "g0.ref", ECHO: "g0.echo", TENDER: "g1.tender", FREE: "g1.
 const ECHO_FUNCTION_ID = ethers.id("finchain-pouw.testing.echo");
 const key = (name) => g.profileKey(name);
 
+const inference = { verifier: require("../client/abi/InferenceVerifierV1.json"), module: require("../client/abi/InferenceModuleV1.json") };
 const ERRORS = new ethers.Interface([
-  ...new Map([...v2.abi.ledger, ...v2.abi.policy, ...v2.abi.adapter].filter((f) => f.type === "error").map((f) => [f.name, f])).values(),
+  ...new Map([...v2.abi.ledger, ...v2.abi.policy, ...v2.abi.adapter, ...inference.verifier, ...inference.module].filter((f) => f.type === "error").map((f) => [f.name, f])).values(),
   "error CallFailed(bytes data)", "error NotOwner()", "error NotOwnerOrOperator()", "error Suspended()", "error UndefinedJob(uint32 jobIndex)",
 ]);
 

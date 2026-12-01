@@ -50,6 +50,8 @@ const { ethers } = require("ethers");
 const g = require("./genesis");
 const v2 = require("./ledger2");
 const permitLib = require("./permit");
+const commitLib = require("./inference/commit");
+const inferenceAbi = { verifier: require("../abi/InferenceVerifierV1.json"), module: require("../abi/InferenceModuleV1.json") };
 
 const { POOL_G0, POOL_G1, INELIGIBLE: I, UNIT } = v2;
 const { VERDICT, RELATION, RELATION_NAME, AUTHORITY_EVIDENCE } = g;
@@ -58,6 +60,15 @@ const NONE = ethers.ZeroHash;
 
 // how a receipt entered the ledger
 const ENTRY = { DIRECT: "direct", DELEGATED: "delegated" };
+// the G1 modules this client reads again
+const MODULE_KIND = { TENDER: "tender-adapter", INFERENCE: "inference-module" };
+// how the audit established the commitment of an inference delivery
+const COMMITMENT_EVIDENCE = {
+  RECOMPUTED: "recomputed-from-the-reveal-transaction", // the answer and the salt in the reveal's input open the submission's result hash
+  NOT_OPENED: "does-not-open-the-submission",          // they do not: a finding
+  THROUGH_A_CONTRACT: "reveal-through-a-contract",     // the reveal reached the verifier through another contract: its input is not read
+  NO_REVEAL: "no-reveal-transaction",                  // the verifier has no reveal record in the audited range
+};
 // what the audit holds of the permit behind a delegated entry
 const PERMIT_EVIDENCE = {
   IN_TRANSACTION: "permit-in-the-transaction",         // the receipt's transaction is the delegate's own call, with the permit in its input
@@ -512,11 +523,13 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
   const factCount = await state("the number of facts", (o) => ctx.ledger.factCount(o));
   if (BigInt(factIds.size) !== factCount) note("facts recorded", factIds.size, factCount);
 
-  // the modules of the epoch's G1 profiles: a tender adapter is read again, anything else is not
+  // the modules of the epoch's G1 profiles: a tender adapter (g1.tender) and the inference module
+  // (g1.inference, with its verifier) are read again; anything else is not
   const modules = new Map();
   const moduleOf = async (p) => {
     if (modules.has(p.module)) return modules.get(p.module);
     const adapter = new ethers.Contract(p.module, v2.abi.adapter, ctx.provider);
+    const inferenceModule = new ethers.Contract(p.module, inferenceAbi.module, ctx.provider);
     let info = { readable: false };
     try {
       const reportsTo = await state(`the ledger of the module ${p.module}`, (o) => adapter.ledger(o));
@@ -524,17 +537,29 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
       const key = await state(`the profile of the module ${p.module}`, (o) => adapter.profileKey(o));
       if (reportsTo !== ctx.address) note(`module ${p.module}: ledger`, ctx.address, reportsTo);
       if (key !== p.key) note(`module ${p.module}: profile`, p.key, key);
+      // the inference module names its verifier; a tender adapter has no such function
+      let verifierAddress = null;
+      try { verifierAddress = await state(`the verifier of the module ${p.module}`, (o) => inferenceModule.verifier(o)); } catch (e) {
+        if (e instanceof g.StateUnavailable) throw e;
+        if (!g.isContractAnswer(e)) throw e;
+      }
+      const kind = verifierAddress ? MODULE_KIND.INFERENCE : MODULE_KIND.TENDER;
+      const contract = kind === MODULE_KIND.INFERENCE ? inferenceModule : adapter;
       // A confirmation of a submission that has its receipt already is answered with that receipt
       // and leaves a record of its own. The record of the confirmation that made the receipt is the
       // first one after the receipt's own record, in the receipt's transaction.
       const confirmed = new Map();
-      for (const ev of await g.logs(ctx, adapter, "TenderConfirmed", [], ctx.fromBlock, toBlock)) {
+      for (const ev of await g.logs(ctx, contract, kind === MODULE_KIND.INFERENCE ? "InferenceConfirmed" : "TenderConfirmed", [], ctx.fromBlock, toBlock)) {
         const k = `${ev.transactionHash}:${ev.args.receiptId}`;
         confirmed.set(k, [...(confirmed.get(k) ?? []), ev]);
       }
       const confirmationOf = (it) => (confirmed.get(`${it.txHash}:${it.id}`) ?? []).filter((ev) => ev.index > it.index)
         .sort((a, b) => a.index - b.index)[0]?.args;
-      info = { readable: true, source, confirmationOf, tender: new ethers.Contract(source, g.abi.taskTender, ctx.provider) };
+      info = {
+        readable: true, kind, source, confirmationOf, interface: contract.interface,
+        tender: new ethers.Contract(source, g.abi.taskTender, ctx.provider),
+        verifier: verifierAddress ? new ethers.Contract(verifierAddress, inferenceAbi.verifier, ctx.provider) : null,
+      };
     } catch (e) {
       if (e instanceof g.StateUnavailable) throw e;
       if (!g.isContractAnswer(e)) throw e;
@@ -564,8 +589,9 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
   // origin, and no more is read from it.
   const adapterInterface = new ethers.Interface(v2.abi.adapter);
   const transactions = new Map();
-  const transactionOf = async (it, module, moduleReadable) => {
+  const transactionOf = async (it, module, moduleInfo) => {
     if (transactions.has(it.txHash)) return transactions.get(it.txHash);
+    const moduleReadable = Boolean(moduleInfo?.readable);
     let found = null;
     const tx = await ctx.provider.getTransaction(it.txHash);
     if (tx && tx.blockNumber === it.blockNumber) {
@@ -574,14 +600,24 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
       found = { from: tx.from, to: tx.to, target, kind, entry: null, args: null, permit: null, invalid: null };
       if (kind === TRANSACTION.ENTRY) {
         let call = null;
-        try { call = (target === "ledger" ? ctx.ledger.interface : adapterInterface).parseTransaction({ data: tx.data }); } catch { call = null; }
+        const moduleInterface = moduleInfo?.interface ?? adapterInterface;
+        try { call = (target === "ledger" ? ctx.ledger.interface : moduleInterface).parseTransaction({ data: tx.data }); } catch { call = null; }
         const entries = target === "ledger" ? ["submitG0", "submitG0For"] : ["confirm", "confirmFor"];
         if (!call || !entries.includes(call.name)) found.invalid = `its input is not a call of ${entries.join(" or ")}${call ? ` (${call.name})` : ""}`;
         else {
           found.entry = call.name;
           const a = call.args;
+          const inference = moduleInfo?.kind === MODULE_KIND.INFERENCE;
+          // the inference module's confirmation is one struct: the submission, the envelope's hash
+          // and the two membership proofs; the adapter's is the two ids
+          const confirmationArgs = (c) => ({
+            tokenId: BigInt(c.tokenId), submissionId: BigInt(c.submissionId), envelopeHash: c.envelopeHash,
+            unitProof: { siblings: [...c.unitProof.siblings], positions: BigInt(c.unitProof.positions) },
+            issuerProof: { siblings: [...c.issuerProof.siblings], positions: BigInt(c.issuerProof.positions) },
+          });
           found.args = call.name.startsWith("submitG0")
             ? (call.name === "submitG0" ? { profileKey: a[0], epoch: BigInt(a[1]), jobIndex: Number(a[2]), outputHash: a[3] } : { profileKey: a[2], epoch: BigInt(a[3]), jobIndex: Number(a[4]), outputHash: a[5] })
+            : inference ? confirmationArgs(call.name === "confirm" ? a[0] : a[2])
             : (call.name === "confirm" ? { tokenId: BigInt(a[0]), submissionId: BigInt(a[1]) } : { tokenId: BigInt(a[2]), submissionId: BigInt(a[3]) });
           if (call.name.endsWith("For")) {
             try {
@@ -729,13 +765,25 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
         if (r.contributionId !== v2.g1ContributionId(ctx.domain, source, tokenId, submissionId)) note(what("contributionId"), "the submission's", r.contributionId);
         if (r.worker !== sub.fulfiller) note(what("worker"), sub.fulfiller, r.worker);
         if (r.counterparty !== owner) note(what("demander"), owner, r.counterparty);
-        if (r.outputHash !== sub.resultHash) note(what("outputHash"), sub.resultHash, r.outputHash);
+        if (m.kind === MODULE_KIND.INFERENCE) {
+          // the profile's path, re-decided from the verifier's record, the tender and the two
+          // transactions that made it: the commitment before the deadline, the reveal after it,
+          // the reference after the reveals, the answer the receipt's output and the envelope the
+          // worker's (docs/production-increment-1.md 4, 5)
+          it.inference = await redecideInferencePath({ ctx, state, note, what, m, r, sub, settled, tokenId, submissionId, source, toBlock });
+        } else {
+          if (r.outputHash !== sub.resultHash) note(what("outputHash"), sub.resultHash, r.outputHash);
+        }
         const inputHash = binding && BigInt(binding.args.version) === BigInt(sub.taskVersion) ? binding.args.taskHash : NONE;
         if (r.inputHash !== inputHash) note(what("inputHash"), inputHash, r.inputHash);
         // the module's own record of the confirmation is the receipt's
         if (c.sender !== r.sender) note(what("sender, in the module's record"), r.sender, c.sender);
         if (c.authorization !== r.authorization) note(what("authorization, in the module's record"), r.authorization, c.authorization);
         if (Number(c.ineligible) !== recorded.ineligible) note(what("reason, in the module's record"), recorded.ineligible, c.ineligible);
+        if (m.kind === MODULE_KIND.INFERENCE) {
+          if (c.unit !== undefined && Number(c.unit) !== r.unit) note(what("unit, in the module's record"), r.unit, c.unit);
+          if (c.contentKey !== undefined && c.contentKey !== r.contentKey) note(what("content key, in the module's record"), r.contentKey, c.contentKey);
+        }
 
         st.verdict = VERDICT.ACCEPTED;
         const demanderOperator = pol.operatorOf(owner);
@@ -786,7 +834,8 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
 
     // the transaction: its sender is the origin; when it is the entry's own call, the sender too,
     // and its input must be the one the receipt was recorded from
-    const tx = await transactionOf(it, p.module, r.pool === POOL_G1 ? Boolean(it.moduleReadable) : true);
+    const moduleInfo = r.pool === POOL_G1 ? modules.get(p.module) ?? null : { readable: true };
+    const tx = await transactionOf(it, p.module, moduleInfo);
     if (!tx) note(what("transaction"), `the transaction ${it.txHash} in block ${it.blockNumber}`, "none served");
     else {
       if (tx.from !== it.origin) note(what("origin, in the transaction"), tx.from, it.origin);
@@ -805,6 +854,19 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
         } else if (it.tender) {
           if (tx.args.tokenId !== it.tender.tokenId) note(what("tokenId, in the transaction"), it.tender.tokenId, tx.args.tokenId);
           if (tx.args.submissionId !== it.tender.submissionId) note(what("submissionId, in the transaction"), it.tender.submissionId, tx.args.submissionId);
+          if (it.inference) {
+            // the two proofs the demander gave, held against the profile version's roots: what the
+            // module should have stated as the unit
+            if (tx.args.envelopeHash !== r.envelopeHash) note(what("envelopeHash, in the transaction"), r.envelopeHash, tx.args.envelopeHash);
+            const leaf = commitLib.unitLeaf(r.contentKey, it.inference.referenceCommitment);
+            const member = commitLib.verify(p.unitSetRoot, leaf, tx.args.unitProof.siblings, tx.args.unitProof.positions);
+            const named = commitLib.verify(p.issuerSetRoot, commitLib.issuerLeaf(it.tender.demander), tx.args.issuerProof.siblings, tx.args.issuerProof.positions);
+            const expectedUnit = !member ? UNIT.NOT_MEMBER : !named ? UNIT.WRONG_ISSUER : UNIT.WHOLE;
+            it.inference.unit = { member, named, expected: expectedUnit, stated: r.unit };
+            if (expectedUnit !== r.unit) note(what("unit, from the proofs in the transaction"), expectedUnit, r.unit);
+          }
+        } else if (it.inference) {
+          it.inference.unit = { member: null, named: null, expected: null, stated: r.unit };
         }
       }
     }
@@ -1018,7 +1080,64 @@ async function auditEpoch(ctx, epoch, { pin = null, requireSealed = false, permi
   };
 }
 
+/// Re-decide the acceptance path of one g1.inference receipt from the verifier's record, the
+/// tender and the reveal's transaction. Returns what was read, for the audit's record; every
+/// disagreement is a finding of the receipt.
+async function redecideInferencePath({ ctx, state, note, what, m, r, sub, settled, tokenId, submissionId, source, toBlock }) {
+  const v = m.verifier;
+  const verifierAddress = await v.getAddress();
+  const out = {
+    verifier: verifierAddress, commitDeadline: null, revealDeadline: null, submittedAt: BigInt(sub.submittedAt), revealedAt: null, settledAt: null,
+    contentKey: null, answerHash: null, envelopeHash: null, referenceCommitment: NONE, referenceHash: null, outcome: null,
+    commitment: COMMITMENT_EVIDENCE.NO_REVEAL, answerBytes: null, unit: null,
+  };
+  const cfg = await state(`the verifier's configuration of tender ${tokenId}`, (o) => v.configOf(source, tokenId, o));
+  const rev = await state(`the verifier's reveal of submission ${submissionId} of tender ${tokenId}`, (o) => v.revealOf(source, tokenId, submissionId, o));
+  const oc = await state(`the verifier's outcome of submission ${submissionId} of tender ${tokenId}`, (o) => v.outcomeOf(source, tokenId, submissionId, o));
+  out.commitDeadline = BigInt(cfg.commitDeadline); out.revealDeadline = BigInt(cfg.revealDeadline);
+  out.revealedAt = BigInt(rev.revealedAt); out.contentKey = rev.contentKey; out.answerHash = rev.answerHash; out.envelopeHash = rev.envelopeHash;
+  out.referenceCommitment = rev.referenceCommitment; out.outcome = Number(oc.kind); out.referenceHash = oc.referenceHash;
+  if (out.commitDeadline === 0n) note(what("verifier configuration"), "a configured tender", "none");
+  if (Number(oc.kind) !== 1) note(what("settled by the profile's path"), "the verifier's outcome: settled (1)", Number(oc.kind));
+  if (!sub.machineSettled) note(what("machine path"), "a delivery made while the verifier was the acceptance authority", "a judged delivery");
+  if (out.revealedAt === 0n) note(what("reveal"), "a reveal recorded by the verifier", "none");
+  else {
+    if (rev.fulfiller !== sub.fulfiller) note(what("worker, in the reveal"), sub.fulfiller, rev.fulfiller);
+    if (!(out.revealedAt > out.commitDeadline && out.revealedAt <= out.revealDeadline)) note(what("reveal time"), `after ${out.commitDeadline} and at or before ${out.revealDeadline}`, out.revealedAt);
+  }
+  if (out.submittedAt > out.commitDeadline) note(what("commitment time"), `at or before the commit deadline ${out.commitDeadline}`, out.submittedAt);
+  if (r.outputHash !== rev.answerHash) note(what("outputHash"), `${rev.answerHash}, the revealed answer's hash`, r.outputHash);
+  if (r.envelopeHash !== rev.envelopeHash) note(what("envelopeHash"), `${rev.envelopeHash}, as the worker stated`, r.envelopeHash);
+  if (r.contentKey !== rev.contentKey) note(what("contentKey"), `${rev.contentKey}, as revealed`, r.contentKey);
+  if (Number(oc.kind) === 1 && oc.referenceHash !== rev.answerHash) note(what("reference"), "equal to the revealed answer", oc.referenceHash);
+  if (settled) {
+    const block = await ctx.provider.getBlock(settled.blockNumber);
+    out.settledAt = BigInt(block.timestamp);
+    if (out.settledAt <= out.revealDeadline) note(what("reference time"), `after the reveal deadline ${out.revealDeadline}`, out.settledAt);
+  }
+  // the commitment, from the reveal's own transaction
+  const reveals = await g.logs(ctx, v, "Revealed", [source, tokenId, submissionId], ctx.fromBlock, toBlock);
+  const ev = reveals[0];
+  if (ev) {
+    const tx = await ctx.provider.getTransaction(ev.transactionHash);
+    let call = null;
+    if (tx && tx.to === verifierAddress) { try { call = v.interface.parseTransaction({ data: tx.data }); } catch { call = null; } }
+    if (!call || call.name !== "reveal") out.commitment = COMMITMENT_EVIDENCE.THROUGH_A_CONTRACT;
+    else {
+      const given = call.args[0];
+      const answerHash = ethers.keccak256(given.answer);
+      const recomputed = commitLib.commitment({ chainId: ctx.chainId, taskContract: source, tokenId, contentKey: given.contentKey, worker: sub.fulfiller, answerHash, salt: given.salt });
+      out.answerBytes = ethers.dataLength(given.answer);
+      out.commitment = recomputed === sub.resultHash ? COMMITMENT_EVIDENCE.RECOMPUTED : COMMITMENT_EVIDENCE.NOT_OPENED;
+      if (recomputed !== sub.resultHash) note(what("commitment"), sub.resultHash, `${recomputed}, from the answer and the salt of the reveal`);
+      if (answerHash !== rev.answerHash) note(what("revealed answer"), rev.answerHash, answerHash);
+    }
+  }
+  return out;
+}
+
 module.exports = {
+  MODULE_KIND, COMMITMENT_EVIDENCE,
   ENTRY, PERMIT_EVIDENCE, SIGNATURE_EVIDENCE, ACCOUNT_AT_USE, FACTS_EVIDENCE, TRANSACTION, HistoryIncomplete, plainParams, plainProfile, connect, policyAt, readEpochReceipts, replay,
   auditSubjectFor, permitIndex, ownDigestOfTyped, typedValueFault, recoverAsTheLedger, auditEpoch,
 };

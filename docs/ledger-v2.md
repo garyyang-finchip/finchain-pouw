@@ -478,9 +478,10 @@ both commitments. The division of work is this:
 The ledger refuses a statement that does not fit the version: a unit or a key under a version
 that does not count units, no unit under one that does, a whole unit without a key. The module
 of `g1.tender` (`TenderAdapter8414V2`) serves a version that does not count units. The module
-that shows membership for the first production profile, `g1.inference`, is part of that
-profile's build and is not in this version (section 16); the ledger's rules for units are
-tested with a module that states what a test tells it.
+that shows membership for the first production profile, `g1.inference`, is
+`InferenceModuleV1`, built in release 0.2.9 beside the profile's verifier (13.4;
+`production-increment-1.md` 4, 5; `specs/g1.inference/1/commitments.md`); the ledger's rules
+for units are tested both with a module that states what a test tells it and with that module.
 
 Reasons of ineligibility added to the eleven of 0.1.3:
 
@@ -1356,6 +1357,48 @@ deployment that the client takes with `--round` on `status`, `verify`, `audit`, 
   read-only first in the phase named - `review` by default, since the hosted audit comes after
   the round - and `verify` and `audit` run under it. A check that does not hold stops the run.
 
+### 13.4 The g1.inference profile on a v2 deployment (release 0.2.9)
+
+The first production profile reaches a deployment of ledger v2 as two contracts beside it and
+nothing changed in it (`decisions.md` 31; P108 to P115). What the client does for it:
+
+- **Deployment.** `scripts/deploy-inference.js --manifest <v2 manifest> --keys <dir> --set
+  <acceptance set> --issuers <a,b> --active-from <epoch> --out <dir>` deploys `InferenceVerifierV1`
+  and `InferenceModuleV1` from `build/v2`, registers the profile version `g1.inference` with the
+  set's root and the issuers' root for an epoch not begun (the policy refuses one that has), writes
+  the set's committed form - documents, content keys and reference commitments, no reference and
+  no salt - to `published-set.json`, and writes a new manifest: the deployment's manifest with
+  the two contracts under `contracts` and `code`, the version under `profiles.g1.inference`
+  (version, module, verifier, roots, issuers, the set's file, SHA-256 and root, the settlement
+  path and the commit domain) and the deployment it extends under `extends`. Without `--yes` the
+  plan is printed and nothing is sent. The deployment's own manifest is left as it is.
+- **Verification.** `pouw verify` with the new manifest checks, beside everything of 13.2, the two
+  contracts' code against `build/v2`, the module's ledger, policy, tender contract, verifier and
+  profile key, the verifier's ERC-165 declaration, the version in force with its roots, the set
+  named by file and SHA-256, and the ERC-8506 pin (the four schema copies with their hashes,
+  compiled).
+- **The steps.** `pouw inference demand | commit | reveal | decide | confirm | read`, each one
+  call and one record (`finchain-pouw.inference-run/1`; the read `inference-read/1`), described
+  in the client's usage. The demander's `demand` mints the tender with the verifier as acceptance
+  authority, configures the root and the two deadlines and funds one bounty per commitment the
+  tender takes at once; the worker's `commit` submits the commitment and builds the envelope, its
+  record holding the salt and the envelope; `reveal --from <that record>` opens the commitment
+  after the deadline; anyone's `decide` settles or refuses with the demander's reference once the
+  reveals have closed; the demander's `confirm` records the receipt with the worker's envelope
+  and the two proofs; `read` is what anyone sees at one block. The answer committed to comes from
+  whatever the worker runs; the envelope says what that was, and the rehearsal's is a stand-in.
+- **The audit.** A receipt of the inference module is re-decided from the chain (P113) and the
+  record of `pouw audit` carries the reading under `inference` for each such receipt: the
+  verifier's configuration and outcome, the three timings, the commitment's evidence
+  (`recomputed-from-the-reveal-transaction`, `reveal-through-a-contract`, `no-reveal-transaction`,
+  `does-not-open-the-submission`), the unit expected from the confirming transaction's proofs
+  against the version's roots beside the unit recorded. An audit run with the deployment's older
+  manifest, which names no inference contract, reads the module from the chain and re-decides
+  the same. `complete` requires every receipt of the module re-decided.
+
+What the audit does not establish is unchanged: which program produced the answer, whether a
+model ran, and anything about the answer beyond its equality with the reference.
+
 ## 14. The test matrix, as run
 
 Run on 2026-11-29 on the in-process network (Node 22.23.5, Hardhat 2.29.2; the kernel compiled
@@ -1375,8 +1418,11 @@ L63 to L66, of which release 0.2.4 extends L66; and eleven that release 0.2.6 ad
 to L77 - four on a round, four on the components of the first increment that do not depend on the
 model, three on the economic records; eight that release 0.2.7 added on the corrections of the
 advisor's review of 0.2.6, the rows L78 to L85, beside the cases that review changed in L69, L72,
-L74, L76 and L77; and one that release 0.2.8 added on the corrections of the review of 0.2.7, the
-row L86, beside the cases that review added to L78 to L82. The
+L74, L76 and L77; one that release 0.2.8 added on the corrections of the review of 0.2.7, the
+row L86, beside the cases that review added to L78 to L82; and fourteen that release 0.2.9 adds,
+the rows L87 to L96 on the first production profile's on-chain path (eleven tests, two of them
+L90) and L97 to L99 on the ERC-8506 pin and mapping, beside L83 extended and one test on the
+build boundary extended to the two new contracts: 212 pass and none fails. The
 twelve of releases 0.1.5 and 0.1.6 and three of release 0.1.10 have no row below.
 Every row below has at least one test that carries its id in its title; the last column names
 the file. A row is "passed" when every test that carries its id passed. The limits of what a
@@ -1479,6 +1525,19 @@ linked chain of business evidence; where both could be meant, the document is na
 | L84 | The economics of a figure (V026-07): a test payment listed and never revenue, its costs real; an attempt without a cost and a cost in another currency - attempt or listed - making the full cost missing with the coverage named; funding not stated making the dependence missing, GMU and units not read missing; an unpaid bounty a commitment and not a cost, a paid one a cost with the record's source; a demander whose operator is not known unattributed; a payer that is the entity's own address an internal transfer; the payer not known unattributed; independent revenue by the payer's operator | as stated | passed (`economics`) |
 | L85 | One count, one entity (V026-08): the same record twice one record; two versions of one request a conflict listed and counted nowhere; the entity's operator as text normalized, text that is not a number refused; a chain inside the entity offset on both sides - the receipt and the purchase that paid it - the outside cost alone remaining; a purchase naming no internal payment a cost; a bought delivery not one of the entity's, the delivery denominator its own; the marginal contribution unavailable and the profit under one name | as stated | passed (`economics`) |
 | L86 | The economic figures after the review of 0.2.7 (V027): a failed attempt whose cost was not recorded making the retry cost missing with the known part named, not 0; a cost in another currency making its kind missing with the known part and the currency named, the other kinds whole; one economic flow across two records - a cost line naming the entity's own procurement record - counted once at the procurement, cost 40 and profit 60, two flows naming no common reference staying two; a test payment the entity made listed under its procurement and no cost; a bounty credited and not received credit owed, a cost and an obligation, cash and credit told apart on both sides; the payer judged before the demand - worker and demander the entity's and the payer outside is related demand with outside money, the payer not known unattributed, payer and recipient inside internal, an outside payer not making a related demand independent, no internal offset without the payment inside | as stated | passed (`economics`) |
+| L87 | The membership proofs of the client against the verifier's Merkle check: sets of one to five leaves, every leaf proven, a wrong sibling or position refused; the verifier declares the ERC-8414 verifier interface | agree exactly | passed (`v2.inference`) |
+| L88 | A tender of the profile configured once, by its owner, with the verifier as authority, before any delivery, with deadlines its terms can carry (judgment window, settleBy) and a root that is not zero | each other case refused with its error; the second configuration refused | passed (`v2.inference`) |
+| L89 | A delivery committed before the deadline as the ERC-8414 submission, revealed after it with the membership proof and the envelope's hash, settled by the reference revealed after the reveals; the demander's confirmation | settled by the verifier; a receipt with a whole unit, the content key, eligible | passed (`v2.inference`) |
+| L90 | A commitment made after the deadline; a copied commitment opened under another account; a wrong salt or answer; an empty envelope; a key outside the tender's set with a proof of the right shape; a reveal once the window is closed | each refused with its error, nothing settled | passed (`v2.inference`) |
+| L91 | An answer that differs from the reference; a delivery never revealed | the first does not settle and is refused on the record with the reference revealed (mismatch); the second refused as unrevealed after the window; both rejected on the tender | passed (`v2.inference`) |
+| L92 | A tender accepted by its owner's judgment; a confirmation with an envelope hash the worker did not state; a confirmation by a key that is not the owner's; a work fact | no receipt by the module for the first three, each with its error; the fact recorded by anyone | passed (`v2.inference`) |
+| L93 | A later delivery of a content key already taken | recorded as duplicate-contribution with the receipt that took it, nothing earned | passed (`v2.inference`) |
+| L94 | A key outside the profile version's set; a demander the version does not name | not-a-task-unit, the unit state not-a-member or wrong-issuer, the key not taken | passed (`v2.inference`) |
+| L95 | A confirmation by the demander's delegate under its permit; a delegate the permit does not name; a permit of another account | the same receipt with the permit's digest in its entry; the other two refused | passed (`v2.inference`) |
+| L96 | The audit of the epoch of these receipts, from the chain alone | ok, agrees, complete; each inference receipt derived from its source, the path re-decided, the commitment recomputed from the reveal transaction, the unit expected equal to the unit stated, the settlement verified, the delegated entry's permit in the transaction | passed (`v2.inference`) |
+| L97 | The ERC-8506 pin: the four copies against the pinned hashes, SHA256SUMS and the NOTICE; each compiled with every keyword enforced | hold; a Unit of inference usage without its modality refused by the schema's own condition | passed (`erc8506`) |
+| L98 | The two Units and the Grade of the profile for the stand-in | conformant, identified by the canonical hash, the committed file byte for byte what the script writes; the manual path's Grade differing only in how quality is shown | passed (`erc8506`) |
+| L99 | What the schemas refuse, and the formats taken from the Source and the Receipt | a Unit without its counter, a precision that is no decimal, a Grade without a policy, a requirement without its scope each refused; the Source's vocabulary the pinned words; the Receipt's claim and evidence conformant as members, and a Receipt made of them alone refused for want of request, acceptance and effect | passed (`erc8506`) |
 
 What a pass covers, and what it does not:
 
@@ -1563,6 +1622,20 @@ What a pass covers, and what it does not:
   evidence only.
 
 ## 15. What changed
+
+Revision 0.2.9 against revision 0.2.8 adds the first production profile's two contracts beside
+the frozen set and the client for them, and changes nothing of the ledger, the policy, the
+adapter or the frozen interfaces (`decisions.md` 31):
+
+| Point | Revision 0.2.8 | Revision 0.2.9 |
+| --- | --- | --- |
+| The module of `g1.inference` | not built; the ledger's unit rules tested with a module that states what a test tells it | `InferenceModuleV1` and `InferenceVerifierV1`, built by the v2 compiler from v2 sources, tested against the ledger as built (L87 to L96) |
+| The acceptance path | designed (`production-increment-1.md` 4, 5) | on chain: the commitment is the ERC-8414 submission, the reveal and the reference are on chain, the order enforced by the verifier (`commitments.md`) |
+| The audit | re-decides receipts of `g0.ref` and `g1.tender` | also those of the inference module, the path re-decided from the chain (13.4; P113) |
+| The deployment | one script for the ledger | `deploy-inference.js` adds the profile beside a deployment; the manifest gains `profiles` and `extends` |
+| The client | `tender` for the default path | `inference` for the profile's path, six steps with their records |
+| The rehearsal | four parts, 72 checks | five parts, 83 checks, schema `finchain-pouw.local-run/6` |
+| ERC-8506 | pinned by hash, no copy, no record validated | the four schemas copied with NOTICE and SHA256SUMS; the validator enforces their keywords; two Units and a Grade written for the stand-in and validated |
 
 Revision 2 against revision 1 is recorded in `decisions.md` 14.2. Revision 0.2.1 against
 revision 10 corrects the tooling and the client on the points of the advisor's review of
@@ -1785,7 +1858,9 @@ output (`decisions.md` 22); and in 0.2.2 the three points left open, the read-on
 signed permit and the operation package of round R2b (`decisions.md` 23); in 0.2.3 that check
 corrected and the package's conditions completed (`decisions.md` 24); and in 0.2.4 the data fee
 read from the upper bound alone and the package brought to what the run established (`decisions.md`
-25).
+25); and in 0.2.9 the first production profile's verifier and module beside the frozen set, the
+client's steps for its path, the audit's re-decision of its receipts and the rehearsal's part 5
+(13.4; `decisions.md` 31).
 
 What round R2b needed beyond the build, and where it stands (the production module only where the
 round uses its profile):
@@ -1793,7 +1868,7 @@ round uses its profile):
 | What | Why it is not in this version |
 | --- | --- |
 | The deployment of v2 on Finchain Sepolia, superseding the deployment of round R2a | done on 2026-11-28 under the operation package, with release 0.2.3: 17 transactions, verified a MATCH at a finalized block (`deployments/finchain-sepolia-r2b.json`, `evidence/r2b/deploy-20261128/`) |
-| The module of the first production profile, which shows membership of the committed set and the named demander | part of the first production increment, which runs beside R2b and R3 (A70, Q23). It is a precondition of a round only where that round uses the profile (A87); R2b as the roadmap describes it does not |
+| The module of the first production profile, which shows membership of the committed set and the named demander | built in release 0.2.9 as `InferenceModuleV1` with its verifier, tested against the ledger as built and rehearsed on a development network (13.4). Its deployment beside the v2 deployment on Finchain Sepolia is an operation package of its own, under the owner's ruling on acceptance 1 (`production-increment-1.md` 2); until then no public deployment has the profile |
 | The run of round R2b | run on 2026-11-28 and 2026-11-29: the two permits signed where the owner keys are, epochs 0 and 1 worked through the delegates, sealed, and audited at a finalized block, each a MATCH, on E05 and by the hosted runner (`evidence/r2b/`). Advisor technical acceptance passed on 2026-11-29, B1 to B8 (`decisions.md` 26); the owner adopted it the same day (A89) |
 | The run of the corrected probe against the cells of OG and cell-b | run in the round's preflight on 2026-11-28, from the reviewed commit (`evidence/r2b/preflight-20261128/cell-probe.json`); the first record, from release 0.1.10, stays an initial observation |
 

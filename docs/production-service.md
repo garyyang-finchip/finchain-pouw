@@ -13,8 +13,10 @@ Sepolia for round R2b (`ledger-v2.md`). Of the profile, the off-chain first vers
 the specification files, the development fixture set, the evaluator, the measurement, the
 envelope and the recount (release 0.2.6, `specs/g1.inference/1/`, `client/lib/inference/`),
 corrected after the advisor's reviews (releases 0.2.7 and 0.2.8, `decisions.md` 29, 30); its
-module on chain, its adapter and the qualified acceptance path are not built (release 0.2.9,
-P101), and no delivery has been recorded under the profile. The review of v0.1.4 required
+verifier and module on chain, the qualified acceptance path and the client's steps for it are
+built and rehearsed with a stand-in on a development network (release 0.2.9, P101,
+`decisions.md` 31), and no delivery has been recorded under the profile on a public chain. The
+review of v0.1.4 required
 corrections before this plan can serve as an implementation specification: to the measurement
 (section 5), to deduplication (section 7), to the scope of the first increment (sections 10 and
 11), to what is said of an agent that buys (section 8), and to the way ERC-8506 is cited
@@ -235,11 +237,14 @@ version of the specification of this profile, and never silently. When the incre
 four schema files are copied here byte for byte with a notice, as the ERC-8414 contracts are
 (P31). Nothing in ERC-8506 and nothing in FOGA has to change.
 
-Status at release 0.2.8: the four schema files are not yet copied into this repository, no record
-of this repository has been validated against them, and the mapping of section 4.1's envelope to
-a Unit, a Grade, a Source and a Receipt of the standard is not written. The envelope of this
-repository (`finchain-pouw.envelope/2`) is a record of its own and is not a record of ERC-8506.
-The copy, the validation and the mapping are delivered with the module (release 0.2.9).
+Status at release 0.2.9 (P114): the four schema files are copied byte for byte under
+`specs/erc-8506/2b62b617/` with a NOTICE and SHA256SUMS; the client holds the same hashes and
+refuses a copy that differs; the validator of this repository enforces the keywords those schemas
+use (`$defs`, local `$ref`, `allOf`, `oneOf`, `if`/`then`) and still refuses any other; and the
+mapping below is implemented in `client/lib/inference/erc8506.js`, with `scripts/erc8506-records.js`
+writing and validating the records for one execution object. The envelope of this repository
+(`finchain-pouw.envelope/2`) is a record of its own and is not a record of ERC-8506. The pin is
+one of the checks of `pouw verify` on a manifest that names the profile.
 
 The dependency is a light one and is kept so (A67). The pin names the owner's repository and a
 commit; it does not name the EIP repository, and nothing here depends on the standard's status or
@@ -263,10 +268,16 @@ standard's records:
 
 What is established now, and what is not (Q29). The source of the pin has been verified twice, by
 this repository and by the review of v0.1.5, each fetching the files itself: the specification
-and the four schema files at the commit carry the hashes above. The mapping is a design that the
-specification permits. No Unit or Grade record of this profile exists yet. They are written when
-the model is chosen, they are validated against the pinned schemas then, and nothing is called
-valid before that.
+and the four schema files at the commit carry the hashes above. The mapping is implemented. The
+two Unit records and the Grade exist for one execution object, the deterministic stand-in of the
+rehearsal (`specs/g1.inference/1/erc-8506/records-stand-in.json`, written by
+`scripts/erc8506-records.js` from `execution-stand-in.json`): each validated against the pinned
+schema, identified by `keccak256` of its canonical form, and labelled as the stand-in's - they
+describe the path with no model, and no count or statement in them is a model's. The records of
+a model are written, by the same script, when the model is chosen, and nothing is called valid
+before it has been validated there. The Receipt's `claim` and `evidence` members are built from
+an envelope (`erc8506.receiptMembers`) and are members only: a Receipt needs `request`,
+`acceptance` and `effect`, which the first increment does not have.
 
 The entitlement ledger of ERC-8506 comes into the plan later, for supply that is metered and
 prepaid (`supply-and-payment.md` 9). A conformant Source and a conformant Receipt come with it.

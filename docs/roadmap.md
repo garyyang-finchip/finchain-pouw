@@ -345,7 +345,8 @@ The order (Q23; adopted, A70):
 4. The first production increment, beside R3: the mechanism, its build designed in
    `production-increment-1.md` (A89); the components that do not depend on the model and the
    economic records are release 0.2.6, corrected in 0.2.7 and 0.2.8; the acceptance path with its
-   module, audit and rehearsal release 0.2.9 (P101). It needs no third party and no cell. The three
+   verifier, module, audit and rehearsal is release 0.2.9 (P101; `decisions.md` 31), built and not
+   yet deployed on a public chain. It needs no third party and no cell. The three
    further acceptances follow as their parties are there, in no fixed order; by A54 the business
    loop needs acceptances 1, 2 and 4 with one continuous chain from a request to a payment and a
    recomputable GMU and cost, and acceptance 3 is an extension of its own.

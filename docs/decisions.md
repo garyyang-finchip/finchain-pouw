@@ -2736,3 +2736,85 @@ V027-08 to 10; none of this is a condition of round R3.
 The review of this release; the manual's second version with its attached files; release 0.2.9
 (P101); the model comparison; the second increment's design; the A and B frameworks; Finchain's
 M5 document alignment.
+
+## 31. The on-chain path of the first production increment (release 0.2.9)
+
+### 31.1 What this revision is
+
+Release 0.2.9 carries out P101, moved here from 0.2.7 by section 30.1: the profile's acceptance
+path on chain, the module that records its receipts, the audit that re-decides them, the
+reference demander and worker, the rehearsal with the stand-in, and the copies, validation and
+mapping of the pinned ERC-8506 schemas (P59). It is the first release since 0.1.6 that adds
+contracts: two, beside the frozen set, which is untouched - `GenesisPolicyV2`, `GenesisLedgerV2`,
+`TenderAdapter8414V2`, `AuditV1`, the seed sources and the guard are byte for byte those of
+`e49dcf8`, their builds and the compiled interfaces included, and the ledger's rules for task
+units (`ledger-v2.md` 7) are used as they were built, not changed. Nothing is deployed on a
+public chain by this release: the two contracts enter a deployment through
+`scripts/deploy-inference.js` under an operation package of its own, when the owner rules on
+acceptance 1 (`production-increment-1.md` 2).
+
+The comparison that section 5 of the increment plan called for was made. The World's hashlock
+verifier settles a submission whose hash equals a hash the demander committed; the submission's
+`resultHash` is therefore the answer's hash, readable before any commitment of the worker, and
+whoever submits it first is its fulfiller (P94). It cannot carry a commitment before the reveal.
+The profile therefore has a verifier of its own, `InferenceVerifierV1`, which the tender names
+as its acceptance authority and which the ERC-8414 contract calls inside `settleFulfillment`
+(v3 of the standard's reference contract, the one pinned). The route is as section 4 of the
+plan states it, with the commitment strengthened by the chain, the tender contract and the
+tender (P108). `specs/g1.inference/1/commitments.md` defines every hash of the path.
+
+Two things the rehearsal showed are recorded as they are. First, the reference ERC-8414 contract
+holds one bounty in escrow for every pending submission: a demander who lets several workers
+commit to one fixture funds that many bounties (`demand --completions`), and one of them is
+paid; this is the standard's protection against more pending deliveries than the vault can
+pay, and the profile does not work around it (P111). Second, the ledger's caps apply to the
+profile's receipts as to any G1 receipt: in the rehearsal the second delivery of the same pair
+in one epoch was recorded as a whole task unit and measured, and not subsidized under the pair
+cap of the R2a parameters (reason 9). That is the parameters' rule and not a defect; a
+production run sizes its caps in its own parameter version.
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| The verifier: configure once per tender by its owner, before any delivery; a reveal in its window that opens the commitment, proves membership and states the envelope; settlement by the reference, refusal on the record for a mismatch, refusal of a silent delivery | `contracts/v2/inference/InferenceVerifierV1.sol`, `MerkleV1.sol` | L87 to L91 |
+| The module: a receipt for a settlement by the profile's path alone, the worker's envelope hash required, the unit from the proofs against the version's roots, direct or under the owner's permit | `contracts/v2/inference/InferenceModuleV1.sol` | L89, L92 to L95 |
+| The audit's re-decision of the path from the chain: outcome, machine settlement, the three timings against the deadlines, the commitment recomputed from the reveal transaction's input, the unit from the confirming transaction's proofs; carried in the record of `pouw audit` | `client/lib/audit2.js`, `report2.js` | L96, the rehearsal's part 5 |
+| The deployment of the profile beside a v2 deployment: both contracts from `build/v2`, the version registered with the roots, the set's committed form published, a manifest that extends the deployment's | `scripts/deploy-inference.js`, `client/lib/manifest2.js` (`profiles`, `extends`), `pouw verify` | the rehearsal's part 5 |
+| The reference demander, worker and settling party, as a library and as `pouw inference demand`, `commit`, `reveal`, `decide`, `confirm`, `read` | `client/lib/inference/chain.js`, `cli.js`, `commit.js` | the rehearsal's part 5 (acc-3 at the command line) |
+| The rehearsal's part 5 with the deterministic stand-in: 11 checks, record schema `finchain-pouw.local-run/6` | `scripts/local-run.js` | `evidence/` |
+| ERC-8506: the four schemas copied byte for byte with NOTICE and SHA256SUMS; the validator extended to `$defs`, local `$ref`, `allOf`, `oneOf`, `not`, `if`/`then`/`else`; the mapping of 4.2 as two Unit records and a Grade, written and validated for the stand-in; the Source's vocabulary and the Receipt's two members as formats | `specs/erc-8506/2b62b617/`, `client/lib/jsonschema.js`, `client/lib/inference/erc8506.js`, `scripts/erc8506-records.js`, `specs/g1.inference/1/erc-8506/` | L97 to L99 |
+
+### 31.2 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P108 | The ERC-8414 submission is the commitment: its `resultHash` is `keccak256(abi.encode(COMMIT_DOMAIN, chainId, taskContract, tokenId, contentKey, worker, keccak256(canonical answer), salt))` with `COMMIT_DOMAIN = keccak256("finchain-pouw.inference.commit/1")`. The reveal and the reference are both made on chain, the answer bytes in the reveal's event and the reference bytes in the settlement's; equality is of canonical bytes. The order `submittedAt <= commitDeadline < revealedAt <= revealDeadline < decidedAt` is enforced by the verifier on the chain's clock, and the audit re-decides it from the chain | `commitments.md` 3 to 7; L89 to L91, L96 |
+| P109 | A tender of the profile is configured once, by its owner, before any delivery, with the verifier as its acceptance authority, a root that is not zero, `now < commitDeadline < revealDeadline`, a `judgmentWindow` of at least `revealDeadline - now` and a `settleBy` of zero or after the reveal deadline; the demander sets `submitBy` to the commit deadline. A tender that does not meet this is not of the profile and is refused at configuration | `commitments.md` 7; L88 |
+| P110 | The worker states its envelope's hash at the reveal and the module records a confirmation only with that hash; a demander's confirmation that states another envelope is refused (`EnvelopeNotTheWorkers`). A judge's acceptance, however it came about, is not a settlement by the profile's path and gets no receipt (`NotSettledByTheProfilePath`); the work fact remains open to anyone | `commitments.md` 4, 6; L89, L92 |
+| P111 | The verifier checks the reveal's proof against the tender's root and the module checks the confirmation's proof against the version's root; a delivery in the tender's tree and not in the version's settles and is recorded as not a task unit. A tender takes as many pending commitments as the demander funds bounties for (`--completions`), the reference contract's escrow rule being kept | `commitments.md` 2; L89, L94; the rehearsal's part 5 |
+| P112 | The profile enters a deployment of ledger v2 beside it: `deploy-inference.js` deploys the two contracts from `build/v2`, registers the version with the set's root and the issuers' root for an epoch not begun, publishes the set's committed form, and writes a manifest that names the deployment's contracts, the two new ones under `contracts` and `code`, the version under `profiles.g1.inference` with the set's file and SHA-256, and the deployment it extends under `extends`; the deployment's own manifest is not changed. `pouw verify` with the new manifest checks the two contracts' code, their wiring, the version in force with its roots and the ERC-8506 pin; the older manifest still audits the module's receipts, since the audit reads the module from the chain | `ledger-v2.md` 13.4; the rehearsal's part 5 |
+| P113 | The audit re-decides a receipt of the inference module from the chain: the verifier's outcome `SETTLED`, the submission machine-settled, the three timings within the deadlines, the answer hash equal to the reference hash, the content key and the envelope hash those of the reveal, the commitment recomputed from the reveal transaction's input and compared with the submission's result hash (`recomputed-from-the-reveal-transaction`; `reveal-through-a-contract` and `no-reveal-transaction` are the other states), and the unit expected from the confirming transaction's proofs against the version's roots compared with the unit recorded; `complete` requires all of it | `ledger-v2.md` 13.4; L96 |
+| P114 | The ERC-8506 pin is carried out as the plan stated: the four schema files copied byte for byte under `specs/erc-8506/2b62b617/` with NOTICE and SHA256SUMS, their hashes held in the client and refused when they differ; the validator enforces the keywords those schemas use and still refuses any other; the two Unit records and the Grade of 4.2 are written by `erc8506-records.js` for one execution object and validated, the stand-in's records committed under `specs/g1.inference/1/erc-8506/` and labelled as the stand-in's; a model's records are written when a model is chosen. The Source's vocabulary and the Receipt's two members are taken as formats and no Source or Receipt record is written. The pin is one of `pouw verify`'s checks | `production-service.md` 4.2; L97 to L99 |
+| P115 | The `pouw inference` steps are each one call with a record of their own (`finchain-pouw.inference-run/1`, `inference-read/1`): the commit's record holds the worker's salt and the envelope and is what the reveal is made from; the envelope alone is written apart for the demander; a confirmation exits 0 whenever the ledger recorded a receipt, its eligibility in the record; a read exits 3 while the delivery is undecided. The steps take no `--round`: a round file fixes a tender of `g1.tender` | `ledger-v2.md` 13.4; the rehearsal's part 5 |
+
+### 31.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 212 pass, none fails: L87 to L96 new in `v2.inference`, L97 to L99 new in `erc8506`, L83 extended with the validator's new keywords, the build boundary extended to the two contracts |
+| The rows L1 to L99 | every row has a passing test that carries its id |
+| The contracts of the ledger, the builds and the compiled interfaces | byte for byte those of `e49dcf8`; two contracts added beside them, built by the v2 compiler from v2 sources, legacy pipeline (`build/v2/InferenceVerifierV1.json`, `InferenceModuleV1.json`, `build-record.json`) |
+| A clean copy | `npm ci`, `npm run local-run`: 83 of 83 checks, the new part 5 included; its record is named in `evidence/README.md` |
+| The changes that should break the tests | 26 new ones, M266 to M291: 25 killed, three of them (M274, M288, M290) only after the cases they found missing were added to L91, L83 and L97; M284 withdrawn as equivalent on any chain a correct module wrote - the audit's expected unit equals the stated one there, and L96 holds the derivation through `member` and `named` instead |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+### 31.4 Recorded, not adopted
+
+As 30.4. The deployment of the profile on Finchain Sepolia, the choice of the model and the
+counting version are the owner's rulings (acceptance 1, P92); nothing here anticipates them. The
+rehearsal's records are evidence of the path with a stand-in and of nothing a model did.
+
+### 31.5 What comes next
+
+The review of this release; the model comparison package; the second increment's design; the A
+and B frameworks; the alignment document with Finchain's milestone for the AI-chain-node phase,
+under the name the owner gives it.

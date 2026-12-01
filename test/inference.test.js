@@ -390,7 +390,27 @@ describe("g1.inference: the components that do not depend on the model", () => {
       "m: \"not-money\" does not match ^-?\\d+(\\.\\d+)?$",
     ]);
     expect(jsonschema.violations(schema, { p: "not-a-party" })[0]).to.include("matches none of the 2 alternatives");
-    expect(() => jsonschema.compile({ type: "object", oneOf: [] })).to.throw("the keyword oneOf is not one this validator enforces");
+    expect(() => jsonschema.compile({ type: "object", oneOf: [] })).to.throw("oneOf is a non-empty array");
+    expect(() => jsonschema.compile({ type: "object", dependentRequired: {} })).to.throw("the keyword dependentRequired is not one this validator enforces");
+    // release 0.2.9: local references, $defs, allOf, oneOf, if/then/else (the ERC-8506 schemas use them); a reference
+    // outside the document is refused, exactly one of oneOf holds, a condition's branch is applied
+    const withRefs = jsonschema.compile({
+      type: "object", required: ["k", "who"], additionalProperties: false,
+      properties: { k: { $ref: "#/$defs/kind" }, who: { oneOf: [{ const: "undisclosed" }, { type: "array", items: { $ref: "#/$defs/hex" }, minItems: 1 }] }, n: { type: "integer" } },
+      allOf: [{ if: { properties: { k: { const: "counted" } }, required: ["k"] }, then: { required: ["n"] } }],
+      $defs: { kind: { enum: ["counted", "declared"] }, hex: { type: "string", pattern: "^0x[0-9a-f]{4}$" } },
+    });
+    expect(jsonschema.violations(withRefs, { k: "declared", who: "undisclosed" })).to.deep.equal([]);
+    expect(jsonschema.violations(withRefs, { k: "counted", who: ["0xabcd"], n: 2 })).to.deep.equal([]);
+    expect(jsonschema.violations(withRefs, { k: "counted", who: ["0xabcd"] })).to.deep.equal(["the object: n is missing (then) (allOf[0])"]);
+    expect(jsonschema.violations(withRefs, { k: "other", who: [] })[0]).to.include("is not one of");
+    expect(jsonschema.violations(withRefs, { k: "declared", who: [] })[0]).to.include("matches 0 of the 2 alternatives of oneOf");
+    const both = jsonschema.compile({ oneOf: [{ type: "string" }, { const: "undisclosed" }] });
+    expect(jsonschema.violations(both, "undisclosed")[0]).to.include("matches 2 of the 2 alternatives of oneOf"); // exactly one, not at least one
+    expect(jsonschema.violations(both, "other")).to.deep.equal([]);
+    expect(() => jsonschema.compile({ $ref: "https://example.org/schema.json" })).to.throw("not a reference local to the document");
+    expect(() => jsonschema.compile({ $ref: "#/$defs/missing", $defs: {} })).to.throw("names nothing in the document");
+    expect(() => jsonschema.compile({ then: { type: "object" } })).to.throw("then or else without if");
     expect(() => jsonschema.compile({ type: "object", properties: { a: { format: "date" } } })).to.throw("properties.a: the keyword format");
     expect(() => jsonschema.compile({ type: "thing" })).to.throw("not a JSON Schema type");
     // the published schemas compile: every keyword they use is enforced
