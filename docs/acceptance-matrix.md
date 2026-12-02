@@ -209,6 +209,7 @@ also worked with the client's commands. Its checks, all of which must hold for t
 | a round in one process (release 0.3.5, part 5c): `scripts/inference-round.js` demands, asks the model and commits for each fixture, reveals once the chain's time passes the commit deadlines and decides once it passes the reveal deadlines, confirms the settled delivery and leaves the refused one on the record; without the provider's key, or with an output directory that exists, nothing is sent | L89, L101 |
 | the envelope's statements (release 0.3.5, parts 5, 5b and 5c): a model's delivery counted by the stand-in counter says the counter is a stand-in and never that no model produced the output; a stand-in's delivery says both | L74 |
 | recovery (release 0.3.5, part 5c): `pouw inference recover` refuses, with nothing sent, a tender whose delivery can still be decided; after the judgment window releases it, cancels the tender and reclaims the escrow; nothing to recover a second time or on a settled tender; a refused tender's escrow reclaimed by its update authority, refused to another key | L89 |
+| the views (release 0.3.6, part 5c): `scripts/pouw-live.js` reads the current epoch, the profiles in force, every epoch's receipts, GMU and seal and the last round's tenders; `scripts/chain-watch.js` prints the latest block with its safe and finalized heads; both read-only | L96 |
 
 
 ## 9. Round R2 on Finchain Sepolia

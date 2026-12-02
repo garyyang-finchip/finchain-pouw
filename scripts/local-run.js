@@ -1028,7 +1028,13 @@ async function main() {
     && recovered8.transactions.map((t) => t.step).join(",") === "release 1,cancel,reclaim"
     && typeof again8.nothing === "string" && again8.transactions.length === 0 && typeof settled8.nothing === "string"
     && byWorker8.status === 1 && byWorker8.stderr.includes("only its update authority") && refused8.released.length === 0 && refused8.cancelled === true && refused8.reclaimed === "2000000000000000");
-  const round7Record = { summary: summary7, waitedFor: [...waited7], refused: { unkeyed: unkeyed7.stderr, again: again7.stderr }, recovered: { unrevealed: recovered8, again: again8, settled: settled8, refusedTender: refused8, early: early8.stderr, byWorker: byWorker8.stderr } };
+  // the two read-only views for showing a chain and a PoUW deployment at work (0.3.6)
+  const live7 = await run("scripts/pouw-live.js", ["--manifest", manifest6Path, "--round", path.join(OUT7, "round.json")]);
+  const watch7 = await run("scripts/chain-watch.js", ["--rpc", RPC, "--count", "1", "--interval", "0.2"]);
+  check("views: scripts/pouw-live.js reads the deployment from the chain - the current epoch, the profiles in force (g1.inference at version 2), every epoch with its receipts and GMU and whether it is sealed, the last round's tenders from its record; scripts/chain-watch.js prints the chain's latest block with its safe and finalized heads; both read-only",
+    live7.status === 0 && /g1\.inference\s+version 2 from epoch/.test(live7.stdout) && /total: \d+ receipts in \d+ epochs/.test(live7.stdout) && /v2-1\s+tender\s+\d+\s+settled, receipt \d+ in epoch \d+/.test(live7.stdout) && /v2-2\s+tender\s+\d+\s+refused \(mismatch\)/.test(live7.stdout)
+    && live7.stdout.includes("sealed") && watch7.status === 0 && /#\d[\d,]*\s+\d\d:\d\d:\d\d UTC\s+txs/.test(watch7.stdout));
+  const round7Record = { views: { pouwLive: live7.stdout, chainWatch: watch7.stdout }, summary: summary7, waitedFor: [...waited7], refused: { unkeyed: unkeyed7.stderr, again: again7.stderr }, recovered: { unrevealed: recovered8, again: again8, settled: settled8, refusedTender: refused8, early: early8.stderr, byWorker: byWorker8.stderr } };
   log("a round in one process with its waits on the verifier's deadlines, one settled and confirmed, one refused; two tenders recovered", { settled: summary7.fixtures.filter((x) => x.outcome === "settled").length });
 
   const inference5 = {

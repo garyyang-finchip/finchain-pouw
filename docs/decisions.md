@@ -3047,3 +3047,16 @@ rehearsal's part 5b. They are kept as they were made; their supply section is ri
 | The tests | 215 pass |
 | The rehearsal | 91 of 91 from a clean copy |
 | The documents | no line over the width; no Chinese; no attribution |
+
+## 36. Two views for showing the work (release 0.3.6)
+
+For the owner's presentation of 2026-12-03 to his company, two read-only scripts:
+`scripts/chain-watch.js` prints each block of one or more chains as it is made - number, time,
+transactions, gas, the seconds since the block before - with the safe and finalized heads behind
+it, by default for
+Finchain Sepolia and the Finchain mainnet through their public endpoints; `scripts/pouw-live.js`
+prints where a PoUW deployment of ledger v2 stands, read from the chain at the latest block: the
+current epoch and when it ends, the profiles in force, every epoch since genesis with its
+receipts, GMU measured and subsidized, budget in test points and whether it is sealed, and, from
+a round's record, its tenders. Neither holds a key or sends anything. The rehearsal runs both
+(part 5c); 92 checks.
