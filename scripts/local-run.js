@@ -962,6 +962,75 @@ async function main() {
   };
   log("a new version of the profile on the same module, two tenders answered through a model provider, settled, confirmed and audited", { receipts: infReceipts6.length });
 
+  // ---------------------------------------------------------------- 5c. a round in one process; recovery
+  // scripts/inference-round.js runs the round of 5b in one process and waits for the verifier's
+  // deadlines itself (release 0.3.5); this rehearsal moves the chain's time when it says it waits.
+  // Then a tender whose commitment is never revealed, and the refused one, are recovered.
+  console.log("");
+  console.log("5c. a round in one process, waiting for the verifier's deadlines; tenders recovered");
+  const OUT7 = path.join(OUT6, "round");
+  const served7 = [];
+  const server7 = http5.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => { body += d; });
+    req.on("end", () => {
+      const ask = JSON.parse(body);
+      const prompt = ask.messages?.[0]?.content ?? "";
+      const f = set6.fixtures.find((x) => prompt.endsWith(x.document));
+      served7.push(f?.id ?? null);
+      // v2-1 answered with its reference, v2-2 with its amount raised by one: one settles, one is refused
+      const answer = f ? (f.id === "v2-2" ? { ...f.reference, amount: f.reference.amount + 1 } : f.reference) : {};
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ model: ask.model, choices: [{ message: { content: JSON.stringify(answer) }, finish_reason: "stop" }], usage: { prompt_tokens: 900, completion_tokens: 180 } }));
+    });
+  });
+  await new Promise((resolve) => server7.listen(0, "127.0.0.1", resolve));
+  const providerFile7 = path.join(OUT6, "provider-round.json");
+  c.writeJson(providerFile7, { schema: "finchain-pouw.provider/1", name: "local-model", kind: "chat-completions", endpoint: `http://127.0.0.1:${server7.address().port}/v1`, model: "local-model-1", apiKeyEnv: "LOCAL_MODEL_KEY", maxOutputTokens: 2048 });
+  const roundArgs7 = (out) => ["--manifest", manifest6Path, "--published-set", published6File, "--set", setFile6, "--keys", KEYS, "--provider", providerFile7,
+    "--demander", "wallet-a", "--worker", "wallet-b", "--settler", "delegate", "--operator", "2", "--demander-operator", "1", "--commit-after", "120", "--reveal-after", "240", "--out", out];
+  const unkeyed7 = await run("scripts/inference-round.js", roundArgs7(path.join(OUT6, "round-unkeyed")));
+  const waited7 = new Set();
+  const round7 = await run("scripts/inference-round.js", roundArgs7(OUT7), { LOCAL_MODEL_KEY: "local-model-key" }, (stdout) => {
+    for (const m of stdout.matchAll(/waiting: chain time to pass (\d+)/g)) {
+      if (waited7.has(m[1])) continue;
+      waited7.add(m[1]);
+      setTime(BigInt(m[1]) + 1n).catch(() => {});
+    }
+  });
+  server7.close();
+  const again7 = await run("scripts/inference-round.js", roundArgs7(OUT7), { LOCAL_MODEL_KEY: "local-model-key" });
+  const summary7 = c.readJson(path.join(OUT7, "round.json"));
+  const fx7 = Object.fromEntries(summary7.fixtures.map((x) => [x.fixture, x]));
+  const env7 = c.readJson(path.join(OUT7, "envelope-v2-1.json"));
+  check("round: scripts/inference-round.js runs a round in one process - each fixture demanded, answered by the model and committed, the reveals once the chain's time passed the commit deadlines, the decisions once it passed the reveal deadlines, the settled delivery confirmed and the wrong one refused on the record; its record names no path; without the provider's key, or with a directory that exists, nothing is sent",
+    round7.status === 0 && waited7.size === 2 && served7.length === 2 && fx7["v2-1"].outcome === "settled" && fx7["v2-1"].receiptId !== undefined && fx7["v2-2"].outcome === "refused" && fx7["v2-2"].reason === "mismatch"
+    && ["demand", "answer", "commit", "reveal", "decide"].every((x) => fx7["v2-1"].steps[x] === 0 && fx7["v2-2"].steps[x] === 0) && fx7["v2-1"].steps.confirm === 0 && fx7["v2-2"].steps.confirm === undefined
+    && summary7.schema === "finchain-pouw.inference-round/1" && summary7.manifest.name === "manifest.json" && !JSON.stringify(summary7).includes(root) && fs.existsSync(path.join(OUT7, "round.journal.jsonl"))
+    && unkeyed7.status === 1 && unkeyed7.stderr.includes("LOCAL_MODEL_KEY") && !fs.existsSync(path.join(OUT6, "round-unkeyed")) && again7.status === 1 && again7.stderr.includes("never replaced"));
+  check("envelope: a model's delivery counted by the stand-in counter states that the counter is a stand-in and never that no model produced the output; a stand-in's delivery states both (0.3.5)",
+    [env7, ...Object.values(env6)].every((e) => e.statements.includes(envelope5.COUNTER_STATEMENT) && !JSON.stringify(e.statements).includes("no model produced") && envelope5.checkEnvelope(e).length === 0)
+    && envelopes5["acc-3"].statements.includes(envelope5.SUPPLY_STATEMENT) && envelopes5["acc-3"].statements.includes(envelope5.COUNTER_STATEMENT));
+  // a tender whose commitment is never revealed: refused while it can be decided, recovered after
+  const demand8 = must(await pouw6(["inference", "demand", "--set", setFile6, "--fixture", "v2-1", "--bounty-eth", "0.002", "--commit-after", "120", "--reveal-after", "240", "--out", path.join(OUT6, "demand-unrevealed.json")], "wallet-a"), "pouw inference demand (never revealed)").json;
+  must(await pouw6(["inference", "commit", demand8.tokenId, "--published-set", published6File, "--fixture", "v2-1", "--answer-file", path.join(OUT7, "answer-v2-1.json"), "--task", path.join(OUT6, "demand-unrevealed.json"), "--stand-in", "--out", path.join(OUT6, "commit-unrevealed.json")], "wallet-b"), "pouw inference commit (never revealed)");
+  await setTime(BigInt(demand8.revealDeadline) + 1n);
+  const early8 = await pouw6(["inference", "recover", demand8.tokenId, "--out", path.join(OUT6, "recover-early.json")], "wallet-a");
+  await setTime(BigInt(demand8.revealDeadline) + BigInt(demand8.judgmentWindow) + 1n);
+  const recovered8 = must(await pouw6(["inference", "recover", demand8.tokenId, "--out", path.join(OUT6, "recover-unrevealed.json")], "wallet-a"), "pouw inference recover").json;
+  const again8 = must(await pouw6(["inference", "recover", demand8.tokenId, "--out", path.join(OUT6, "recover-again.json")], "wallet-a"), "pouw inference recover (again)").json;
+  const settled8 = must(await pouw6(["inference", "recover", fx7["v2-1"].tokenId, "--out", path.join(OUT6, "recover-settled.json")], "wallet-a"), "pouw inference recover (settled)").json;
+  const byWorker8 = await pouw6(["inference", "recover", fx7["v2-2"].tokenId, "--out", path.join(OUT6, "recover-by-worker.json")], "wallet-b");
+  const refused8 = must(await pouw6(["inference", "recover", fx7["v2-2"].tokenId, "--out", path.join(OUT6, "recover-refused.json")], "wallet-a"), "pouw inference recover (refused)").json;
+  check("recover: pouw inference recover refuses, with nothing sent and no record, a tender whose delivery can still be decided; after the judgment window it releases the delivery, cancels the tender and reclaims the escrow; a second time, and on a settled tender, there is nothing to recover; a refused tender's escrow is reclaimed by its update authority and refused to another key",
+    early8.status === 1 && early8.stderr.includes("can still be decided") && !fs.existsSync(path.join(OUT6, "recover-early.json"))
+    && recovered8.released.length === 1 && recovered8.cancelled === true && recovered8.reclaimed === "2000000000000000" && recovered8.escrowAfter === "0"
+    && recovered8.transactions.map((t) => t.step).join(",") === "release 1,cancel,reclaim"
+    && typeof again8.nothing === "string" && again8.transactions.length === 0 && typeof settled8.nothing === "string"
+    && byWorker8.status === 1 && byWorker8.stderr.includes("only its update authority") && refused8.released.length === 0 && refused8.cancelled === true && refused8.reclaimed === "2000000000000000");
+  const round7Record = { summary: summary7, waitedFor: [...waited7], refused: { unkeyed: unkeyed7.stderr, again: again7.stderr }, recovered: { unrevealed: recovered8, again: again8, settled: settled8, refusedTender: refused8, early: early8.stderr, byWorker: byWorker8.stderr } };
+  log("a round in one process with its waits on the verifier's deadlines, one settled and confirmed, one refused; two tenders recovered", { settled: summary7.fixtures.filter((x) => x.outcome === "settled").length });
+
   const inference5 = {
     manifest: relative(manifest5Path), publishedSet: { file: relative(path.join(OUT5, "published-set.json")), root: set5.root }, profile: manifest5.profiles["g1.inference"],
     tenders: Object.fromEntries(Object.entries(tenders5).map(([k, t]) => [k, { tokenId: t.tokenId, contentKey: t.contentKey, commitDeadline: t.commitDeadline, revealDeadline: t.revealDeadline, transactions: t.transactions }])),
@@ -971,7 +1040,7 @@ async function main() {
     refusedConfirmations: { wrongAnswer: wrongConfirm5, otherEnvelope: otherEnvelope5, byWorker: byWorker5, judgedTender: judgedConfirm5 },
     read: { settled: read5, refused: readWrong5 }, recount: { file: relative(path.join(OUT5, "recount-acc-1.json")), localQualification: recounted5.localQualification, chainReceiptStatus: recounted5.chainReceiptStatus },
     commandLine: { demand: demandCli5, commit: { ...commitCli5, salt: "(kept in the worker's record)" }, reveal: revealCli5, decide: decideCli5, confirm: confirmCli5, read: readCli5.json },
-    version2,
+    version2, round: round7Record,
     verification: verified5.json, audit: audit5.json, auditWithOlderManifest: { ok: auditOld5.json?.ok, complete: auditOld5.json?.complete, resultHash: auditOld5.json?.resultHash },
   };
   log("the g1.inference profile on the v2 deployment: deployed and registered, three tenders of a committed set worked by commit, reveal and the reference, two settled and confirmed as task units, one refused on the record, a copy and a judged acceptance kept out; recounted and audited", { receipts: inferenceReceipts5.length });

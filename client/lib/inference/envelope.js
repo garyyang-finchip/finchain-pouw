@@ -5,6 +5,12 @@
 // and API secrets never enter an envelope.
 "use strict";
 
+// The statements an envelope makes about stand-ins (0.3.5). Envelopes of 0.3.4 and earlier made one
+// statement for both, which is true only of a stand-in supply; `checkEnvelope` still takes it there.
+const COUNTER_STATEMENT = "The public counter is a stand-in: no count it gives is a count of any model's tokens.";
+const SUPPLY_STATEMENT = "The supply is a stand-in: no model produced the output.";
+const LEGACY_STATEMENT_START = "The counter and the supply are stand-ins";
+
 const { ethers } = require("ethers");
 const { canonicalize, without } = require("../canonical");
 const task = require("./task");
@@ -90,7 +96,10 @@ function build({
     statements: [
       "A controlled fixture demonstrates the procedure; it is not evidence of external demand.",
       "A payment on a test network is a test payment and never income.",
-      ...(supply.form === "stand-in" || usage.input_tokens.counter?.standIn ? ["The counter and the supply are stand-ins: no count here is a count of any model's tokens, and no model produced the output."] : []),
+      // the counter and the supply are stated each for itself (0.3.5): a model's delivery counted by
+      // the stand-in counter says the first and never the second
+      ...(usage.input_tokens.counter?.standIn ? [COUNTER_STATEMENT] : []),
+      ...(supply.form === "stand-in" ? [SUPPLY_STATEMENT] : []),
     ],
   };
   env.envelopeHash = envelopeHash(env);
@@ -145,7 +154,12 @@ function checkEnvelope(env) {
   const ser = env.specification?.inputSerialization ?? {};
   if (typeof ser.template !== "string" || !/^0x[0-9a-f]{64}$/.test(ser.hash ?? "")) note("specification.inputSerialization", "the serialization's name and the hash of its text", JSON.stringify(ser));
   else if (!measure.ALLOWED_SERIALIZATIONS.includes(ser.template)) note("specification.inputSerialization.template", `one of ${measure.ALLOWED_SERIALIZATIONS.join(", ")}`, ser.template);
-  if ((u.input_tokens?.counter?.standIn || env.supply?.form === "stand-in") && !(env.statements ?? []).some((s) => s.includes("stand-ins"))) note("statements", "the stand-in statement", "absent");
+  const st = env.statements ?? [];
+  const legacy = st.some((x) => typeof x === "string" && x.startsWith(LEGACY_STATEMENT_START));
+  const standInSupply = env.supply?.form === "stand-in";
+  if (u.input_tokens?.counter?.standIn && !st.includes(COUNTER_STATEMENT) && !(legacy && standInSupply)) note("statements", "the stand-in counter's statement", "absent");
+  if (standInSupply && !st.includes(SUPPLY_STATEMENT) && !legacy) note("statements", "the stand-in supply's statement", "absent");
+  if (!standInSupply && (legacy || st.includes(SUPPLY_STATEMENT))) note("statements", "no statement that no model produced the output, the supply being no stand-in", "such a statement");
   if (env.verification?.verdict === "accepted" && !(env.verification.checks?.C1?.ok && env.verification.checks?.C2?.ok && env.verification.checks?.C3?.ok)) note("verification.verdict", "accepted only with C1, C2 and C3 ok", JSON.stringify(env.verification.checks));
   if (env.verification?.verdict !== "accepted" && env.verification?.reason === null && env.verification?.verdict !== "accepted-pending-reference") note("verification.reason", "a published reason for a rejection", "null");
   for (const [group, member] of [["funding", "modelServiceFundedBy"], ["payment", "bounty"], ["availability", "access"]]) if (env[group]?.[member] === undefined) note(`${group}.${member}`, "present", "absent");
@@ -154,4 +168,4 @@ function checkEnvelope(env) {
   return findings;
 }
 
-module.exports = { SCHEMA, ROLE, SUPPLY_FORMS, FACT_STATUS, AVAILABILITY, PAYMENT_STATES, envelopeHash, build, checkEnvelope };
+module.exports = { SCHEMA, ROLE, SUPPLY_FORMS, FACT_STATUS, AVAILABILITY, PAYMENT_STATES, COUNTER_STATEMENT, SUPPLY_STATEMENT, envelopeHash, build, checkEnvelope };

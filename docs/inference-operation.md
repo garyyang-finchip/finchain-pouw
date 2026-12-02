@@ -224,7 +224,9 @@ node client/pouw.js audit N --require-sealed --manifest $M --out $O/audit-epoch-
 A step that fails sends nothing more; each command refuses to write over its record and says
 what it sent. A commit after its deadline is refused by the tender, whose `submitBy` is the
 commit deadline: demand another fixture. A reveal missed before the reveal deadline leaves the
-delivery to `refuseUnrevealed` by anyone. A decision is made once: a second `decide` of the same
+delivery to `refuseUnrevealed` by anyone, within the tender's judgment window; after the window,
+`pouw inference recover` releases it and returns the escrow (section 11). A decision is made
+once: a second `decide` of the same
 submission is refused. If the profile version is not in force when a confirmation is sent (epoch
 `N` has not begun, or has ended), the confirmation is refused and nothing is recorded; the
 tenders stay settled and can be confirmed in a later epoch in which the version applies.
@@ -312,3 +314,67 @@ node scripts/erc8506-records.js --execution $O2/execution.json --settlement comm
 
 Acceptance 1 holds when at least one model delivery is settled and recorded and the audit is
 complete; how many of five settle is a fact about the model, recorded as it is.
+
+## 11. Round I2, second attempt: the round in one process (release 0.3.5)
+
+**The first attempt, 2026-12-02.** Step I2-2 registered version 2 of the profile from epoch 40
+(blocks 896643 to 896645). In epoch 40 step I2-3 demanded tenders 13 to 17, one per fixture of
+the I2 set, and committed to an answer of MiniMax-M3.1-Flash for each between 11:37Z and 11:39Z;
+every answer passed C1 and C2, and every envelope named its demand's request id. No reveal was
+sent: the shell that held the round's variables was gone when step I2-4 was typed, and the reveal
+windows closed between 12:07:42Z and 12:08:40Z, the judgment windows about an hour later. No
+delivery was decided and no receipt made. The records stay on E05 in `out/finchain-sepolia-i2/`
+and go into the evidence with the second attempt's. The reference answers were never revealed:
+the set, version 2 and its root stand, and the second attempt uses them as they are.
+
+What changes in 0.3.5: `scripts/inference-round.js` runs a round as one process, waiting for the
+verifier's deadlines read from the chain, so that a round needs nobody at the terminal between
+its first transaction and its last; `pouw inference recover` returns the escrow of a tender
+whose deliveries can no longer be decided; and the variables live in a file that each block of
+commands reads first.
+
+**Step I2-R1. The variables.** Once, on E05, after `git pull --ff-only` to 0.3.5:
+
+```
+printf '%s\n' 'cd ~/finchip/finch/finchain-pouw' 'K=~/pouw-keys/finchain-sepolia-r2b' 'O2=out/finchain-sepolia-i2' 'S2=~/pouw-keys/finchain-sepolia-i2-set.json' 'M2=out/finchain-sepolia-i2/deploy/manifest.json' 'PS=out/finchain-sepolia-i2/deploy/published-set.json' > ~/pouw-i2.env
+```
+
+Every block below starts with `source ~/pouw-i2.env`. The file holds no key.
+
+**Step I2-R2. The escrow of the first attempt.** By the demander, for tenders 13 to 17 and for
+round I1's tender 11 (refused on the record, its bounty still in escrow):
+
+```
+source ~/pouw-i2.env
+for T in 13 14 15 16 17 11; do node client/pouw.js inference recover $T --manifest $M2 --key-file $K/inf-demander.key --out $O2/recover-$T.json; done
+```
+
+Each of 13 to 17: its delivery released, the tender cancelled, 0.002 ETH reclaimed (three
+transactions). Tender 11: cancelled and 0.002 ETH reclaimed (two). A tender whose delivery can
+still be decided is refused with nothing sent.
+
+**Step I2-R3. The round.** In any epoch from 40 on:
+
+```
+source ~/pouw-i2.env
+[ -n "$MINIMAX_API_KEY" ] || { read -rs -p "MiniMax API key: " MINIMAX_API_KEY && export MINIMAX_API_KEY && echo; }
+nohup node scripts/inference-round.js --manifest $M2 --published-set $PS --set $S2 --keys $K --provider ~/pouw-providers/model.json --out $O2/round-2 > $O2/round-2.log 2>&1 &
+tail -n 40 -f $O2/round-2.log
+```
+
+Ctrl-C ends the `tail`, not the round; the session may close. The round demands the five
+tenders, asks the model and commits to each answer, waits for the commit deadlines, reveals,
+waits for the reveal deadlines, decides by the reference and confirms each settled delivery:
+about 33 minutes with the default 900 and 1800 seconds. Its last line names the epoch the
+receipts belong to; `round.json` in `$O2/round-2/` holds the whole.
+
+**Step I2-R4. After that epoch `E`.** Seal, audit, and the model's ERC-8506 records (step I2-7):
+
+```
+source ~/pouw-i2.env
+node client/pouw.js seal E --manifest $M2 --key-file $K/inf-settler.key
+node client/pouw.js audit E --require-sealed --manifest $M2 --out $O2/round-2/audit-epoch-E.json
+```
+
+The acceptance table of section 10 applies to the second attempt. The first attempt's five
+tenders are recorded as committed and never revealed, and recovered.

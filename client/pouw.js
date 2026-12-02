@@ -103,6 +103,11 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
   pouw inference confirm <tokenId> <submissionId> --published-set <file> --envelope <file>
                                        the demander: confirm the settled delivery to the ledger with the
                                        worker's envelope hash and the proofs against the version's roots
+  pouw inference recover <tokenId>
+                                       the demander, for a tender whose deliveries can no longer be decided:
+                                       release each pending delivery whose judgment window has closed, cancel
+                                       the tender, reclaim the escrow. Refused, with nothing sent, while any
+                                       delivery can still be decided
   pouw inference read <tokenId> <submissionId>
                                        the delivery at one block, for anyone: configuration, submission,
                                        reveal, outcome, the ledger's receipt
@@ -613,10 +618,10 @@ async function tender(opts) {
 }
 
 async function inference(opts) {
-  const step = need(opts._[1], "inference step (demand, commit, reveal, decide, confirm or read)");
+  const step = need(opts._[1], "inference step (demand, commit, reveal, decide, confirm, recover or read)");
   if (opts.round !== undefined) throw new Error("--round is not taken by inference: a round file fixes a tender of g1.tender; the profile's tenders are fixed by their set and their deadlines");
-  const sends = ["demand", "commit", "reveal", "decide", "confirm"].includes(step);
-  if (!sends && step !== "read") throw new Error(`unknown inference step ${step}: demand, commit, reveal, decide, confirm or read`);
+  const sends = ["demand", "commit", "reveal", "decide", "confirm", "recover"].includes(step);
+  if (!sends && step !== "read") throw new Error(`unknown inference step ${step}: demand, commit, reveal, decide, confirm, recover or read`);
   const { ctx, rpc, signer } = await open(opts, { signer: sends, pinned: !sends });
   if (!ctx.v2) throw new Error("inference is for a deployment of ledger v2 that names the g1.inference profile");
   const host = { node: process.version, platform: `${process.platform}/${process.arch}` };

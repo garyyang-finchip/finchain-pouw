@@ -51,6 +51,11 @@ function contractsOf(ctx, { verifier = null, module = null } = {}) {
   const tenderFull = new ethers.Contract(tender.target, [...t2.ABI,
     "function settleFulfillment(uint256 tokenId, uint256 submissionId, bytes proof)",
     "function nextId() view returns (uint256)",
+    // the recovery of a tender whose deliveries can no longer be decided (0.3.5)
+    "function releaseExpired(uint256 tokenId, uint256 submissionId)",
+    "function cancelTask(uint256 tokenId)",
+    "function reclaimEscrow(uint256 tokenId)",
+    "event EscrowReclaimed(uint256 indexed tokenId, address indexed funder, uint256 amount)",
   ], runner);
   return { verifier: new ethers.Contract(va, ABI.verifier, runner), module: new ethers.Contract(ma, ABI.module, runner), tender: tenderFull };
 }
@@ -86,6 +91,55 @@ async function boundTaskDocument(tender, tokenId, given, { contentKey = null, bl
   if (hash !== bound) throw new Error(`--task: the document's hash ${hash} is not the task hash ${bound} that tender ${tokenId} binds`);
   if (contentKey !== null && doc.contentKey !== contentKey) throw new Error(`--task: the document's content key ${doc.contentKey} is not the fixture's ${contentKey}`);
   return doc;
+}
+
+/// A tender of the profile whose deliveries can no longer be decided (0.3.5): every pending
+/// delivery on the machine path whose judgment window has closed is released - anyone may, and the
+/// tender contract then counts it rejected - then the tender is cancelled by its update authority
+/// and the signer's escrow reclaimed. Everything is checked before the first transaction: a
+/// delivery that can still be decided, or one on the judged path, refuses the whole with nothing
+/// sent. A tender with no escrow left is reported and nothing is sent.
+async function recover(ctx, signer, { tender, tokenId }) {
+  const now = BigInt((await ctx.provider.getBlock("latest")).timestamp);
+  const escrowBefore = await tender.escrowBalanceOf(tokenId);
+  const terms = await tender.tenderTermsOf(tokenId);
+  const count = await tender.submissionCountOf(tokenId);
+  const toRelease = [];
+  for (let i = 1n; i <= count; i++) {
+    const s = await tender.submissionOf(tokenId, i);
+    if (Number(s.status) !== 0) continue;
+    const closesAt = BigInt(s.submittedAt) + BigInt(terms.judgmentWindow);
+    if (!s.machineSettled) throw new Error(`submission ${i} of tender ${tokenId} is on the judged path: its fulfiller claims it after the window; nothing sent`);
+    if (now <= closesAt) throw new Error(`submission ${i} of tender ${tokenId} can still be decided until ${closesAt} (its judgment window): decide it instead; nothing sent`);
+    toRelease.push(i);
+  }
+  const cancelled = await tender.isTenderCancelled(tokenId);
+  const updateAuthority = await tender.updateAuthorityOf(tokenId);
+  const base = { tokenId, escrowBefore, released: toRelease, cancelled: false, reclaimed: null, transactions: [] };
+  if (escrowBefore === 0n && toRelease.length === 0) return { ...base, escrowAfter: escrowBefore, nothing: "the tender holds no escrow and no pending delivery" };
+  if (!cancelled && ethers.getAddress(updateAuthority) !== ethers.getAddress(signer.address)) {
+    throw new Error(`tender ${tokenId}: only its update authority ${updateAuthority} cancels it, not ${signer.address}; nothing sent`);
+  }
+  const transactions = [];
+  for (const i of toRelease) transactions.push(await sent(`release ${i}`, tender.connect(signer).releaseExpired(tokenId, i)));
+  if (!cancelled) transactions.push(await sent("cancel", tender.connect(signer).cancelTask(tokenId)));
+  let reclaimed = null;
+  let reclaimRefused = null;
+  try {
+    await tender.connect(signer).reclaimEscrow.staticCall(tokenId);
+    const tx = await tender.connect(signer).reclaimEscrow(tokenId);
+    const rc = await tx.wait();
+    transactions.push({ step: "reclaim", txHash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed.toString(), status: rc.status });
+    for (const log of rc.logs) {
+      let ev = null;
+      try { ev = tender.interface.parseLog(log); } catch { ev = null; }
+      if (ev?.name === "EscrowReclaimed") reclaimed = ev.args.amount;
+    }
+  } catch (e) {
+    // what was sent stays in the record: the reclaim is the funder's and may be made again
+    reclaimRefused = String(e?.reason ?? e?.shortMessage ?? e?.message).slice(0, 200);
+  }
+  return { ...base, cancelled: !cancelled, reclaimed, ...(reclaimRefused ? { reclaimRefused } : {}), escrowAfter: await tender.escrowBalanceOf(tokenId), transactions };
 }
 
 /// A request id: the demander, the specification, the content key and a salt the demander chose.
@@ -241,4 +295,4 @@ async function readDelivery(ctx, { verifier, module, tender, tokenId, submission
   };
 }
 
-module.exports = { ABI, PROFILE, refusal, SET_SCHEMA, TASK_DOCUMENT_SCHEMA, SETTLEMENT_PATH, OUTCOME, OUTCOME_NAME, contractsOf, taskDocument, boundTaskDocument, requestIdOf, publishedSet, loadPublishedSet, demand, commitAnswer, reveal, decide, confirmationOf, confirm, readDelivery };
+module.exports = { ABI, PROFILE, refusal, SET_SCHEMA, TASK_DOCUMENT_SCHEMA, SETTLEMENT_PATH, OUTCOME, OUTCOME_NAME, contractsOf, taskDocument, boundTaskDocument, requestIdOf, publishedSet, loadPublishedSet, demand, commitAnswer, reveal, decide, recover, confirmationOf, confirm, readDelivery };

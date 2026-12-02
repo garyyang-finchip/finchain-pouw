@@ -186,7 +186,21 @@ describe("g1.inference: the components that do not depend on the model", () => {
     expect(env.delivery.deliveredHash).to.equal(task.keccak(delivered));
     expect(env.delivery.canonicalHash).to.equal(evaluation.canonicalHash);
     expect(env.envelopeHash).to.equal(envelope.envelopeHash(env));
-    expect(env.statements.some((s) => s.includes("stand-ins"))).to.equal(true);
+    expect(env.statements).to.include.members([envelope.COUNTER_STATEMENT, envelope.SUPPLY_STATEMENT]);
+    // a model's delivery counted by the stand-in counter states the counter, never that no model produced it (0.3.5)
+    const byModel = make({ supply: { form: "external-service", provider: { class: "hosted-model-service", name: "example", endpointHost: "api.example.test" }, facts: [{ what: "the model requested: example-1", status: "declared" }] } });
+    expect(byModel.statements).to.include(envelope.COUNTER_STATEMENT);
+    expect(byModel.statements).to.not.include(envelope.SUPPLY_STATEMENT);
+    expect(JSON.stringify(byModel.statements)).to.not.include("no model produced");
+    expect(envelope.checkEnvelope(byModel)).to.deep.equal([]);
+    // the one statement of 0.3.4 and earlier: taken with a stand-in supply, found with a model's
+    const legacy = "The counter and the supply are stand-ins: no count here is a count of any model's tokens, and no model produced the output.";
+    const restated = (e0, statements) => { const e = JSON.parse(JSON.stringify(e0)); e.statements = [...e.statements.slice(0, 2), ...statements]; e.envelopeHash = envelope.envelopeHash(e); return envelope.checkEnvelope(e); };
+    expect(restated(env, [legacy])).to.deep.equal([]);
+    // the old statement on a model's delivery: the counter's statement missing, and a false one present
+    expect(restated(byModel, [legacy]).map((f) => f.expected)).to.deep.equal(["the stand-in counter's statement", "no statement that no model produced the output, the supply being no stand-in"]);
+    expect(restated(byModel, [envelope.COUNTER_STATEMENT, envelope.SUPPLY_STATEMENT]).map((f) => f.what)).to.deep.equal(["statements"]);
+    expect(restated(byModel, []).map((f) => f.what)).to.deep.equal(["statements"]);
     expect(env.verification.evidence.find((e) => e.proposition === "execution").class).to.equal("none");
     expect(JSON.stringify(env)).to.not.include("sk-");
     // the canonical text of the envelope is stable: the same inputs give the same hash

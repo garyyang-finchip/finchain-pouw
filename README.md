@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.4 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.5 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -152,6 +152,15 @@ Release 0.3.4 (2026-12-02) adds the records of round I1 (`evidence/i1/`, its man
 held to the task hash the tender binds, so that the envelope names the demander's request id,
 which the command line's envelopes had left empty; and the operation package reads a tender's id
 from its record by a relative path. Row L102; the rehearsal 88 checks.
+
+Release 0.3.5 (2026-12-02) follows the first attempt of round I2, whose five commitments were
+never revealed because the reveal window closed while no one was at the terminal
+(`docs/decisions.md` 35): `scripts/inference-round.js` runs a round as one process that waits
+for the verifier's deadlines itself; `pouw inference recover` releases a delivery that can no
+longer be decided, cancels the tender and reclaims its escrow; and an envelope states that the
+counter is a stand-in and, only for a stand-in's delivery, that no model produced the output
+(0.3.4 and earlier made one statement of both, false for a model's delivery). The rehearsal 91
+checks.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -428,6 +437,9 @@ scripts/               the tooling of a deployment and a round
                          usage, latency and cost side by side, no ranking
   model-answer.js        the worker's model step for one fixture: the answer file and the supply
                          file that pouw inference commit takes
+  inference-round.js     a round of the g1.inference profile in one process: tenders, model
+                         answers and commitments, then reveals, decisions and confirmations, each
+                         when the verifier's deadline read from the chain has passed (nohup-safe)
   round.js               an operator's round: test tenders, confirmations, audit jobs, close records
   identity-check.js      who is who on a chain whose agents are contract accounts (read-only)
   cell-probe.js          what the cell guard would answer for each contract account, and the gas

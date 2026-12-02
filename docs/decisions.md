@@ -267,6 +267,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A87 | The owner's adoption of 2026-11-26, 02:38 (UTC+8), in words of his own, after the advisor's reviews of releases 0.1.7 and 0.1.8: the direction of P71 to P76, and the advisor's specific recommendations on P69, Q33/P70, Q32 and P68. Q33/P70: a v2 deployment takes copies of `AuditV1` and of the seed source compiled inside the v2 boundary, with the algorithm, the identifiers and the encodings unchanged, and the new `AuditV1` bound to the new ledger; the deployment tooling and the manifest proceed on that basis, as local development. Q32: an isolated, bounded check of the old compiler's known defect; the old builds are not replaced, round R2a is not reopened, v2 is not held up. P68: the v2 client's official outputs are created, never overwritten. The owner asked that the advisor's recommendation, his adoption and the executor's evidence stay distinguished, as A66 has it. He also stated that release 0.1.8 is not yet accepted and named the two corrections to make first (19.2); that M29 needs no further run and no full rerun of the mutation check is needed; that the production module is a precondition only where its profile is used in a round, the first production increment keeping its parallel relation to R2b and R3; and that Finchain, FOGA and finchain-pouw stay independent, with every deployment, host-key signature and chain operation under its own operation package | 2026-11-26 |
 | A88 | The numbering of the packages. The owner's instruction of 2026-11-27, 00:20 (UTC+8), in words of his own: the product packages are numbered from 0.2.1 on, and the last number does not go past 10. From release 0.2.1 the design revision takes the same number as the software release | 2026-11-27 |
 | A89 | The owner's adoption of 2026-11-29, 18:19 (UTC+8), in words of his own: having heard the advisor, he adopts the matters put to him that day and the advisor's recommendations of the same day, and starts the next stage. As recorded: (1) the advisor's technical acceptance of round R2b, B1 to B8 (26), the round run with release 0.2.3 and release 0.2.4 a later correction of a tool; (2) P83 and P84 as corrected; (3) the stage named "R2 (R2a and R2b): the two routes technically validated; R3 and the entry into P2 next"; (4) two lines in parallel, neither a precondition of the other: round R3 and the first production increment; (5) round R3 on the profiles `g0.ref` and `g1.tender`, the production module no precondition of it (A87); (6) round R3 on the deployment of round R2b, its budget not reset by default - a test parameter version only if decided apart - with a configuration of its own for the round and a check of the new state before it; (7) its third party an outside participant that controls its own account and client, asked to run no node, to install no FOGA and to write no client; (8) the conditions of the model kept, a comparison of candidates in a later package, one main and one in reserve chosen, the first run connecting one supplier, the components that do not depend on the model built meanwhile (A79); (9) the existing work on A, the replication of nodes and the first operators, and B, Tokenomics, continued, neither a precondition of the two lines; (10) round R3 a permissioned pilot for non-redeemable test points that may keep the existing steward, the third party told the steward's powers and every steward action recorded - not the governance of a public operation, and Finchain's deferral of its Safe not carried over to this repository. The advisor's recommendation, his adoption and the executor's evidence stay distinguished (A66) | 2026-11-29 |
+| A90 | The owner's ruling of 2026-12-02 (UTC+8), amending A15: the third-party round R3 widens verification and runs in parallel; it is not a condition of the mainnet. PoUW goes to the Finchain mainnet once the tests on Finchain Sepolia are done, first with the mainnet's two nodes, parallel to the testnet's on the same hosts (the Mac mini and E05). A15's text stands as recorded; this row supersedes its condition of third-party acceptance. | owner, 2026-12-02 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -2992,4 +2993,57 @@ refused.
 | The tests | 215 pass: L102 new |
 | The rehearsal | 88 of 88 from a clean copy |
 | The round I1 records | each file's SHA-256 that of the archive's, which is the host's; every hash a record states recomputed; each envelope's hash its commitment record's and its receipt's; no path of a machine, no key |
+| The documents | no line over the width; no Chinese; no attribution |
+
+## 35. Round I2's first attempt, and a round in one process (release 0.3.5)
+
+### 35.1 The first attempt
+
+On 2026-12-02 the owner ran round I2 (`inference-operation.md` 10) on E05 with release 0.3.4.
+Version 2 of the profile was registered from epoch 40 (blocks 896643 to 896645) and `pouw
+verify` showed it planned and not yet in force at a block of epoch 39. In epoch 40 tenders 13 to
+17 were demanded and answered by MiniMax-M3.1-Flash through the owner's provider configuration
+on E05 (the configuration of E06, its key read from `MINIMAX_API_KEY`); each answer passed C1 and
+C2 and each was committed before its deadline, the envelopes naming their demands' request ids.
+
+The reveals were not sent. The block of commands for step I2-4 was typed in a shell that no
+longer held the round's variables, and that block ran nothing; by then the reveal windows had
+closed (12:07:42Z to 12:08:40Z), and the judgment windows closed about an hour later. No delivery
+was decided, no reference revealed and no receipt made. The set, version 2 and its root stand.
+
+The executor's package asked a person to be at the terminal at two moments fifteen minutes
+apart, after a model step and a set of commitments that took two minutes; a round of the
+profile depends on clocks the verifier enforces, and nothing else needs a person in between.
+
+### 35.2 What the envelopes of 0.3.4 and earlier say about stand-ins
+
+An envelope whose counter was the stand-in counter carried one statement, that the counter and
+the supply are stand-ins and that no model produced the output. With a model behind the worker
+the counter is still the stand-in counter (no tokenizer is named), so the statement was false
+for every model delivery: the five envelopes of the first attempt, and the two of the
+rehearsal's part 5b. They are kept as they were made; their supply section is right
+(`external-service`, the provider, the model named, the reported usage).
+
+### 35.3 Built
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| `scripts/inference-round.js`: a round in one process - for each fixture the tender, the model's answer and the commitment, then the reveals once the chain's time has passed the commit deadlines, the decisions once it has passed the reveal deadlines, the confirmations of the settled deliveries; each step the command a person would type, with its record; every input checked before the first transaction; a record of the round naming no path | `scripts/` | the rehearsal's part 5c |
+| `pouw inference recover`: the pending deliveries of a tender whose judgment window has closed released, the tender cancelled by its update authority, the escrow reclaimed; refused with nothing sent while a delivery can still be decided | `client/lib/inference/chain.js`, `cli.js`, `client/pouw.js` | part 5c |
+| The envelope's statements, one for the counter and one for the supply; the check takes the old single statement only with a stand-in supply | `client/lib/inference/envelope.js` | row L74, parts 5 to 5c |
+| The operation package's section 11: the first attempt's facts, the variables in a file, the escrow recovered, the round under nohup, the seal and the audit | `docs/inference-operation.md` | 35.1 |
+
+### 35.4 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P123 | A round of the profile is run by one process that waits for the verifier's deadlines read from the chain; a person starts it and reads its record, and is not needed between its first transaction and its last | `scripts/inference-round.js` |
+| P124 | An envelope states each stand-in for itself: the counter's statement when the counter is a stand-in, the supply's when the supply is | `envelope.js` |
+
+### 35.5 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 215 pass |
+| The rehearsal | 91 of 91 from a clean copy |
 | The documents | no line over the width; no Chinese; no attribution |

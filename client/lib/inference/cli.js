@@ -148,6 +148,15 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
       text: `confirmed: tender ${tokenId} submission ${submissionId}, receipt ${r.receiptId}, ${v2.INELIGIBLE_NAME[r.ineligible] ?? r.ineligible}, unit ${UNIT_NAME[r.unit] ?? r.unit}\n  ${txLine(r.transaction)}`,
     };
   }
+  if (step === "recover") {
+    const tokenId = whole(need(opts._[2], "tokenId"), "tokenId");
+    const r = await chain.recover(ctx, signer, { tender: inf.tender, tokenId });
+    const amount = (v) => (v === null || v === undefined ? "none" : `${ethers.formatEther(v)} ETH`);
+    const text = r.nothing
+      ? `tender ${tokenId}: nothing to recover (${r.nothing}); nothing sent`
+      : [`tender ${tokenId}: released ${r.released.length ? r.released.join(", ") : "none"}${r.cancelled ? ", cancelled" : ""}, reclaimed ${amount(r.reclaimed)}${r.reclaimRefused ? ` (reclaim refused: ${r.reclaimRefused})` : ""}; escrow ${amount(r.escrowBefore)} before, ${amount(r.escrowAfter)} after`, ...r.transactions.map((t) => `  ${txLine(t)}`)].join("\n");
+    return { record: record(ctx, rpc, host, { command: "inference-recover", ...r }), text, code: r.reclaimRefused ? 2 : 0 };
+  }
   // read
   const tokenId = whole(need(opts._[2], "tokenId"), "tokenId"); const submissionId = whole(need(opts._[3], "submissionId"), "submissionId");
   const pin = ctx.pin;
