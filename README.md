@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.3 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.4 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -21,8 +21,12 @@ the components of the first production increment that do not depend on the model
 economic records; releases 0.2.7 and 0.2.8 correct them on the advisor's reviews; release 0.2.9
 builds the increment's on-chain path - the profile's verifier and module beside the frozen
 contracts, the client's steps for it, the audit's re-decision of its receipts - and rehearses it
-with a stand-in on a development network; nothing of it is on a public chain, no model is
-connected (`docs/decisions.md` 28 to 31).**
+with a stand-in on a development network (`docs/decisions.md` 28 to 31). Under the operation
+package of round I1 (`docs/inference-operation.md`) the profile was deployed beside the R2b
+deployment on Finchain Sepolia on 2026-12-01 and worked on 2026-12-02 with the stand-in: two
+deliveries settled by the reference and confirmed as whole task units, one refused on the record,
+epoch 38 sealed and audited, a MATCH (`evidence/i1/`, `docs/decisions.md` 34); advisor review and
+owner adoption pending. No model has delivered on a public chain.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -141,6 +145,13 @@ Release 0.3.3 (2026-12-02) prepares round I2, acceptance 1 with the owner's mode
 registers a new version of the profile with a new set; `scripts/model-answer.js` is the worker's
 model step; and `pouw inference commit` builds and checks its record before it sends, correcting a
 0.3.2 defect that lost the salt of an answer whose amount had a fraction.
+
+Release 0.3.4 (2026-12-02) adds the records of round I1 (`evidence/i1/`, its manifest as
+`deployments/finchain-sepolia-i1.json`) and corrects two things the round found
+(`docs/decisions.md` 34): `pouw inference commit` takes the tender's task document with `--task`,
+held to the task hash the tender binds, so that the envelope names the demander's request id,
+which the command line's envelopes had left empty; and the operation package reads a tender's id
+from its record by a relative path. Row L102; the rehearsal 88 checks.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -558,6 +569,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |
 | `evidence/README.md` | The records kept in this repository and what each is |
+| `evidence/i1/README.md` | The records of round I1 on Finchain Sepolia, and their index: the preflight, the deployment of the profile, the three tenders in order, the receipts, the audits of epoch 38, the acceptance table against the records |
 | `evidence/r2a/README.md` | The records of round R2a on Finchain Sepolia, and their index: the two deployments, the round in order, the receipts, the figures expected and found, what each audit read and at which block, the hosted runs, the conditions of acceptance against their evidence, every file's checksum |
 
 ## Principles (from FPM01)

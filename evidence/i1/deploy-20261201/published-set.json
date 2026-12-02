@@ -1,0 +1,33 @@
+{
+  "schema": "finchain-pouw.fixture-set/1",
+  "name": "finchain-sepolia-i1 acceptance set",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "taskClass": "structured-extraction/1",
+  "kind": "acceptance",
+  "published": true,
+  "root": "0x041bb022baeef95d5c3ab793ecd9ddaa511d6a5fd917383818e955ea6cf97176",
+  "reading": [
+    "The committed form of an acceptance set: each fixture with its document, its content key and the commitment to its reference; the references and their salts are revealed on chain after the reveals, one by one, as the tenders settle."
+  ],
+  "fixtures": [
+    {
+      "id": "acc-001",
+      "document": "INVOICE\n\nKestrel Analytics GmbH\nInvoice No. KAG-2026-8667\nDate: 18 January 2026\n\nBill to: Falconbridge Hospitality\n\nDescription                     Amount\nDesign retainer                 USD 1,790.02\n\nTotal due: USD 1,790.02\nPayable within 30 days.",
+      "contentKey": "0x79918601578f4cf0b79d7333b1a82bb2086a15db8e4aa32ebd40a54333308764",
+      "referenceCommitment": "0x3f461dbdff5563a8a1bb03c97b6c3c5acc8e3232bc16905bfb3aa4f016a1d01c"
+    },
+    {
+      "id": "acc-002",
+      "document": "PRO FORMA INVOICE\n\nJuniper Coast Logistics Pte Ltd\nInvoice No. JCL-2026-8900\nDate: 16 December 2026\n\nBill to: Lumen Robotics\n\nDescription                     Amount\nMaintenance contract            USD 21,560.97\n\nTotal due: USD 21,560.97\nPayable within 60 days.",
+      "contentKey": "0x0e64a6b70201b549ebbb50a4231aa97bfc19bf24ae3a55effaf1749878de5ede",
+      "referenceCommitment": "0x1a4ceb12b932d86f31910b1546957a3a0110d32f04b0db4cf0d863feacfc62f6"
+    },
+    {
+      "id": "acc-003",
+      "document": "INVOICE\n\nTamarind Systems Sdn Bhd\nInvoice No. TSS-2026-3946\nDate: 23 January 2026\n\nBill to: Falconbridge Hospitality\n\nDescription                     Amount\nData annotation, batch 7        USD 3,534.11\n\nTotal due: USD 3,534.11\nPayable within 14 days.",
+      "contentKey": "0x60ed153dd8543e3097c0a8ba13b5cae11f71d4efa6ed3e26d1274d10f98883da",
+      "referenceCommitment": "0xf799eeff77d94ccf9b8509a24b21b58c66399dd79ab68a8eee8594a0c83f9df3"
+    }
+  ]
+}

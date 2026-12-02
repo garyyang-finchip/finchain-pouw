@@ -71,6 +71,23 @@ function taskDocument(spec, document, requestId, { set = null, fixtureId = null 
   return { document: doc, text, taskHash: hash, tdHash: hash, contentKey };
 }
 
+/// The task document a worker was given (by itself, or inside the demander's record of the
+/// tender), checked against the tender at `blockTag`: its canonical hash must be the `taskHash`
+/// the tender binds and its content key the fixture's. Returns the document; its request id is the
+/// one the worker's envelope names (`production-service.md` 4.1).
+async function boundTaskDocument(tender, tokenId, given, { contentKey = null, blockTag = "latest" } = {}) {
+  const doc = given?.taskDocument ?? given;
+  if (doc === null || typeof doc !== "object" || Array.isArray(doc) || doc.schema !== TASK_DOCUMENT_SCHEMA) {
+    throw new Error(`--task is the task document of the tender (schema ${TASK_DOCUMENT_SCHEMA}), or the demander's record that holds it`);
+  }
+  if (!/^0x[0-9a-f]{64}$/.test(doc.requestId ?? "")) throw new Error("--task: the task document names no request id");
+  const hash = task.keccak(canonicalize(doc));
+  const bound = (await tender.taskOf(tokenId, { blockTag })).taskHash;
+  if (hash !== bound) throw new Error(`--task: the document's hash ${hash} is not the task hash ${bound} that tender ${tokenId} binds`);
+  if (contentKey !== null && doc.contentKey !== contentKey) throw new Error(`--task: the document's content key ${doc.contentKey} is not the fixture's ${contentKey}`);
+  return doc;
+}
+
 /// A request id: the demander, the specification, the content key and a salt the demander chose.
 const requestIdOf = (demander, spec, contentKey, salt) =>
   ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["address", "bytes32", "bytes32", "bytes32", "bytes32"], [demander, spec.instructionHash, spec.schemaHash, contentKey, salt]));
@@ -224,4 +241,4 @@ async function readDelivery(ctx, { verifier, module, tender, tokenId, submission
   };
 }
 
-module.exports = { ABI, PROFILE, refusal, SET_SCHEMA, TASK_DOCUMENT_SCHEMA, SETTLEMENT_PATH, OUTCOME, OUTCOME_NAME, contractsOf, taskDocument, requestIdOf, publishedSet, loadPublishedSet, demand, commitAnswer, reveal, decide, confirmationOf, confirm, readDelivery };
+module.exports = { ABI, PROFILE, refusal, SET_SCHEMA, TASK_DOCUMENT_SCHEMA, SETTLEMENT_PATH, OUTCOME, OUTCOME_NAME, contractsOf, taskDocument, boundTaskDocument, requestIdOf, publishedSet, loadPublishedSet, demand, commitAnswer, reveal, decide, confirmationOf, confirm, readDelivery };

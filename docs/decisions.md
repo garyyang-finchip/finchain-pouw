@@ -2915,3 +2915,81 @@ message. No transaction of round I1 was affected: its deployment does not commit
 | The tests | 214 pass |
 | The rehearsal | 87 of 87 from a clean copy |
 | The documents | no line over the width; no Chinese; no attribution |
+
+## 34. Round I1, and the request id of an envelope (release 0.3.4)
+
+### 34.1 Round I1 on Finchain Sepolia
+
+Round I1 (`docs/inference-operation.md`) was run on E05 on 2026-12-01 and 2026-12-02; its records
+are in `evidence/i1/`, each the host's file byte for byte. The facts:
+
+| Step | Fact |
+| --- | --- |
+| Preflight, 2026-12-01 | the R2b deployment verified at finalized block 868824 (client 0.3.2); the steward's 0.01598 ETH not covering the 0.017 ETH it forwards. The owner kept the package's funding as written and deposited 0.5 ETH from Sepolia through the OptimismPortal; the check then said covered |
+| Deployment, 2026-12-01 20:39Z | `scripts/deploy-inference.js` of release 0.3.2: ten transactions in blocks 871455 to 871464; the verifier `0x3471398200911efe407CdDb458f0D128dCdD0114` and the module `0x5C11bEF622205716423a3A436f15283405404Db0`, read back as built; version 1 of the profile from epoch 33 |
+| Run, 2026-12-02, release 0.3.3 | tenders 10, 11 and 12 demanded at 07:21Z, committed at 07:29Z before their deadlines, revealed at 07:42Z, decided at 07:53Z: 10 and 12 settled, 11 refused, reason mismatch, its reference revealed; receipts 6 (eligible) and 7 (pair cap), each a whole task unit, in epoch 38 |
+| Seal and audits | epoch 38 sealed in block 894839; audited at finalized block 894924 with the profile's manifest and with the R2b manifest: each `ok`, agreeing, complete, each receipt's path re-decided and its commitment recomputed from the reveal transaction, the same result hash |
+
+The executor records that the conditions of the acceptance table (`inference-operation.md` 7)
+are met by these records (`evidence/i1/README.md` 4). The acceptance of the round is the
+advisor's and the owner's: advisor review and owner adoption pending (A66).
+
+The funds check was first run with 32,768 bytes for each of the steward's ten transactions, an
+upper bound for ten deployments; the two deployments carry 9,116 and 8,554 bytes of code and the
+other eight a few hundred bytes. The package now says so (`inference-operation.md` 4). The
+shortfall was not the estimate's: the balance was below the value forwarded.
+
+### 34.2 The tender ids of the operation package
+
+Steps 4, 6 and 7 read a tender's id from its demand record with
+`node -e 'console.log(require(process.argv[1]).tokenId)' $O/demand-$f.json`. With `$O` a path
+relative to the checkout, Node resolves `out/...` as the name of a module and fails: the first
+commit loop sent nothing, and the commitments were made with the ids 10, 11 and 12 given by hand,
+within the deadlines. The package now reads each record with `fs.readFileSync` and `JSON.parse`,
+which take a relative path; the command was run against a copy of a demand record of the round
+at a relative path.
+
+### 34.3 The request id of an envelope
+
+The defect. `pouw inference commit` named in the envelope the request id of a supply file, or
+none (`0x00...00`) without one. The stand-in's commit has no supply file, and the supply file of
+`scripts/model-answer.js` carries no request id: every envelope made at the command line named
+none. A request id is fixed by the demander before the first attempt, and the tender's task
+binding cites it (`production-service.md` 4.1); the demand record holds it with the task document
+the tender binds. The rehearsal built the envelopes of its in-process tenders with the demand's
+request id and did not check the command line's, so 0.3.1 to 0.3.3 passed.
+
+Round I1's three envelopes name none. They are kept as they were made, and their hashes are those
+receipts 6 and 7 hold; a reader of round I1 takes each request id from the demand record, whose
+task document hashes to the task hash its tender binds (checked for all three).
+
+The correction. The commit takes `--task`: the tender's task document, or the demander's record
+that holds it. Before anything is sent its canonical hash is held to the task hash the tender
+binds and its content key to the fixture's; the envelope names its request id, and the record
+names the file by name and SHA-256 with the request id. A supply file that names a request id is
+refused.
+
+### 34.4 Built
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| Round I1's records and index; its manifest as `deployments/finchain-sepolia-i1.json` | `evidence/i1/`, `deployments/` | the records |
+| `boundTaskDocument`: a task document taken only as the tender binds it | `client/lib/inference/chain.js` | row L102 |
+| The commit's `--task`; the request id from it; a supply file's request id refused | `client/lib/inference/cli.js`, `client/pouw.js` | the rehearsal's parts 5 and 5b |
+| The rehearsal: the command line's envelope names the demand's request id; another tender's task document refused with nothing sent and no record; part 5b's envelopes name theirs. 88 checks, the record schema unchanged | `scripts/local-run.js` | `evidence/` |
+| The operation package: the tender ids read by a relative path, `--task` in steps 4 and I2-3, the data fee of the funds check, round I2 on the committed manifest | `docs/inference-operation.md` | 34.2 |
+
+### 34.5 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P122 | A worker's envelope names the request id of the task document its tender binds, held to the tender's task hash before anything is sent; no other source states it | `cli.js`, `chain.js` |
+
+### 34.6 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 215 pass: L102 new |
+| The rehearsal | 88 of 88 from a clean copy |
+| The round I1 records | each file's SHA-256 that of the archive's, which is the host's; every hash a record states recomputed; each envelope's hash its commitment record's and its receipt's; no path of a machine, no key |
+| The documents | no line over the width; no Chinese; no attribution |

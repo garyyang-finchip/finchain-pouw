@@ -76,6 +76,9 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
     if (supply && opts["stand-in"]) throw new Error("--stand-in and --supply say two things about what produced the answer: give one");
     if (supply && supply.schema !== "finchain-pouw.supply/1") throw new Error(`--supply: schema is ${supply.schema}, expected finchain-pouw.supply/1 (scripts/model-answer.js writes it)`);
     if (supply?.counter !== undefined) throw new Error("--supply names a counter: the public counter is one this client carries, not one a file can name");
+    if (supply?.requestId !== undefined) throw new Error("--supply names a request id: the request id is the demander's, read from the task document given with --task");
+    // the request id the envelope names is the one the tender binds through its task document (0.3.4)
+    const taskDoc = await chain.boundTaskDocument(inf.tender, tokenId, readJson(need(opts.task, "--task")), { contentKey: fixture.contentKey });
     const rule = measure.loadRule();
     const requestedAt = new Date().toISOString();
     const evaluation = evaluate(spec, { delivered, document: fixture.document, reference: null });
@@ -88,7 +91,7 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
     // everything after the transaction is built once before it, with the next submission id, so that
     // nothing found wrong afterwards can leave a commitment whose salt was never kept
     const envelopeFor = (submissionId) => envelope.build({
-      chainId: ctx.chainId, ledger: ctx.address, rule, spec, requestId: supply?.requestId ?? ethers.ZeroHash, input,
+      chainId: ctx.chainId, ledger: ctx.address, rule, spec, requestId: taskDoc.requestId, input,
       tender: { contract: inf.tender.target, tokenId, submissionId }, worker: signer.address, demander,
       operators: { worker: opts.operator === undefined ? null : Number(opts.operator), demander: opts["demander-operator"] === undefined ? null : Number(opts["demander-operator"]) },
       document: fixture.document, model: supply?.model ?? null, tokenizer: supply?.tokenizer ?? null, serving: supply?.serving ?? null,
@@ -98,7 +101,7 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
       payment: supply?.payment ?? { bounty: { asset: "native", amount: bounty, payer: demander, recipient: signer.address, state: "unpaid" }, modelCost: supply?.cost ?? null, gas: null },
       availability: supply?.availability ?? { access: "public", kept: { where: "the worker's record", until: "unspecified" } },
     });
-    const recordFor = (cm, env) => record(ctx, rpc, host, { command: "inference-commit", tokenId, submissionId: cm.submissionId, worker: cm.worker, contentKey: cm.contentKey, fixtureId: fixture.id, commitment: cm.commitment, salt: cm.salt, answerHash: cm.answerHash, canonicalAnswer: commit.canonicalBytes(answer).text, envelope: env, publishedSet: { ...fileRef(opts["published-set"]), root: published.root }, transactions: [cm.transaction] });
+    const recordFor = (cm, env) => record(ctx, rpc, host, { command: "inference-commit", tokenId, submissionId: cm.submissionId, worker: cm.worker, contentKey: cm.contentKey, fixtureId: fixture.id, requestId: taskDoc.requestId, task: fileRef(opts.task), commitment: cm.commitment, salt: cm.salt, answerHash: cm.answerHash, canonicalAnswer: commit.canonicalBytes(answer).text, envelope: env, publishedSet: { ...fileRef(opts["published-set"]), root: published.root }, transactions: [cm.transaction] });
     const nextId = (await inf.tender.submissionCountOf(tokenId)) + 1n;
     recordFor({ submissionId: nextId, worker: signer.address, contentKey: fixture.contentKey, commitment: ethers.ZeroHash, salt, answerHash: ethers.ZeroHash, transaction: {} }, envelopeFor(nextId));
     const cm = await chain.commitAnswer(ctx, signer, { tender: inf.tender, tokenId, contentKey: fixture.contentKey, answer, salt });

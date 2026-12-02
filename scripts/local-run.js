@@ -768,7 +768,13 @@ async function main() {
   const answerFile5 = path.join(OUT5, "answer-acc-3.json");
   fs.writeFileSync(answerFile5, JSON.stringify(standIn5(f3)) + "\n");
   const commitRecord5 = path.join(OUT5, "commit-acc-3.json");
-  const commitCli5 = must(await pouw5(["inference", "commit", String(tenders5["acc-3"].tokenId), "--published-set", path.join(OUT5, "published-set.json"), "--fixture", "acc-3", "--answer-file", answerFile5, "--stand-in", "--operator", "2", "--demander-operator", "1", "--envelope-out", path.join(OUT5, "envelope-acc-3.json"), "--out", commitRecord5], "wallet-b"), "pouw inference commit").json;
+  // the task document of another tender (acc-1's), given for acc-3's: refused before anything is sent (0.3.4)
+  const otherTask5 = path.join(OUT5, "task-acc-1.json");
+  c.writeJson(otherTask5, g.jsonable(tenders5["acc-1"].taskDocument));
+  const before3 = await inf5.tender.submissionCountOf(tenders5["acc-3"].tokenId);
+  const wrongTask5 = await pouw5(["inference", "commit", String(tenders5["acc-3"].tokenId), "--published-set", path.join(OUT5, "published-set.json"), "--fixture", "acc-3", "--answer-file", answerFile5, "--task", otherTask5, "--stand-in", "--out", path.join(OUT5, "commit-wrong-task.json")], "wallet-b");
+  const wrongTaskSent5 = (await inf5.tender.submissionCountOf(tenders5["acc-3"].tokenId)) !== before3 || fs.existsSync(path.join(OUT5, "commit-wrong-task.json"));
+  const commitCli5 = must(await pouw5(["inference", "commit", String(tenders5["acc-3"].tokenId), "--published-set", path.join(OUT5, "published-set.json"), "--fixture", "acc-3", "--answer-file", answerFile5, "--task", path.join(OUT5, "demand-acc-3.json"), "--stand-in", "--operator", "2", "--demander-operator", "1", "--envelope-out", path.join(OUT5, "envelope-acc-3.json"), "--out", commitRecord5], "wallet-b"), "pouw inference commit").json;
   commits5["acc-3"] = { tokenId: tenders5["acc-3"].tokenId, submissionId: BigInt(commitCli5.submissionId), commitment: commitCli5.commitment, answerHash: commitCli5.answerHash, salt: commitCli5.salt, answer: standIn5(f3), delivered: JSON.stringify(standIn5(f3)), wrong: false, transaction: commitCli5.transactions[0] };
   envelopes5["acc-3"] = c.readJson(path.join(OUT5, "envelope-acc-3.json"));
   // the copier: the worker's commitment on acc-1, submitted as the delegate's own
@@ -778,6 +784,10 @@ async function main() {
     Object.values(commits5).every((x) => x.transaction.status === 1) && Object.values(envelopes5).every((e) => e.supply.form === "stand-in") && copied5.status === 1
     && commitCli5.envelope.envelopeHash === envelopes5["acc-3"].envelopeHash && /^0x[0-9a-f]{64}$/.test(commitCli5.salt) && envelopes5["acc-3"].work.worker === address["wallet-b"] && envelopes5["acc-3"].work.demander === address["wallet-a"]
     && commitCli5.publishedSet.name === "published-set.json" && commitCli5.publishedSet.file === undefined && demandCli5.set.file === undefined && !JSON.stringify([demandCli5, commitCli5]).includes(OUT5));
+  check("inference: pouw inference commit takes the tender's task document (here the demander's record), checks it against the task hash the tender binds, and its envelope names the demander's request id; another tender's task document is refused with nothing sent and no record",
+    envelopes5["acc-3"].work.requestId === demandCli5.requestId && commitCli5.requestId === demandCli5.requestId && commitCli5.task?.name === "demand-acc-3.json"
+    && Object.values(envelopes5).every((e) => /^0x[0-9a-f]{64}$/.test(e.work.requestId) && e.work.requestId !== ethers.ZeroHash)
+    && wrongTask5.status === 1 && wrongTask5.stderr.includes("is not the task hash") && !wrongTaskSent5);
   const f1 = set5.fixtures[0];
   const revealArgs5 = (id, by, extra = {}) => ({ verifier: inf5.verifier, tender: inf5.tender, set: published5, tokenId: tenders5[id].tokenId, submissionId: commits5[id].submissionId, contentKey: set5.fixtures.find((f) => f.id === id).contentKey, answer: commits5[id].answer, salt: commits5[id].salt, envelopeHash: envelopes5[id].envelopeHash, ...extra });
   // a reveal before the deadline is refused; then the reveals
@@ -912,7 +922,7 @@ async function main() {
   for (const f of set6.fixtures) {
     demands6[f.id] = must(await pouw6(["inference", "demand", "--set", setFile6, "--fixture", f.id, "--bounty-eth", "0.002", "--commit-after", "120", "--reveal-after", "240", "--out", path.join(OUT6, `demand-${f.id}.json`)], "wallet-a"), `pouw inference demand ${f.id}`).json;
     answers6[f.id] = must(await run("scripts/model-answer.js", ["--provider", providerFile6, "--published-set", published6File, "--fixture", f.id, "--out-dir", OUT6], { LOCAL_MODEL_KEY: "local-model-key" }), `model-answer ${f.id}`);
-    commits6[f.id] = must(await pouw6(["inference", "commit", demands6[f.id].tokenId, "--published-set", published6File, "--fixture", f.id, "--answer-file", path.join(OUT6, `answer-${f.id}.json`), "--supply", path.join(OUT6, `supply-${f.id}.json`), "--operator", "2", "--demander-operator", "1", "--envelope-out", path.join(OUT6, `envelope-${f.id}.json`), "--out", path.join(OUT6, `commit-${f.id}.json`)], "wallet-b"), `pouw inference commit ${f.id}`).json;
+    commits6[f.id] = must(await pouw6(["inference", "commit", demands6[f.id].tokenId, "--published-set", published6File, "--fixture", f.id, "--answer-file", path.join(OUT6, `answer-${f.id}.json`), "--task", path.join(OUT6, `demand-${f.id}.json`), "--supply", path.join(OUT6, `supply-${f.id}.json`), "--operator", "2", "--demander-operator", "1", "--envelope-out", path.join(OUT6, `envelope-${f.id}.json`), "--out", path.join(OUT6, `commit-${f.id}.json`)], "wallet-b"), `pouw inference commit ${f.id}`).json;
   }
   server6.close();
   const env6 = Object.fromEntries(set6.fixtures.map((f) => [f.id, c.readJson(path.join(OUT6, `envelope-${f.id}.json`))]));
@@ -924,7 +934,7 @@ async function main() {
     && Object.values(answers6).every((a) => a.stdout.includes("C1 holds, C2 holds"))
     && Object.values(env6).every((e) => e.supply.form === "external-service" && e.usage.generated_tokens?.origin === "provider-report" && e.usage.generated_tokens?.count === 200 && e.specification.model?.reported === "local-model-1-served")
     && both6.status === 1 && both6.stderr.includes("give one") && notJson6.status === 1 && notJson6.stderr.includes("not one JSON object")
-    && commits6["v2-2"].canonicalAnswer.includes('"amount":3480.25'));
+    && commits6["v2-2"].canonicalAnswer.includes('"amount":3480.25') && set6.fixtures.every((f) => env6[f.id].work.requestId === demands6[f.id].requestId));
   const latest6 = (name) => Object.values(demands6).reduce((m, d) => (BigInt(d[name]) > m ? BigInt(d[name]) : m), 0n);
   await setTime(latest6("commitDeadline") + 1n);
   for (const f of set6.fixtures) must(await pouw6(["inference", "reveal", "--from", path.join(OUT6, `commit-${f.id}.json`), "--published-set", published6File, "--out", path.join(OUT6, `reveal-${f.id}.json`)], "wallet-b"), `pouw inference reveal ${f.id}`);

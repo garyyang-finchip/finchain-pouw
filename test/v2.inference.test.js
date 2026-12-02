@@ -1,7 +1,7 @@
 // The acceptance path of the g1.inference profile on chain (release 0.2.9, P101): the verifier that
 // enforces commit, reveal and the reference's reveal in that order, and the module that turns a
 // settlement by that path, confirmed by its demander, into a receipt that counts a task unit once.
-// Rows L87 to L96 of docs/acceptance-matrix.md.
+// Rows L87 to L96 and L102 of docs/acceptance-matrix.md.
 "use strict";
 
 const { expect } = require("chai");
@@ -15,6 +15,8 @@ const v2 = require("../client/lib/ledger2");
 const task = require("../client/lib/inference/task");
 const commit = require("../client/lib/inference/commit");
 const a2 = require("../client/lib/audit2");
+const chain = require("../client/lib/inference/chain");
+const g = require("../client/lib/genesis");
 
 const PROFILE = "g1.inference";
 const ZERO = ethers.ZeroAddress;
@@ -361,6 +363,25 @@ describe("Ledger v2: the g1.inference acceptance path and module", function () {
     expect(r.counterparty).to.equal(demander.address);
     expect(r.sender).to.equal(delegate.address);
     expect(await d.ledger.contentKeyOwner(f.contentKey)).to.equal(ev.args.receiptId);
+  });
+
+  it("names the demander's request id in the worker's envelope: the task document taken only as the tender binds it (L102)", async () => {
+    const ctx = { provider: ethers.provider };
+    const a = await chain.demand(ctx, demander, { verifier, tender: token, set, fixtureId: "acc-1", bounty: reward, commitAfter: 100, revealAfter: 200 });
+    const b = await chain.demand(ctx, demander, { verifier, tender: token, set, fixtureId: "acc-2", bounty: reward, commitAfter: 100, revealAfter: 200 });
+    // the demander's record as a file holds it: through JSON
+    const record = JSON.parse(JSON.stringify(g.jsonable({ tokenId: a.tokenId, taskDocument: a.taskDocument })));
+    const doc = await chain.boundTaskDocument(token, a.tokenId, record, { contentKey: set.fixtures[0].contentKey });
+    expect(doc.requestId).to.equal(a.requestId);
+    expect(doc.requestId).to.not.equal(NONE);
+    expect(await chain.boundTaskDocument(token, a.tokenId, record.taskDocument)).to.deep.equal(doc);
+    const refused = (p) => p.then(() => "accepted", (e) => e.message);
+    expect(await refused(chain.boundTaskDocument(token, a.tokenId, g.jsonable(b.taskDocument)))).to.include("is not the task hash");
+    expect(await refused(chain.boundTaskDocument(token, a.tokenId, { ...record.taskDocument, requestId: ethers.id("another request") }))).to.include("is not the task hash");
+    expect(await refused(chain.boundTaskDocument(token, b.tokenId, g.jsonable(b.taskDocument), { contentKey: set.fixtures[0].contentKey }))).to.include("content key");
+    const { requestId, ...withoutId } = record.taskDocument;
+    expect(await refused(chain.boundTaskDocument(token, a.tokenId, withoutId))).to.include("no request id");
+    expect(await refused(chain.boundTaskDocument(token, a.tokenId, { schema: "something else" }))).to.include("task document");
   });
 
   it("audits the epoch of these receipts from the chain alone: the path re-decided for each, the unit from the proofs, and every figure the ledger's (L96)", async () => {

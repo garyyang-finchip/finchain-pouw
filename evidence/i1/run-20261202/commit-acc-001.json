@@ -1,0 +1,259 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-12-02T07:29:24.314Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.3"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-commit",
+  "tokenId": "10",
+  "submissionId": "1",
+  "worker": "0xFEbC4D57E832daBF94bc7F11bd7242F69BCA4428",
+  "contentKey": "0x79918601578f4cf0b79d7333b1a82bb2086a15db8e4aa32ebd40a54333308764",
+  "fixtureId": "acc-001",
+  "commitment": "0xf4818a5c1ec4f70074934751fe53d6fa429a965c9a756d8c18c1f7cfe7d15c23",
+  "salt": "0x60c5e4c3bff337f4165bbe1e8a333cd5283648e2366c450e8c2ccd2e3c8be162",
+  "answerHash": "0x0a7cea2caa08f79b2cf4ca0e2b5f34c5a9c86793a6d8c85fa4b30430b921bd80",
+  "canonicalAnswer": "{\"amount\":1790.02,\"currency\":\"USD\",\"date\":\"2026-01-18\",\"issuer\":\"Kestrel Analytics GmbH\",\"parties\":[\"Kestrel Analytics GmbH\",\"Falconbridge Hospitality\"],\"reference\":\"KAG-2026-8667\",\"title\":\"INVOICE\"}",
+  "envelope": {
+    "schema": "finchain-pouw.envelope/2",
+    "domain": {
+      "chainId": "85422",
+      "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+      "profile": "g1.inference",
+      "profileVersion": 1,
+      "evaluator": {
+        "name": "g1.inference-evaluator",
+        "version": "1"
+      },
+      "measurementRule": {
+        "schema": "finchain-pouw.measurement-rule/1",
+        "version": 1,
+        "sha256": "f91acc2bb003c2c3a4bdb6c913b6283032adfbf02d91bd193df98a95d0b339c4"
+      },
+      "canonicalization": {
+        "text": "text/1",
+        "result": "result/1",
+        "task": "task/1"
+      }
+    },
+    "work": {
+      "requestId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "workId": "0xc6554a9d79941781ab09594f531b3f113682c9fcc8b614ca820243db369a142e",
+      "contentKey": "0x79918601578f4cf0b79d7333b1a82bb2086a15db8e4aa32ebd40a54333308764",
+      "tender": {
+        "contract": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908",
+        "tokenId": "10",
+        "submissionId": "1"
+      },
+      "parentWork": null,
+      "role": "intelligence-producer",
+      "worker": "0xFEbC4D57E832daBF94bc7F11bd7242F69BCA4428",
+      "demander": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "operators": {
+        "worker": 4,
+        "demander": 3
+      }
+    },
+    "specification": {
+      "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+      "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+      "taskDescription": {
+        "taskClass": "structured-extraction/1",
+        "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+        "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+        "document": "0x26d776723323ed94c357e64ee532c5da270bd3e54b7a3408a0ed67f29b2d99c3"
+      },
+      "model": null,
+      "tokenizer": null,
+      "template": null,
+      "serving": null,
+      "inputSerialization": {
+        "template": "default/1",
+        "hash": "0x4d6c93d8a606c1b22ef396f9cc2ef9cce5b46555075e43bd703a3b8d197daa4f"
+      },
+      "limits": {
+        "inputLimit": 8000,
+        "outputLimit": 1000,
+        "outputLimitBytes": 4096
+      }
+    },
+    "supply": {
+      "form": "stand-in",
+      "provider": {
+        "class": "none"
+      },
+      "facts": [
+        {
+          "what": "a deterministic stand-in produced the output; no model ran",
+          "status": "declared"
+        }
+      ]
+    },
+    "usage": {
+      "rule": {
+        "schema": "finchain-pouw.measurement-rule/1",
+        "version": 1
+      },
+      "input_tokens": {
+        "count": 782,
+        "counter": {
+          "name": "stand-in",
+          "revision": "0",
+          "standIn": true
+        },
+        "origin": "stand-in"
+      },
+      "cached_input_tokens": null,
+      "generated_tokens": null,
+      "canonical_delivery_tokens": {
+        "count": 50,
+        "counter": {
+          "name": "stand-in",
+          "revision": "0",
+          "standIn": true
+        },
+        "origin": "stand-in"
+      },
+      "reading": [
+        "input_tokens and canonical_delivery_tokens are counts of public content with the counter named, and can be counted again. cached_input_tokens is included in input_tokens, never added to it. generated_tokens is the provider's or the operator's report of raw generation, reasoning included.",
+        "canonical_delivery_tokens is a standardized length of what was delivered, not a part of the tokens generated: no relation between the two is stated.",
+        "a stand-in: not a model's tokenizer, and no count it gives is a count of any model's tokens"
+      ]
+    },
+    "delivery": {
+      "deliveredText": "{\"title\":\"INVOICE\",\"issuer\":\"Kestrel Analytics GmbH\",\"date\":\"2026-01-18\",\"amount\":1790.02,\"currency\":\"USD\",\"reference\":\"KAG-2026-8667\",\"parties\":[\"Kestrel Analytics GmbH\",\"Falconbridge Hospitality\"]}\n",
+      "deliveredHash": "0x75205a28a88ae287a2b43adeb3eec7220fb042cc16570b615bd29030994eb972",
+      "canonicalText": "{\"amount\":1790.02,\"currency\":\"USD\",\"date\":\"2026-01-18\",\"issuer\":\"Kestrel Analytics GmbH\",\"parties\":[\"Kestrel Analytics GmbH\",\"Falconbridge Hospitality\"],\"reference\":\"KAG-2026-8667\",\"title\":\"INVOICE\"}",
+      "canonicalHash": "0x0a7cea2caa08f79b2cf4ca0e2b5f34c5a9c86793a6d8c85fa4b30430b921bd80",
+      "outcome": "completed",
+      "requestedAt": "2026-12-02T07:29:22.544Z",
+      "deliveredAt": "2026-12-02T07:29:24.309Z"
+    },
+    "verification": {
+      "evaluator": {
+        "name": "g1.inference-evaluator",
+        "version": "1"
+      },
+      "checks": {
+        "C1": {
+          "ok": true,
+          "detail": "one object, valid against the schema, 199 bytes canonical"
+        },
+        "C2": {
+          "ok": true,
+          "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+        },
+        "C3": null
+      },
+      "verdict": "accepted-pending-reference",
+      "reason": null,
+      "evidence": [
+        {
+          "proposition": "metering",
+          "claim": "input_tokens and canonical_delivery_tokens",
+          "class": "independently-evaluated",
+          "mechanism": "the public counter stand-in@0 on the public content",
+          "doesNotShow": "anything about the tokens that were generated"
+        },
+        {
+          "proposition": "metering",
+          "claim": "generated_tokens and cached_input_tokens",
+          "class": "none",
+          "mechanism": "the provider's or the operator's report",
+          "doesNotShow": "that the named model ran; that the worker operates hardware"
+        },
+        {
+          "proposition": "quality",
+          "claim": "the delivery passed the published checks",
+          "class": "independently-evaluated",
+          "mechanism": "g1.inference-evaluator@1 on the content",
+          "doesNotShow": "correctness beyond the checks; for a fixture, that the reference is right"
+        },
+        {
+          "proposition": "execution",
+          "claim": "the named model produced the output",
+          "class": "none",
+          "mechanism": "the worker's statement",
+          "doesNotShow": "execution: the first increment has no execution evidence"
+        },
+        {
+          "proposition": "origin",
+          "claim": "demand",
+          "class": "none",
+          "mechanism": "the procurement is controlled and labelled",
+          "doesNotShow": "that anyone needed the result"
+        }
+      ],
+      "settlementPath": "commit-reveal-verifier",
+      "dispute": null
+    },
+    "funding": {
+      "modelServiceFundedBy": "nobody: a stand-in",
+      "route": "none",
+      "purchaseRef": null
+    },
+    "payment": {
+      "bounty": {
+        "asset": "native",
+        "amount": "2000000000000000",
+        "payer": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "recipient": "0xFEbC4D57E832daBF94bc7F11bd7242F69BCA4428",
+        "state": "unpaid"
+      },
+      "modelCost": null,
+      "gas": null
+    },
+    "availability": {
+      "encoding": "utf-8",
+      "access": "public",
+      "kept": {
+        "where": "the worker's record",
+        "until": "unspecified"
+      },
+      "workerSignature": null,
+      "missing": []
+    },
+    "statements": [
+      "A controlled fixture demonstrates the procedure; it is not evidence of external demand.",
+      "A payment on a test network is a test payment and never income.",
+      "The counter and the supply are stand-ins: no count here is a count of any model's tokens, and no model produced the output."
+    ],
+    "envelopeHash": "0x7a80f1e05cf7a9c1415deec1ed7e16dcc8fa165bf80d603e419d852025bda32a"
+  },
+  "publishedSet": {
+    "name": "published-set.json",
+    "sha256": "85ce8bb718d41170b9062d0cf7ddd3b4a4b1afd15dd371f8b31e98ecc6fb6dc2",
+    "root": "0x041bb022baeef95d5c3ab793ecd9ddaa511d6a5fd917383818e955ea6cf97176"
+  },
+  "transactions": [
+    {
+      "step": "commit",
+      "txHash": "0x53043926ca5939ac15dcd08ec3654cc9fb56de66a8dead2a8ffe116a730a5f46",
+      "block": 890946,
+      "gasUsed": "168798",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "d34438601bbcad07e5dbea5e66cc02684f4bb7ebcc406a69d9f9ab013d82fee1",
+  "reportHash": "7d526dc5fd990b4904cfb24212b7fe5bf8774c565c8159ea86de4c06cf3f37ae"
+}

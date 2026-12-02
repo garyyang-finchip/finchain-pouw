@@ -1,0 +1,63 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-12-02T07:53:52.186Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.3"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-confirm",
+  "tokenId": "12",
+  "submissionId": "1",
+  "envelopeHash": "0x2b119847ef0d7d28a86f99a0ac81d9450bdb9646afab5b6863d254bb02e7cc56",
+  "unitProof": {
+    "siblings": [
+      "0x2330d8907b26f69b623af5b6b60adf77021800f0339b164a90585f80182af041",
+      "0x94059232613f3be337b27d7f652b0930f911ab296bbd1a2e21e476d18b2f92b8"
+    ],
+    "positions": "1"
+  },
+  "issuerProof": {
+    "siblings": [],
+    "positions": "0"
+  },
+  "receiptId": "7",
+  "ineligible": 9,
+  "unit": 1,
+  "transaction": {
+    "step": "confirm",
+    "txHash": "0xb0c3e192117bdd0c0ebc90fed5e90a315c3bd0972bf6cf2220431f007473cec7",
+    "block": 891680,
+    "gasUsed": "606713",
+    "status": 1
+  },
+  "transactions": [
+    {
+      "step": "confirm",
+      "txHash": "0xb0c3e192117bdd0c0ebc90fed5e90a315c3bd0972bf6cf2220431f007473cec7",
+      "block": 891680,
+      "gasUsed": "606713",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "995ba9f8d277bc0b40f2f27211152149aaf9dd1d54adb953b8b64389e88e49e4",
+  "reportHash": "92676e9a6e5e6a089bc65cee144d75cc2f0903cd0b7d5eb90dfac783b6183d56"
+}

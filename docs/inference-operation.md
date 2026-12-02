@@ -1,10 +1,17 @@
 # The g1.inference round on Finchain Sepolia (round I1): the operation package
 
-Release 0.3.1, round I2 added in 0.3.3. This package adds the first production profile,
-`g1.inference`, beside the ledger v2 deployment of round R2b on Finchain Sepolia, and works one
-epoch of it: three tenders of a committed acceptance set, worked by commit, reveal and the
-reference, with a stand-in in the model's place. It is a plan for the owner to rule on. Nothing
-in it runs until he does, and no transaction here is sent by the executor.
+Release 0.3.1, round I2 added in 0.3.3, corrected in 0.3.4. This package adds the first
+production profile, `g1.inference`, beside the ledger v2 deployment of round R2b on Finchain
+Sepolia, and works one epoch of it: three tenders of a committed acceptance set, worked by commit,
+reveal and the reference, with a stand-in in the model's place. It is a plan for the owner to
+rule on. Nothing in it runs until he does, and no transaction here is sent by the executor.
+
+Round I1 ran on 2026-12-02 with release 0.3.3, in epoch 38 of the R2b deployment; its records are
+in `evidence/i1/` and its facts in `decisions.md` 34. The commands below are those of release
+0.3.4: a tender id is read from its record by a path relative to the checkout (in round I1 the
+form `require(process.argv[1])` took such a path for a module's name, and the ids were given by
+hand), and the worker's commit takes the tender's task document with `--task`, so that the
+envelope names the demander's request id (in round I1 it named none: `decisions.md` 34.3).
 
 ## 1. What the round shows, and what it does not
 
@@ -64,6 +71,13 @@ gas per call is the same, and a rollup's data fee comes on top.
 The funding the steward sends, step 2: demander 0.012 ETH (bounties 0.006 and gas), worker
 0.003 ETH, settling party 0.002 ETH. The steward's own balance must cover 4,225,000 gas at the fee
 cap read plus 0.017 ETH; `scripts/chain-reading.js` checks it before anything is sent.
+
+The data fee in that check is priced for `--tx-bytes` bytes in each of `--txs` transactions. Of
+the steward's ten, the two deployments carry 9,116 and 8,554 bytes of code and the other eight a
+few hundred bytes each: `--tx-bytes 9500 --txs 10` is an upper bound, and 32,768 bytes for each
+states ten deployments. In round I1 the steward's balance was below the 0.017 ETH it forwards in
+any case, and was raised by a deposit through the portal before the deployment
+(`decisions.md` 34.1).
 
 ## 5. The read-only preflight
 
@@ -136,16 +150,18 @@ done
 The stand-in's answer files, written by the operator from the set (the worker is not given the set):
 
 ```
-node -e 'const s=require(process.argv[1]);for(const f of s.fixtures){const a={...f.reference};if(f.id==="acc-002")a.amount=a.amount+1;require("fs").writeFileSync(process.argv[2]+"/answer-"+f.id+".json",JSON.stringify(a)+"\n",{flag:"wx"})}' $S $O
+node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));for(const f of s.fixtures){const a={...f.reference};if(f.id==="acc-002")a.amount=a.amount+1;require("fs").writeFileSync(process.argv[2]+"/answer-"+f.id+".json",JSON.stringify(a)+"\n",{flag:"wx"})}' $S $O
 ```
 
-Then the worker commits each, with the tender id from its demand record:
+Then the worker commits each, with the tender id and the task document from its demand record
+(the task document is checked against the task hash the tender binds; another tender's is refused
+with nothing sent):
 
 ```
 for f in acc-001 acc-002 acc-003; do
-  T=$(node -e 'console.log(require(process.argv[1]).tokenId)' $O/demand-$f.json)
+  T=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).tokenId)' $O/demand-$f.json)
   node client/pouw.js inference commit $T --published-set $O/deploy/published-set.json --fixture $f --answer-file $O/answer-$f.json \
-    --stand-in --operator 4 --demander-operator 3 --envelope-out $O/envelope-$f.json --key-file $K/inf-worker.key $P --out $O/commit-$f.json
+    --task $O/demand-$f.json --stand-in --operator 4 --demander-operator 3 --envelope-out $O/envelope-$f.json --key-file $K/inf-worker.key $P --out $O/commit-$f.json
 done
 ```
 
@@ -164,7 +180,7 @@ settling party with the demander's set:
 
 ```
 for f in acc-001 acc-002 acc-003; do
-  T=$(node -e 'console.log(require(process.argv[1]).tokenId)' $O/demand-$f.json)
+  T=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).tokenId)' $O/demand-$f.json)
   node client/pouw.js inference decide $T 1 --set $S --fixture $f --key-file $K/inf-settler.key $P --out $O/decide-$f.json
 done
 ```
@@ -175,7 +191,7 @@ acc-001 and acc-003 settle; acc-002 is refused on the record with its reference 
 
 ```
 for f in acc-001 acc-003; do
-  T=$(node -e 'console.log(require(process.argv[1]).tokenId)' $O/demand-$f.json)
+  T=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).tokenId)' $O/demand-$f.json)
   node client/pouw.js inference confirm $T 1 --published-set $O/deploy/published-set.json --envelope $O/envelope-$f.json \
     --key-file $K/inf-demander.key $P --out $O/confirm-$f.json
 done
@@ -230,16 +246,19 @@ round I1; the model's key is entered into the shell for the session and is writt
 unit against the version in force when it is confirmed. Round I2's version is therefore
 registered only after round I1's confirmations are made, for the next epoch.
 
-**Step I2-1. The set, the provider, the key.** On E05, after round I1's step 7:
+**Step I2-1. The set, the provider, the key.** On E05, with release 0.3.4 or later (the commit
+takes `--task`):
 
 ```
 cd ~/finchip/finch/finchain-pouw && git pull --ff-only
-M1=out/finchain-sepolia-i1/deploy/manifest.json; K=~/pouw-keys/finchain-sepolia-r2b; O2=out/finchain-sepolia-i2; S2=~/pouw-keys/finchain-sepolia-i2-set.json; mkdir -p $O2
+M1=deployments/finchain-sepolia-i1.json; K=~/pouw-keys/finchain-sepolia-r2b; O2=out/finchain-sepolia-i2; S2=~/pouw-keys/finchain-sepolia-i2-set.json; mkdir -p $O2
 node scripts/make-acceptance-set.js --count 5 --name "finchain-sepolia-i2 acceptance set" --out $S2
 read -rs -p "model API key: " MODEL_API_KEY && export MODEL_API_KEY && echo
 ```
 
-The provider configuration lives outside the repository (`~/pouw-providers/model.json`), with
+`deployments/finchain-sepolia-i1.json` is round I1's manifest, byte for byte the host's
+`out/finchain-sepolia-i1/deploy/manifest.json`. The provider configuration lives outside the
+repository (`~/pouw-providers/model.json`), with
 `"apiKeyEnv": "MODEL_API_KEY"`; `scripts/model-run.js` on the development set checks it first.
 
 **Step I2-2. The new version, one epoch ahead.** With `N2` the policy's next epoch:
@@ -259,8 +278,8 @@ Three transactions by the steward: the registration and two fundings. Nothing is
 for f in acc-001 acc-002 acc-003 acc-004 acc-005; do
   node client/pouw.js inference demand --set $S2 --fixture $f --bounty-eth 0.002 --commit-after 900 --reveal-after 1800 --key-file $K/inf-demander.key $P --out $O2/demand-$f.json
   node scripts/model-answer.js --provider ~/pouw-providers/model.json --published-set $O2/deploy/published-set.json --fixture $f --out-dir $O2
-  T=$(node -e 'console.log(require(process.argv[1]).tokenId)' $O2/demand-$f.json)
-  node client/pouw.js inference commit $T --published-set $O2/deploy/published-set.json --fixture $f --answer-file $O2/answer-$f.json --supply $O2/supply-$f.json \
+  T=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).tokenId)' $O2/demand-$f.json)
+  node client/pouw.js inference commit $T --published-set $O2/deploy/published-set.json --fixture $f --answer-file $O2/answer-$f.json --task $O2/demand-$f.json --supply $O2/supply-$f.json \
     --operator 4 --demander-operator 3 --envelope-out $O2/envelope-$f.json --key-file $K/inf-worker.key $P --out $O2/commit-$f.json
 done
 ```

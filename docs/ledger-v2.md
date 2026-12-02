@@ -1540,6 +1540,7 @@ linked chain of business evidence; where both could be meant, the document is na
 | L99 | What the schemas refuse, and the formats taken from the Source and the Receipt | a Unit without its counter, a precision that is no decimal, a Grade without a policy, a requirement without its scope each refused; the Source's vocabulary the pinned words; the Receipt's claim and evidence conformant as members, and a Receipt made of them alone refused for want of request, acceptance and effect | passed (`erc8506`) |
 | L100 | An acceptance set made for a public round by `make-acceptance-set.js` | four fixtures whose references pass C1 to C3 against their own documents, four distinct salts, the file outside the checkout with mode 0600; a second write over it and a write inside the checkout refused | passed (`erc8506`) |
 | L101 | A model behind the worker through `provider.js` | the request is the published input; usage as each provider reports it; the cost at a stated price or none; a key in a configuration, a missing key and an HTTP error each refused with the reason | passed (`inference`) |
+| L102 | The worker's task document at the commit, release 0.3.4 | the demander's record (or the document alone) taken, its request id the demand's; another tender's document, a changed request id, another fixture's content key, a document without a request id and one of another schema each refused | passed (`v2.inference`) |
 
 What a pass covers, and what it does not:
 

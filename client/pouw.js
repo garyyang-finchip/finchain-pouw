@@ -81,14 +81,17 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        the bounty. --set is the demander's acceptance set with its references.
                                        --completions is how many commitments the tender takes at once (default
                                        1): the contract holds one bounty in escrow for each pending one
-  pouw inference commit <tokenId> --published-set <file> --fixture <id> --answer-file <file>
+  pouw inference commit <tokenId> --published-set <file> --fixture <id> --answer-file <file> --task <file>
                         [--stand-in | --supply <file>] [--operator <n>] [--demander-operator <n>] [--envelope-out <file>]
                                        the worker: commit to the answer in the file (a JSON text) by submitting
                                        its commitment, and build the delivery's envelope - with a stand-in's
                                        declaration, or the supply, funding and payment block of --supply. The
                                        record holds the salt and the envelope: keep it; the reveal needs both.
                                        A model's answer and supply file come from scripts/model-answer.js
-                                       --envelope-out writes the envelope alone, to give to the demander
+                                       --envelope-out writes the envelope alone, to give to the demander.
+                                       --task is the tender's task document (or the demander's record holding
+                                       it), checked against the task hash the tender binds; the envelope names
+                                       its request id
   pouw inference reveal --from <commit record> --published-set <file>
                                        the worker, after the commit deadline: open the commitment with the
                                        membership proof and the envelope's hash; the set must be the one the
