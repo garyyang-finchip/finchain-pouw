@@ -1,0 +1,233 @@
+{
+  "schema": "finchain-pouw.envelope/2",
+  "domain": {
+    "chainId": "85422",
+    "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+    "profile": "g1.inference",
+    "profileVersion": 1,
+    "evaluator": {
+      "name": "g1.inference-evaluator",
+      "version": "1"
+    },
+    "measurementRule": {
+      "schema": "finchain-pouw.measurement-rule/1",
+      "version": 1,
+      "sha256": "f91acc2bb003c2c3a4bdb6c913b6283032adfbf02d91bd193df98a95d0b339c4"
+    },
+    "canonicalization": {
+      "text": "text/1",
+      "result": "result/1",
+      "task": "task/1"
+    }
+  },
+  "work": {
+    "requestId": "0xbdc1d046cb82d93b308fa47dbe0da0cf6fbaa811db0afab9fcca3f4997aaf14a",
+    "workId": "0x7ea93ef328e372c84deca99a30ad7e30925acab0c57abbbdccbe474f9fda1def",
+    "contentKey": "0x85a6ef8112a642d0b8fd0aec8486a2637ae491d71707caeca90e47f29726b292",
+    "tender": {
+      "contract": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908",
+      "tokenId": "18",
+      "submissionId": "1"
+    },
+    "parentWork": null,
+    "role": "intelligence-producer",
+    "worker": "0xFEbC4D57E832daBF94bc7F11bd7242F69BCA4428",
+    "demander": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+    "operators": {
+      "worker": 4,
+      "demander": 3
+    }
+  },
+  "specification": {
+    "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+    "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+    "taskDescription": {
+      "taskClass": "structured-extraction/1",
+      "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+      "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+      "document": "0x91ab3ff4ed89fdbff0dc133ef46c37b58ab7fa429758e6defcd7d4b1f9561c9e"
+    },
+    "model": {
+      "requested": "MiniMax-M3.1-Flash",
+      "reported": "MiniMax-M3.1-Flash"
+    },
+    "tokenizer": null,
+    "template": null,
+    "serving": {
+      "kind": "chat-completions",
+      "endpointHost": "api.minimax.io",
+      "latencyMs": 4250
+    },
+    "inputSerialization": {
+      "template": "default/1",
+      "hash": "0x5e92e26d44a6b248300aaab11bd78e39c253d867f97098366939bd9386931dc9"
+    },
+    "limits": {
+      "inputLimit": 8000,
+      "outputLimit": 1000,
+      "outputLimitBytes": 4096
+    }
+  },
+  "supply": {
+    "form": "external-service",
+    "provider": {
+      "class": "hosted-model-service",
+      "name": "minimax",
+      "endpointHost": "api.minimax.io"
+    },
+    "facts": [
+      {
+        "what": "the model requested: MiniMax-M3.1-Flash",
+        "status": "declared"
+      },
+      {
+        "what": "the model the provider's reply names: MiniMax-M3.1-Flash",
+        "status": "provider-attested"
+      },
+      {
+        "what": "the provider's finish reason: stop",
+        "status": "provider-attested"
+      }
+    ]
+  },
+  "usage": {
+    "rule": {
+      "schema": "finchain-pouw.measurement-rule/1",
+      "version": 1
+    },
+    "input_tokens": {
+      "count": 783,
+      "counter": {
+        "name": "stand-in",
+        "revision": "0",
+        "standIn": true
+      },
+      "origin": "stand-in"
+    },
+    "cached_input_tokens": {
+      "count": 0,
+      "counter": null,
+      "origin": "provider-report",
+      "by": "minimax"
+    },
+    "generated_tokens": {
+      "count": 192,
+      "counter": null,
+      "origin": "provider-report",
+      "by": "minimax"
+    },
+    "canonical_delivery_tokens": {
+      "count": 51,
+      "counter": {
+        "name": "stand-in",
+        "revision": "0",
+        "standIn": true
+      },
+      "origin": "stand-in"
+    },
+    "reading": [
+      "input_tokens and canonical_delivery_tokens are counts of public content with the counter named, and can be counted again. cached_input_tokens is included in input_tokens, never added to it. generated_tokens is the provider's or the operator's report of raw generation, reasoning included.",
+      "canonical_delivery_tokens is a standardized length of what was delivered, not a part of the tokens generated: no relation between the two is stated.",
+      "a stand-in: not a model's tokenizer, and no count it gives is a count of any model's tokens"
+    ]
+  },
+  "delivery": {
+    "deliveredText": "{\"title\":\"INVOICE\",\"issuer\":\"Pelican Ridge Trading Co\",\"date\":\"2026-11-12\",\"amount\":36467.19,\"currency\":\"CNY\",\"reference\":\"PRT-2026-6688\",\"parties\":[\"Pelican Ridge Trading Co\",\"Falconbridge Hospitality\"]}\n",
+    "deliveredHash": "0xa8ddf35e2e0ba94899083e9b9eee4764ecf34773d54841d3a4d5bfa814e0b1e0",
+    "canonicalText": "{\"amount\":36467.19,\"currency\":\"CNY\",\"date\":\"2026-11-12\",\"issuer\":\"Pelican Ridge Trading Co\",\"parties\":[\"Pelican Ridge Trading Co\",\"Falconbridge Hospitality\"],\"reference\":\"PRT-2026-6688\",\"title\":\"INVOICE\"}",
+    "canonicalHash": "0xdbf77e64e584753c085e58ef14b57a9650e2b807334883e3d80e8efac48375d5",
+    "outcome": "completed",
+    "requestedAt": "2026-12-02T14:56:03.934Z",
+    "deliveredAt": "2026-12-02T14:56:06.471Z"
+  },
+  "verification": {
+    "evaluator": {
+      "name": "g1.inference-evaluator",
+      "version": "1"
+    },
+    "checks": {
+      "C1": {
+        "ok": true,
+        "detail": "one object, valid against the schema, 204 bytes canonical"
+      },
+      "C2": {
+        "ok": true,
+        "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+      },
+      "C3": null
+    },
+    "verdict": "accepted-pending-reference",
+    "reason": null,
+    "evidence": [
+      {
+        "proposition": "metering",
+        "claim": "input_tokens and canonical_delivery_tokens",
+        "class": "independently-evaluated",
+        "mechanism": "the public counter stand-in@0 on the public content",
+        "doesNotShow": "anything about the tokens that were generated"
+      },
+      {
+        "proposition": "metering",
+        "claim": "generated_tokens and cached_input_tokens",
+        "class": "provider-attested-or-declared",
+        "mechanism": "the provider's or the operator's report",
+        "doesNotShow": "that the named model ran; that the worker operates hardware"
+      },
+      {
+        "proposition": "quality",
+        "claim": "the delivery passed the published checks",
+        "class": "independently-evaluated",
+        "mechanism": "g1.inference-evaluator@1 on the content",
+        "doesNotShow": "correctness beyond the checks; for a fixture, that the reference is right"
+      },
+      {
+        "proposition": "execution",
+        "claim": "the named model produced the output",
+        "class": "declared",
+        "mechanism": "the worker's statement",
+        "doesNotShow": "execution: the first increment has no execution evidence"
+      },
+      {
+        "proposition": "origin",
+        "claim": "demand",
+        "class": "none",
+        "mechanism": "the procurement is controlled and labelled",
+        "doesNotShow": "that anyone needed the result"
+      }
+    ],
+    "settlementPath": "commit-reveal-verifier",
+    "dispute": null
+  },
+  "funding": {
+    "modelServiceFundedBy": "the worker's own API account",
+    "route": "the worker's account with the provider",
+    "purchaseRef": null
+  },
+  "payment": {
+    "bounty": {
+      "asset": "native",
+      "amount": "2000000000000000",
+      "payer": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "recipient": "0xFEbC4D57E832daBF94bc7F11bd7242F69BCA4428",
+      "state": "unpaid"
+    },
+    "modelCost": null,
+    "gas": null
+  },
+  "availability": {
+    "encoding": "utf-8",
+    "access": "public",
+    "kept": {
+      "where": "the worker's records",
+      "until": "unspecified"
+    },
+    "workerSignature": null,
+    "missing": []
+  },
+  "statements": [
+    "A controlled fixture demonstrates the procedure; it is not evidence of external demand.",
+    "A payment on a test network is a test payment and never income.",
+    "The public counter is a stand-in: no count it gives is a count of any model's tokens."
+  ],
+  "envelopeHash": "0x340fa33adeb6c104f48bbc09791d661f96d733e62f7630d85afd4f64a445e08f"
+}

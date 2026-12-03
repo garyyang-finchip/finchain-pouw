@@ -1,0 +1,94 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-12-02T11:38:24.939Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.4"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-demand",
+  "tokenId": "15",
+  "demander": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+  "fixtureId": "acc-003",
+  "contentKey": "0xf05b66d1f3abd2ad6bdf2a9d5762f9a2b39729e64e1224ad2a42a2fa99448486",
+  "requestId": "0x3a6cc2e7940ea1de866a6c48c278c990bf092bd413059c7c8b4023763bb3381f",
+  "requestSalt": "0x835be4b048bba6bad9dcbc55805cb54d7e3263bbef7bb6f4ff34dd16e1bcab3c",
+  "taskDocument": {
+    "schema": "finchain-pouw.task-document/1",
+    "profile": "g1.inference",
+    "profileVersion": 1,
+    "specification": {
+      "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+      "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14"
+    },
+    "taskDescription": {
+      "taskClass": "structured-extraction/1",
+      "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+      "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+      "document": "0x3a31b077cc90bd9b18ca5d921188fb7e068ba570bcef947427755bff7db50bac"
+    },
+    "contentKey": "0xf05b66d1f3abd2ad6bdf2a9d5762f9a2b39729e64e1224ad2a42a2fa99448486",
+    "requestId": "0x3a6cc2e7940ea1de866a6c48c278c990bf092bd413059c7c8b4023763bb3381f",
+    "fixture": {
+      "set": "finchain-sepolia-i2 acceptance set",
+      "root": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6",
+      "id": "acc-003"
+    }
+  },
+  "taskHash": "0x980b55da24e85948f2fc805ae017bca5a2b4feb9618a38cef1aa382ce518ebaf",
+  "unitSetRoot": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6",
+  "commitDeadline": "1796212398",
+  "revealDeadline": "1796213298",
+  "judgmentWindow": 5400,
+  "bounty": "2000000000000000",
+  "completions": 1,
+  "escrow": "2000000000000000",
+  "transactions": [
+    {
+      "step": "mint",
+      "txHash": "0x5aa174a8cd84f86f1bd8cfb5ee6f0ad771736959e7e97daba35ef90e46e42399",
+      "block": 898414,
+      "gasUsed": "612718",
+      "status": 1
+    },
+    {
+      "step": "configure",
+      "txHash": "0x142d934964eedbd274da50cb75bdb477edfde1f733863bd4ab1bdde4816a63b9",
+      "block": 898415,
+      "gasUsed": "118965",
+      "status": 1
+    },
+    {
+      "step": "fund",
+      "txHash": "0xff48bae181b7956e432b4d907bb139ff0caf46f15ccbf61dd9eea59c90c15a3b",
+      "block": 898416,
+      "gasUsed": "114557",
+      "status": 1
+    }
+  ],
+  "set": {
+    "name": "finchain-sepolia-i2 acceptance set",
+    "sha256": "3e84b919cea7e145d5fd89855b5c4bdfcabe9254c17df5e4d3e084aff1952b20",
+    "root": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6"
+  },
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "a08e72a72e5c82497bd1bc1221355b483934da5d966e2ff0f183950340d3ca37",
+  "reportHash": "1f96e39fedb0aff90d7f4f008234552d02d3576ff6afa1861cb424d338a55638"
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "finchain-pouw.supply/1",
+  "supply": {
+    "form": "external-service",
+    "provider": {
+      "class": "hosted-model-service",
+      "name": "minimax",
+      "endpointHost": "api.minimax.io"
+    },
+    "facts": [
+      {
+        "what": "the model requested: MiniMax-M3.1-Flash",
+        "status": "declared"
+      },
+      {
+        "what": "the model the provider's reply names: MiniMax-M3.1-Flash",
+        "status": "provider-attested"
+      },
+      {
+        "what": "the provider's finish reason: stop",
+        "status": "provider-attested"
+      }
+    ]
+  },
+  "model": {
+    "requested": "MiniMax-M3.1-Flash",
+    "reported": "MiniMax-M3.1-Flash"
+  },
+  "serving": {
+    "kind": "chat-completions",
+    "endpointHost": "api.minimax.io",
+    "latencyMs": 1742
+  },
+  "generatedTokens": {
+    "count": 209,
+    "counter": null,
+    "origin": "provider-report",
+    "by": "minimax"
+  },
+  "cachedInputTokens": {
+    "count": 0,
+    "counter": null,
+    "origin": "provider-report",
+    "by": "minimax"
+  },
+  "reportedInputTokens": {
+    "count": 947,
+    "counter": null,
+    "origin": "provider-report",
+    "by": "minimax"
+  },
+  "funding": {
+    "modelServiceFundedBy": "the worker's own API account",
+    "route": "the worker's account with the provider"
+  },
+  "availability": {
+    "access": "public",
+    "kept": {
+      "where": "the worker's records",
+      "until": "unspecified"
+    }
+  },
+  "cost": null
+}

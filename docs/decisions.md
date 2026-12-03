@@ -3060,3 +3060,27 @@ current epoch and when it ends, the profiles in force, every epoch since genesis
 receipts, GMU measured and subsidized, budget in test points and whether it is sealed, and, from
 a round's record, its tenders. Neither holds a key or sends anything. The rehearsal runs both
 (part 5c); 92 checks.
+
+## 37. Round I2 (release 0.3.7)
+
+Round I2 (`inference-operation.md` 10, 11) ran on E05 on 2026-12-02; its records are in
+`evidence/i2/`, each the host's file byte for byte. The facts:
+
+| Step | Fact |
+| --- | --- |
+| Version 2, 10:39Z | registered on round I1's module from epoch 40 with the five-fixture set's root (blocks 896643 to 896645); verify in epoch 39 shows version 1 still in force, and at a finalized block of epoch 45 every check passes |
+| The provider on E05 | the owner's configuration of E06 (`minimax`, `MiniMax-M3.1-Flash`, the key from `MINIMAX_API_KEY`); the development set six of six accepted |
+| First attempt, epoch 40 | tenders 13 to 17 answered by the model and committed, never revealed (35.1); escrow recovered at 14:54Z with round I1's tender 11 |
+| Second attempt, epoch 41 | `scripts/inference-round.js` from 14:55:52Z to 15:27:15Z: tenders 18 to 22 answered by the model, committed, revealed, all five settled by the reference, receipts 8 to 12 (8 eligible, 9 to 12 under the pair cap), each envelope naming its demand's request id and stating only the counter as a stand-in |
+| Seal and audits | epoch 41 sealed in block 916777; audited at finalized block 926220 with the version's manifest and with the R2b manifest: each `ok`, agreeing, complete, each path re-decided, the same result hash |
+
+This is the profile's first round in which a model produced the answers that the reference
+settled: each of the five answers, canonical, is byte for byte its reference. The executor records
+that the conditions of the acceptance table (`inference-operation.md` 10) are met by these records
+(`evidence/i2/README.md` 4). The acceptance of the round is the advisor's and the owner's: advisor
+review and owner adoption pending (A66).
+
+Release 0.3.7 adds the records and their index, and the manifest of version 2 as
+`deployments/finchain-sepolia-i2.json`. No code changed; the last rehearsal is that of 0.3.6
+(`evidence/local-run-20261202T171905Z.json`), whose sources are the code of this release, the
+version field of `package.json` and its lock file aside.

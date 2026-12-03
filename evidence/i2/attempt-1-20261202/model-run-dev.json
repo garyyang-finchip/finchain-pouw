@@ -1,0 +1,228 @@
+{
+  "schema": "finchain-pouw.model-run/2",
+  "recordedAt": "2026-12-02T10:49:19.397Z",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "specification": {
+    "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+    "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14"
+  },
+  "set": {
+    "name": "g1.inference/1 development fixtures",
+    "kind": "development",
+    "root": "0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08",
+    "fixtures": 6
+  },
+  "runs": [
+    {
+      "provider": {
+        "name": "minimax",
+        "kind": "chat-completions",
+        "model": "MiniMax-M3.1-Flash",
+        "endpointHost": "api.minimax.io",
+        "price": null
+      },
+      "standIn": false,
+      "accepted": 6,
+      "of": 6,
+      "deliveries": [
+        {
+          "fixture": "dev-001",
+          "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+          "error": null,
+          "verdict": "accepted",
+          "reason": null,
+          "checks": {
+            "C1": {
+              "ok": true,
+              "detail": "one object, valid against the schema, 194 bytes canonical"
+            },
+            "C2": {
+              "ok": true,
+              "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+            },
+            "C3": {
+              "ok": true,
+              "detail": "equals the reference field by field after normalization"
+            }
+          },
+          "usage": {
+            "inputTokens": 951,
+            "outputTokens": 263,
+            "cachedInputTokens": 128,
+            "origin": "reported by minimax"
+          },
+          "finishReason": "stop",
+          "delivered": "{\"title\":\"INVOICE\",\"issuer\":\"Northwind Traders Pte Ltd\",\"date\":\"2026-03-14\",\"amount\":1250.00,\"currency\":\"SGD\",\"reference\":\"NW-2026-0417\",\"parties\":[\"Northwind Traders Pte Ltd\",\"Contoso Logistics\"]}",
+          "latencyMs": 7489,
+          "cost": null,
+          "model": "MiniMax-M3.1-Flash"
+        },
+        {
+          "fixture": "dev-002",
+          "contentKey": "0x3594609a76bee3ba33cb0d58409aaa062c744566d5393ddc4386cd2f61b9d994",
+          "error": null,
+          "verdict": "accepted",
+          "reason": null,
+          "checks": {
+            "C1": {
+              "ok": true,
+              "detail": "one object, valid against the schema, 164 bytes canonical"
+            },
+            "C2": {
+              "ok": true,
+              "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+            },
+            "C3": {
+              "ok": true,
+              "detail": "equals the reference field by field after normalization"
+            }
+          },
+          "usage": {
+            "inputTokens": 924,
+            "outputTokens": 139,
+            "cachedInputTokens": 197,
+            "origin": "reported by minimax"
+          },
+          "finishReason": "stop",
+          "delivered": "{\"title\":\"Receipt of payment\",\"issuer\":\"Blue Harbour Cafe\",\"date\":\"2026-01-03\",\"amount\":14.50,\"currency\":\"EUR\",\"reference\":\"R-88213\",\"parties\":[\"Blue Harbour Cafe\"]}",
+          "latencyMs": 1083,
+          "cost": null,
+          "model": "MiniMax-M3.1-Flash"
+        },
+        {
+          "fixture": "dev-003",
+          "contentKey": "0x85510056d04f477b773b0dc9c00493e9fae0d99c8998370ee648d484e5074977",
+          "error": null,
+          "verdict": "accepted",
+          "reason": null,
+          "checks": {
+            "C1": {
+              "ok": true,
+              "detail": "one object, valid against the schema, 197 bytes canonical"
+            },
+            "C2": {
+              "ok": true,
+              "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+            },
+            "C3": {
+              "ok": true,
+              "detail": "equals the reference field by field after normalization"
+            }
+          },
+          "usage": {
+            "inputTokens": 942,
+            "outputTokens": 307,
+            "cachedInputTokens": 128,
+            "origin": "reported by minimax"
+          },
+          "finishReason": "stop",
+          "delivered": "{\"title\":\"MEMORANDUM OF UNDERSTANDING\",\"issuer\":null,\"date\":\"2025-11-30\",\"amount\":null,\"currency\":null,\"reference\":\"MOU/KF/07\",\"parties\":[\"Alder Research Institute\",\"Municipality of Kettle Falls\"]}",
+          "latencyMs": 3737,
+          "cost": null,
+          "model": "MiniMax-M3.1-Flash"
+        },
+        {
+          "fixture": "dev-004",
+          "contentKey": "0xa467996e75517b99d39d49985d717c8f1f54bdb86146f73051500080b134d796",
+          "error": null,
+          "verdict": "accepted",
+          "reason": null,
+          "checks": {
+            "C1": {
+              "ok": true,
+              "detail": "one object, valid against the schema, 190 bytes canonical"
+            },
+            "C2": {
+              "ok": true,
+              "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+            },
+            "C3": {
+              "ok": true,
+              "detail": "equals the reference field by field after normalization"
+            }
+          },
+          "usage": {
+            "inputTokens": 933,
+            "outputTokens": 194,
+            "cachedInputTokens": 198,
+            "origin": "reported by minimax"
+          },
+          "finishReason": "stop",
+          "delivered": "{\"title\":\"Purchase Order\",\"issuer\":\"Hikari Components KK\",\"date\":\"2026-02-28\",\"amount\":96000,\"currency\":\"JPY\",\"reference\":\"7731-A\",\"parties\":[\"Hikari Components KK\",\"Meridian Robotics Ltd\"]}",
+          "latencyMs": 1396,
+          "cost": null,
+          "model": "MiniMax-M3.1-Flash"
+        },
+        {
+          "fixture": "dev-005",
+          "contentKey": "0xa8730275a42023141a822cb7df65f1a0f986c4d4766f543c765df4d48aff8106",
+          "error": null,
+          "verdict": "accepted",
+          "reason": null,
+          "checks": {
+            "C1": {
+              "ok": true,
+              "detail": "one object, valid against the schema, 221 bytes canonical"
+            },
+            "C2": {
+              "ok": true,
+              "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+            },
+            "C3": {
+              "ok": true,
+              "detail": "equals the reference field by field after normalization"
+            }
+          },
+          "usage": {
+            "inputTokens": 939,
+            "outputTokens": 252,
+            "cachedInputTokens": 197,
+            "origin": "reported by minimax"
+          },
+          "finishReason": "stop",
+          "delivered": "{\"title\":\"Notice of Assessment\",\"issuer\":\"Tax Office of the Canton of Vale\",\"date\":\"2026-04-02\",\"amount\":3480.25,\"currency\":\"GBP\",\"reference\":\"2025/44/9912\",\"parties\":[\"Tax Office of the Canton of Vale\",\"Mira Ostrowski\"]}",
+          "latencyMs": 1627,
+          "cost": null,
+          "model": "MiniMax-M3.1-Flash"
+        },
+        {
+          "fixture": "dev-006",
+          "contentKey": "0xac3b542c743801fc03a1d48c8ae36945a984a24ee38c45628564fe29786421cb",
+          "error": null,
+          "verdict": "accepted",
+          "reason": null,
+          "checks": {
+            "C1": {
+              "ok": true,
+              "detail": "one object, valid against the schema, 195 bytes canonical"
+            },
+            "C2": {
+              "ok": true,
+              "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+            },
+            "C3": {
+              "ok": true,
+              "detail": "equals the reference field by field after normalization"
+            }
+          },
+          "usage": {
+            "inputTokens": 934,
+            "outputTokens": 233,
+            "cachedInputTokens": 0,
+            "origin": "reported by minimax"
+          },
+          "finishReason": "stop",
+          "delivered": "{\"title\":\"Quotation\",\"issuer\":\"Granite Peak Surveying\",\"date\":\"2026-05-12\",\"amount\":2100.0,\"currency\":\"USD\",\"reference\":\"Q-2026-015\",\"parties\":[\"Granite Peak Surveying\",\"Olive Street Cooperative\"]}",
+          "latencyMs": 2144,
+          "cost": null,
+          "model": "MiniMax-M3.1-Flash"
+        }
+      ]
+    }
+  ],
+  "reading": [
+    "Verdicts are the published checks C1 to C3 against each fixture's reference. Usage is as each provider reported it; tokenizers differ, so counts are not comparable across providers. Cost is at the price each configuration states, not an invoice.",
+    "No ranking is drawn. A stand-in's run shows the path and nothing a model did."
+  ]
+}

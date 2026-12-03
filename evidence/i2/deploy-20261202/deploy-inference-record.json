@@ -1,0 +1,75 @@
+{
+  "schema": "finchain-pouw.deploy-inference/1",
+  "recordedAt": "2026-12-02T10:39:22.963Z",
+  "rpc": "https://rpc.finchain.one",
+  "plan": {
+    "deployment": "finchain-sepolia-r2b",
+    "chainId": 85422,
+    "steward": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+    "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+    "policy": "0x4706599ee07452A4d102139411dA5796D6D8940f",
+    "taskToken": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908",
+    "profile": {
+      "name": "g1.inference",
+      "version": "next",
+      "activeFromEpoch": 40,
+      "baseGmu": 50,
+      "cap": 500,
+      "unitSetRoot": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6",
+      "issuerSetRoot": "0xa4ad3314a1092b5c7911ca628d444e7ffd4e904860c7d0e1da0f8646e8f04507",
+      "issuers": [
+        "0x84dD36abf7C8bDC0D43f05986522205A479dE58f"
+      ]
+    },
+    "set": {
+      "name": "finchain-sepolia-i2 acceptance set",
+      "sha256": "3e84b919cea7e145d5fd89855b5c4bdfcabe9254c17df5e4d3e084aff1952b20",
+      "fixtures": 5,
+      "retired": 0
+    },
+    "admit": [],
+    "fund": [
+      {
+        "name": "inf-demander",
+        "address": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "eth": "0.012"
+      },
+      {
+        "name": "inf-worker",
+        "address": "0xFEbC4D57E832daBF94bc7F11bd7242F69BCA4428",
+        "eth": "0.001"
+      }
+    ],
+    "transactions": 3,
+    "nextEpoch": 40,
+    "module": "0x5C11bEF622205716423a3A436f15283405404Db0",
+    "replaces": {
+      "version": 1,
+      "unitSetRoot": "0x041bb022baeef95d5c3ab793ecd9ddaa511d6a5fd917383818e955ea6cf97176"
+    }
+  },
+  "deployed": {},
+  "registered": {
+    "key": "0x3c7a5d1958e0ddbc0606898f1aa350da65b78d9bbe1beb4e56009ac48b4f1655",
+    "id": "0x9a414ac9245a1ce1f31c2e525e176a1be6fa951590f4932cd10c718d968dbf0c",
+    "pool": "1",
+    "version": "2",
+    "module": "0x5C11bEF622205716423a3A436f15283405404Db0",
+    "baseGmu": "50",
+    "maxGmuPerWorkerPerEpoch": "500",
+    "jobsPerEpoch": "0",
+    "activeFromEpoch": "40",
+    "retiredFromEpoch": "18446744073709551615",
+    "role": "1",
+    "countsUnits": true,
+    "unitSetRoot": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6",
+    "issuerSetRoot": "0xa4ad3314a1092b5c7911ca628d444e7ffd4e904860c7d0e1da0f8646e8f04507",
+    "name": "g1.inference"
+  },
+  "readBackAgrees": true,
+  "manifest": "manifest.json",
+  "publishedSet": {
+    "file": "published-set.json",
+    "sha256": "5cfc5953de8c384eda1590e07088ebde90708448d0f02f33e6ef1b8e07a7c44a"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-12-02T15:27:12.180Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.5"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-decide",
+  "tokenId": "22",
+  "submissionId": "1",
+  "outcome": "settled",
+  "referenceHash": "0x1c7d35a843a870c856c08f4e308dd65d61dc087578af1bd7599f5beeacda8029",
+  "transaction": {
+    "step": "settle",
+    "txHash": "0xdad11bf343c60a256d985262a2b19a9b68bbb380fd057cf140b6c30594314c88",
+    "block": 905280,
+    "gasUsed": "202013",
+    "status": 1
+  },
+  "fixtureId": "acc-005",
+  "transactions": [
+    {
+      "step": "settle",
+      "txHash": "0xdad11bf343c60a256d985262a2b19a9b68bbb380fd057cf140b6c30594314c88",
+      "block": 905280,
+      "gasUsed": "202013",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "9b77d8908df7fde27e7395c1ff79c61c967d84bbe6320512e1a64264f6de72f0",
+  "reportHash": "81a388a2b9bb33d38dcf70856e6dfd59d0be6e2dec9a98399021095b9207375c"
+}

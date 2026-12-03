@@ -1,0 +1,61 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "endpointHost": "rpc.finchain.one",
+  "recordedAt": "2026-12-02T14:54:42.706Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.5"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-recover",
+  "tokenId": "13",
+  "escrowBefore": "2000000000000000",
+  "released": [
+    "1"
+  ],
+  "cancelled": true,
+  "reclaimed": "2000000000000000",
+  "transactions": [
+    {
+      "step": "release 1",
+      "txHash": "0xc3ba0ed21b1db16f52ec202a6910ac5b470c40f61aec60dc63237f415a870d5e",
+      "block": 904303,
+      "gasUsed": "38315",
+      "status": 1
+    },
+    {
+      "step": "cancel",
+      "txHash": "0x66b8e5462d0aeba35f84117b2fe13bc6c909c1364d588cf24a32dcf39d2678b8",
+      "block": 904304,
+      "gasUsed": "49963",
+      "status": 1
+    },
+    {
+      "step": "reclaim",
+      "txHash": "0x2e8230d05fc3b699d15c416e98cdf07642c26d42195f3abcda0a6a93a8ee4e24",
+      "block": 904305,
+      "gasUsed": "119490",
+      "status": 1
+    }
+  ],
+  "escrowAfter": "0",
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "87c94a721f22928702fdf5d17e8df3f8c246b1a7f6b26b14b887bf182b10efe4",
+  "reportHash": "2d78e26b20094a36e71c7b389589845cbc3c6825b487058afe954946683cf117"
+}

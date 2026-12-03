@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.6 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.7 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -25,8 +25,10 @@ with a stand-in on a development network (`docs/decisions.md` 28 to 31). Under t
 package of round I1 (`docs/inference-operation.md`) the profile was deployed beside the R2b
 deployment on Finchain Sepolia on 2026-12-01 and worked on 2026-12-02 with the stand-in: two
 deliveries settled by the reference and confirmed as whole task units, one refused on the record,
-epoch 38 sealed and audited, a MATCH (`evidence/i1/`, `docs/decisions.md` 34); advisor review and
-owner adoption pending. No model has delivered on a public chain.**
+epoch 38 sealed and audited, a MATCH (`evidence/i1/`, `docs/decisions.md` 34). In round I2 a
+hosted model answered: on 2026-12-02 five tenders answered by MiniMax-M3.1-Flash were all settled
+by the reference and confirmed as whole task units, and epoch 41 audited, a MATCH (`evidence/i2/`,
+`docs/decisions.md` 37). For both rounds advisor review and owner adoption are pending.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -166,6 +168,10 @@ Release 0.3.6 (2026-12-03) adds two read-only views for showing the work: `scrip
 prints each block of one or more chains as it is made, with the safe and finalized heads behind
 it, and `scripts/pouw-live.js` prints where a PoUW deployment stands - the profiles in force and
 every epoch's receipts, GMU and seal - with the last round's tenders. The rehearsal 92 checks.
+
+Release 0.3.7 (2026-12-03) adds the records of round I2 (`evidence/i2/`, the manifest of version 2
+as `deployments/finchain-sepolia-i2.json`): the first round in which a model's answers, five of
+five, were settled by the reference and confirmed (`docs/decisions.md` 37). No code changed.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -590,6 +596,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |
 | `evidence/README.md` | The records kept in this repository and what each is |
+| `evidence/i2/README.md` | The records of round I2 on Finchain Sepolia, and their index: version 2 of the profile, the first attempt and its recovery, the round in one process answered by a hosted model, the receipts, the audits of epoch 41, the acceptance table against the records |
 | `evidence/i1/README.md` | The records of round I1 on Finchain Sepolia, and their index: the preflight, the deployment of the profile, the three tenders in order, the receipts, the audits of epoch 38, the acceptance table against the records |
 | `evidence/r2a/README.md` | The records of round R2a on Finchain Sepolia, and their index: the two deployments, the round in order, the receipts, the figures expected and found, what each audit read and at which block, the hosted runs, the conditions of acceptance against their evidence, every file's checksum |
 

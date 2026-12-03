@@ -1,0 +1,45 @@
+{
+  "schema": "finchain-pouw.fixture-set/1",
+  "name": "finchain-sepolia-i2 acceptance set",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "taskClass": "structured-extraction/1",
+  "kind": "acceptance",
+  "published": true,
+  "root": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6",
+  "reading": [
+    "The committed form of an acceptance set: each fixture with its document, its content key and the commitment to its reference; the references and their salts are revealed on chain after the reveals, one by one, as the tenders settle."
+  ],
+  "fixtures": [
+    {
+      "id": "acc-001",
+      "document": "INVOICE\n\nPelican Ridge Trading Co\nInvoice No. PRT-2026-6688\nDate: 12 November 2026\n\nBill to: Falconbridge Hospitality\n\nDescription                     Amount\nData annotation, batch 7        CNY 36,467.19\n\nTotal due: CNY 36,467.19\nPayable within 60 days.",
+      "contentKey": "0x85a6ef8112a642d0b8fd0aec8486a2637ae491d71707caeca90e47f29726b292",
+      "referenceCommitment": "0xf26afea186d6a65dde7c66b42fdfaf698e57213ff9482925ca400b0cdaa1480b"
+    },
+    {
+      "id": "acc-002",
+      "document": "TAX INVOICE\n\nMeridian Freight Ltd\nInvoice No. MFL-2026-2871\nDate: 21 April 2026\n\nBill to: Falconbridge Hospitality\n\nDescription                     Amount\nAnnual software licence         CNY 45,987.76\n\nTotal due: CNY 45,987.76\nPayable within 14 days.",
+      "contentKey": "0xe83fce00e088c18bc567e0925c4e7f6d537332c1a2cc099a0f6c250742dfaf27",
+      "referenceCommitment": "0x47dd407e8fb7ceee991eece8b1cb7b4eacb20e1c17ede32943168cc91b8533a6"
+    },
+    {
+      "id": "acc-003",
+      "document": "TAX INVOICE\n\nHarbourline Supplies Pte Ltd\nInvoice No. HSP-2026-3686\nDate: 25 June 2026\n\nBill to: Ironbark Construction\n\nDescription                     Amount\nWarehouse storage, October      SGD 202.96\n\nTotal due: SGD 202.96\nPayable within 30 days.",
+      "contentKey": "0xf05b66d1f3abd2ad6bdf2a9d5762f9a2b39729e64e1224ad2a42a2fa99448486",
+      "referenceCommitment": "0x0e5ddf6a421e0e9d3e26d81ff106fabca25766166e955129947ba62027a72716"
+    },
+    {
+      "id": "acc-004",
+      "document": "INVOICE\n\nCorvid Data Services Ltd\nInvoice No. CDS-2026-9357\nDate: 5 March 2026\n\nBill to: Northgate Clinics\n\nDescription                     Amount\nMaintenance contract            GBP 21,960.62\n\nTotal due: GBP 21,960.62\nPayable within 45 days.",
+      "contentKey": "0xcda28fb5fd2bf579ceda450c6035ae6d87331289db59ee8589a31d38b83a15ec",
+      "referenceCommitment": "0xcf1a590fec183b5709627e49f3857545e874b35fa406aed008263f1c0320318b"
+    },
+    {
+      "id": "acc-005",
+      "document": "CREDIT NOTE\n\nPelican Ridge Trading Co\nCredit Note No. PRT-2026-1218\nDate: 20 August 2026\n\nBill to: Seabright Media\n\nDescription                     Amount\nAnnual software licence         JPY 686,377\n\nTotal due: JPY 686,377\nPayable within 30 days.",
+      "contentKey": "0x0dda44562006e6a8354c3790ff612e436498bd985d5b31903b0da8c699b28997",
+      "referenceCommitment": "0x5b9b15b2801441b4781e47f5b1361dbf3ef7a4beeba0756df895e9d0a8a3eb13"
+    }
+  ]
+}
