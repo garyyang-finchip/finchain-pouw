@@ -210,6 +210,8 @@ also worked with the client's commands. Its checks, all of which must hold for t
 | the envelope's statements (release 0.3.5, parts 5, 5b and 5c): a model's delivery counted by the stand-in counter says the counter is a stand-in and never that no model produced the output; a stand-in's delivery says both | L74 |
 | recovery (release 0.3.5, part 5c): `pouw inference recover` refuses, with nothing sent, a tender whose delivery can still be decided; after the judgment window releases it, cancels the tender and reclaims the escrow; nothing to recover a second time or on a settled tender; a refused tender's escrow reclaimed by its update authority, refused to another key | L89 |
 | the views (release 0.3.6, part 5c): `scripts/pouw-live.js` reads the current epoch, the profiles in force, every epoch's receipts, GMU and seal and the last round's tenders; `scripts/chain-watch.js` prints the latest block with its safe and finalized heads; both read-only | L96 |
+| the ERC-8414 contract and the deployment pointed at it (release 0.3.8, part 6): `scripts/deploy-task-token.js` plans with nothing sent, deploys from `build/erc8414` in one transaction and reads back the build's code, the name, the symbol and the start of the history; a second run into the same directory refused; `scripts/deploy-v2.js --task-token` takes the record's contract into the manifest with its code hash, and is refused with nothing sent when the configuration names a contract too, when the record is of another chain, and with no contract at all | L103 |
+| mainnet phase 1 on the development network (release 0.3.8, part 6): the mainnet configuration with the network's id and endpoint, no cell guard, the two keys under operators 3 and 4; the profile registered from epoch 0 before the genesis; `pouw verify` once epoch 0 has begun; the round runner's five tenders at 0.0001 settled and confirmed; the audit of epoch 0 complete, one receipt eligible and four under the pair cap, every envelope clean; the worker's G0 job in epoch 1 and the audit of epoch 1 with its one receipt; each key's gas and largest transaction recorded | L89, L96, L101, L103 |
 
 
 ## 9. Round R2 on Finchain Sepolia
@@ -478,7 +480,7 @@ ran the 131 tests again on its own and found all 35 ids of that release in its o
 (`decisions.md` 15.2). From release 0.1.6 on the rows are run on the builds of the v2 compiler,
 solc 0.8.39, and no longer on those of solc 0.8.24.
 
-The ids L1 to L102 are those of that document. They are not row L1 of section 11 here, the
+The ids L1 to L104 are those of that document. They are not row L1 of section 11 here, the
 linked chain of evidence: where both could be meant, the document is named.
 
 | Rows of `ledger-v2.md` 14 | What they cover | Tests |
@@ -507,6 +509,8 @@ linked chain of evidence: where both could be meant, the document is named.
 | L100 | release 0.3.1: an acceptance set made for a public round - references that pass C1 to C3 against their own documents, distinct salts, outside the repository with mode 0600, never over a file (`scripts/make-acceptance-set.js`) | `erc8506` |
 | L101 | release 0.3.1: a model behind the worker through a provider configuration - a chat-completions answer read with its reported usage, a reply without usage left without a cost, the stand-in labelled, a key written in a configuration refused, a missing key and an HTTP error reported, the answer judged by C1 to C3 | `inference` |
 | L102 | release 0.3.4: the worker's envelope names the demander's request id - the task document taken at the commit only as the tender binds it, by its canonical hash and the fixture's content key (`decisions.md` 34.3) | `v2.inference` |
+| L103 | release 0.3.8: the ERC-8414 build - what the pinned copies compile to with the standard's own settings, its runtime code that of the covenant World's contract on Finchain Sepolia, deployed as built (`decisions.md` 38.2) | `erc8414.build` |
+| L104 | release 0.3.8: off a test network an envelope states that the bounty is the owner's internal transfer, and the check finds the statement missing | `inference` |
 | L63 to L66 | release 0.2.3: the read-only check of a permit, read through ethers' own provider - its estimate at the block it names, a read the endpoint could not serve apart from a refusal, every read before the last recheck; work sent only in the epoch it is meant for; the endpoint reading and the funds check, with, from release 0.2.4, an oracle that refuses the upper bound and answers `getL1Fee`: the data fee unavailable and coverage not established; a key's address alone | `v2.client` |
 | L56 to L58 | the corrections of the client in release 0.2.1: what the audit job checks before the epoch is opened and the function it does, a run that stops after sending saying what it sent, the receipt held to the computed fields; the record of a receipt found apart from what the run was given, the declared signer apart from the key that signed; the place of `--out` taken first and the journal of a run | `v2.client` |
 | L52 to L54 | the client of release 0.1.11: a cell's audit job and a tender's confirmation through a delegate under the participant's permit, everything the ledger or the adapter would refuse refused before sending; the run record and its label; the command line on a v2 manifest and on a kernel's, and the audit's exit statuses | `v2.client` |

@@ -72,7 +72,7 @@ async function main() {
   const gwei = (v) => (v === null || v === undefined ? "not given" : `${ethers.formatUnits(v, "gwei")} gwei`);
   const lines = [
     `chain ${reading.chainId}, endpoint ${record.endpointHost}, observed ${reading.observedAt}`,
-    `  latest     block ${reading.latest.number}, ${c.iso(reading.latest.timestamp)}`,
+    `  latest     block ${reading.latest.number}, ${c.iso(reading.latest.timestamp)}: ${reading.headAgeSeconds} s before the reading${reading.headAgeSeconds > 120n ? " - THE ENDPOINT IS BEHIND THE CHAIN" : ""}`,
     reading.finalized ? `  finalized  block ${reading.finalized.number}, ${c.iso(reading.finalized.timestamp)}: ${reading.finalityLagSeconds} s behind the latest`
       : "  finalized  not given by the endpoint",
     `  fee cap    ${gwei(reading.fees.feeCap)} (maxFeePerGas ${gwei(reading.fees.maxFeePerGas)}, maxPriorityFeePerGas ${gwei(reading.fees.maxPriorityFeePerGas)}, gasPrice ${gwei(reading.fees.gasPrice)})`,

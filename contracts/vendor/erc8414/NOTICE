@@ -11,10 +11,16 @@ source at that commit. SHA256SUMS lists them; test/boundaries.test.js checks the
 
 Why they are here. The G1 adapter of this repository reads an ERC-8414 contract. Its tests
 and the local run exercise it against the standard's own reference contract, unmodified,
-not against a stand-in written for the purpose. The files are test fixtures: they are not
-part of the PoUW protocol, nothing in the protocol's contracts imports them, and this
-repository does not deploy them on a public chain - on Finchain the adapter is pointed at
-the TaskToken that the covenant World already has.
+not against a stand-in written for the purpose. They are not part of the PoUW protocol, and
+nothing in the protocol's contracts imports them. On Finchain Sepolia the adapter is pointed
+at the TaskToken that the covenant World already has.
+
+On a chain that has no ERC-8414 contract - Finchain mainnet, docs/decisions.md A91 - a
+deployment deploys the build in build/erc8414, which scripts/build-erc8414.js makes from
+these files the way the standard's repository compiles them (solc 0.8.24, optimizer 1 run,
+cancun, metadata hash ipfs, the files under their paths in that repository). Its runtime
+code is byte for byte the code of the covenant World's TaskToken on Finchain Sepolia; the
+build record and test/erc8414.build.test.js hold that.
 
 To move to another commit of the standard: replace the files, update the commit above and
 SHA256SUMS, and run the tests.

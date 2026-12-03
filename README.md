@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.7 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.8 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -28,7 +28,10 @@ deliveries settled by the reference and confirmed as whole task units, one refus
 epoch 38 sealed and audited, a MATCH (`evidence/i1/`, `docs/decisions.md` 34). In round I2 a
 hosted model answered: on 2026-12-02 five tenders answered by MiniMax-M3.1-Flash were all settled
 by the reference and confirmed as whole task units, and epoch 41 audited, a MATCH (`evidence/i2/`,
-`docs/decisions.md` 37). For both rounds advisor review and owner adoption are pending.**
+`docs/decisions.md` 37). For both rounds advisor review and owner adoption are pending. Release
+0.3.8 prepares phase 1 on the Finchain mainnet (`docs/mainnet-operation.md`, A90, A91): an
+ERC-8414 contract of its own from a build whose code is the Sepolia World's, ledger v2 and the
+profile beside it, one round and a G0 job; rehearsed on a development network, not run.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -172,6 +175,16 @@ every epoch's receipts, GMU and seal - with the last round's tenders. The rehear
 Release 0.3.7 (2026-12-03) adds the records of round I2 (`evidence/i2/`, the manifest of version 2
 as `deployments/finchain-sepolia-i2.json`): the first round in which a model's answers, five of
 five, were settled by the reference and confirmed (`docs/decisions.md` 37). No code changed.
+
+Release 0.3.8 (2026-12-03) prepares phase 1 of PoUW on the Finchain mainnet
+(`docs/mainnet-operation.md`, `docs/decisions.md` 38, A91). The mainnet has no ERC-8414 contract:
+`scripts/build-erc8414.js` builds the standard's reference contract from the pinned copies the way
+its own repository does, and the runtime code comes out byte for byte that of the covenant World's
+contract on Finchain Sepolia; `scripts/deploy-task-token.js` deploys it and `deploy-v2.js
+--task-token` points a deployment at it. The mainnet configuration, an envelope statement for a
+bounty off a test network, and the endpoint's head age in the chain reading complete it. Rows L103
+and L104; 219 tests; the rehearsal's part 6 runs the package's sequence, 98 checks. Nothing is
+sent on a public chain.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -413,6 +426,8 @@ contracts/             the kernel
 build/                 the deployable contracts of the kernel as compiled: what a deployment is made from
   v2/                    the same for ledger v2, by its own compiler, with build-record.json and
                          known-bugs-check.json
+  erc8414/               release 0.3.8: the ERC-8414 reference contract as the standard's repository
+                         compiles it, its runtime code the Sepolia World's, with build-record.json
 client/                the reference client: pouw.js, lib/, abi/
   lib/canonical.js       the one byte form of a record, and its two hashes
   lib/permit.js          the three signed statements of ledger v2 as typed data
@@ -437,6 +452,11 @@ scripts/               the tooling of a deployment and a round
   deploy.js              a deployment from a configuration file and build/, with a read-back
   deploy-v2.js           a deployment of ledger v2 from a configuration file and build/v2/, with a
                          read-back; its manifest and record are created and overwrite nothing
+  build-erc8414.js       build/erc8414 from the pinned copies of the standard's contracts;
+                         --check compares it with what is committed
+  deploy-task-token.js   the ERC-8414 reference contract deployed from build/erc8414 on a chain
+                         that has none, read back against the build; deploy-v2.js --task-token
+                         takes its record
   deploy-inference.js    the g1.inference profile added beside a v2 deployment: its two contracts,
                          the version registered, the set's committed form published, a manifest
                          that extends the deployment's
@@ -459,8 +479,8 @@ scripts/               the tooling of a deployment and a round
   identity-check.js      who is who on a chain whose agents are contract accounts (read-only)
   cell-probe.js          what the cell guard would answer for each contract account, and the gas
                          of the guard and the signature check against the bounds (read-only)
-  chain-reading.js       an endpoint's finality lag, fee cap and data fee, and whether an address's
-                         funds cover a budget of gas and transactions (read-only)
+  chain-reading.js       an endpoint's head age, finality lag, fee cap and data fee, and whether an
+                         address's funds cover a budget of gas and transactions (read-only)
   local-run.js           the rehearsal of round R2 on a development network
   export-abi.js          client/abi, build/ and build/v2/ from the compilers' output
 deployments/           the manifest format; the configuration and the manifest of round R2a
@@ -587,6 +607,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/acceptance-matrix.md` | Every acceptance row with its state and its test; the rehearsal's checks; when round R2 is accepted; what the rounds prove and do not prove; the staged acceptance of the production extension, every row planned and not run |
 | `docs/r2-runbook.md` | Round R2a on Finchain Sepolia, one command at a time, with the clock and what to do when something goes wrong |
 | `docs/r2b-operation.md` | Round R2b on Finchain Sepolia: the operation package, its steps and their waits, the funds check, the expected figures and the acceptance table B1 to B8 |
+| `docs/mainnet-operation.md` | Phase 1 of PoUW on the Finchain mainnet: the ERC-8414 contract from its build, ledger v2 and the profile beside it, a round and a G0 job, two epochs audited; the endpoint, the roles, the cost, the steps and the acceptance table |
 | `docs/inference-operation.md` | Round I1 on Finchain Sepolia: the g1.inference profile beside the R2b deployment, worked for one epoch with the stand-in; roles, transactions and gas, steps, acceptance table (release 0.3.1, for the owner's ruling) |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |

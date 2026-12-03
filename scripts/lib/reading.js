@@ -42,6 +42,10 @@ async function readEndpoint(provider, { txBytes = 2000 } = {}) {
     latest: { number: latest.number, timestamp: BigInt(latest.timestamp) },
     finalized: finalized ? { number: finalized.number, timestamp: BigInt(finalized.timestamp) } : null,
     finalityLagSeconds: finalized ? BigInt(latest.timestamp) - BigInt(finalized.timestamp) : null,
+    // how old the endpoint's latest block was when it was read (0.3.8): an endpoint whose node only
+    // derives the chain from L1 serves a head that can be hours old, and a transaction sent through it
+    // is not seen there until then
+    headAgeSeconds: BigInt(Math.floor(Date.parse(observedAt) / 1000)) - BigInt(latest.timestamp),
     fees: { maxFeePerGas: fees.maxFeePerGas, maxPriorityFeePerGas: fees.maxPriorityFeePerGas, gasPrice: fees.gasPrice, feeCap },
     dataFee,
   };

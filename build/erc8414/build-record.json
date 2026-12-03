@@ -1,0 +1,79 @@
+{
+  "schema": "finchain-pouw.build-record/1",
+  "what": "The build of the ERC-8414 reference contract that a deployment on a chain without an ERC-8414 contract deploys beside ledger v2 (docs/decisions.md A91). It is the standard's own contract, unmodified, compiled the way the standard's repository compiles it; nothing of the PoUW protocol is in it, and no contract of the protocol imports it.",
+  "boundary": "contracts/vendor/erc8414",
+  "source": {
+    "repository": "https://github.com/garyyang-finchip/task-token-standard",
+    "commit": "b3da62e761b00ef0921860f353d7eed24c6c85ae",
+    "files": {
+      "contracts/TaskToken.sol": {
+        "copy": "contracts/vendor/erc8414/TaskToken.sol",
+        "sha256": "33d4376c8c5047f075df3c7d94cdbd8fa8f8c26dc3909f7490f0210d2f878e87"
+      },
+      "contracts/TaskVault.sol": {
+        "copy": "contracts/vendor/erc8414/TaskVault.sol",
+        "sha256": "ac1e11e4f9fb15c94756ca1439eaf94dd5d134d1830f311e4f5988b0f9775cce"
+      },
+      "contracts/interfaces/IOnchainTaskDocument.sol": {
+        "copy": "contracts/vendor/erc8414/interfaces/IOnchainTaskDocument.sol",
+        "sha256": "0c94caa483fb0d001362e18ae25d46e070bcd95f6026fd33383d0bed120e9ba4"
+      },
+      "contracts/interfaces/ITaskTender.sol": {
+        "copy": "contracts/vendor/erc8414/interfaces/ITaskTender.sol",
+        "sha256": "8d1d7d3eaa43486531139cbec63ac885e57a4b01d6c5e59383dae861f62aa72d"
+      },
+      "contracts/interfaces/ITaskToken.sol": {
+        "copy": "contracts/vendor/erc8414/interfaces/ITaskToken.sol",
+        "sha256": "6de3c29eff09dfe102e164e166a878b67661e5c76dea5c5eddf9c26bd9163394"
+      },
+      "contracts/interfaces/ITaskVerifier.sol": {
+        "copy": "contracts/vendor/erc8414/interfaces/ITaskVerifier.sol",
+        "sha256": "766fb35255cb0dd5672f1ae87eaa86342eee19b6c74b7fea18e1f91d0629ce38"
+      }
+    },
+    "profile": "foundry.toml of that commit: solc_version 0.8.24, optimizer true, optimizer_runs 1"
+  },
+  "compiler": {
+    "package": "solc@0.8.24",
+    "resolved": "https://registry.npmjs.org/solc/-/solc-0.8.24.tgz",
+    "integrity": "sha512-G5yUqjTUPc8Np74sCFwfsevhBPlUifUOfhYrgyu6CmYlC6feSw0YS6eZW47XDT23k3JYdKx5nJ+Q7whCEmNcoA==",
+    "version": "0.8.24",
+    "fullVersion": "0.8.24+commit.e11b9ed9.Emscripten.clang",
+    "soljsonSha256": "fb59b825b7d57f9de89cd9de2415b12aab1fcc7eb2573fd2bf5c9b969eacf4d9"
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 1
+    },
+    "evmVersion": "cancun",
+    "metadata": {
+      "bytecodeHash": "ipfs"
+    }
+  },
+  "standardInputSha256": "1392f595c474ae0ce68a1053692cdf99ef79a0455291ba4c3d708d8e81b53a6c",
+  "codeSizeLimit": 24576,
+  "contracts": {
+    "TaskToken": {
+      "sourceName": "contracts/TaskToken.sol",
+      "constructor": "(string name_, string symbol_)",
+      "creationCodeBytes": 24515,
+      "runtimeCodeBytes": 23766,
+      "underTheCodeSizeLimitBy": 810,
+      "immutableValues": 0,
+      "creationCodeSha256": "666a69ec200dc2c82893f3c96f7b82ea721f943f2502f4cb3d33e71600a4554d",
+      "runtimeCodeSha256": "39ec89175fc71aef0fe18647d7999cd887b4e8d5dadbc44e0f5afdaba4bb3be5",
+      "runtimeCodeHash": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa",
+      "buildFile": "build/erc8414/TaskToken.json",
+      "buildFileSha256": "933564349784c9d34a9a824e3aad329c1b8a41166332dab07ad73daad6a0ff0a"
+    }
+  },
+  "reproduces": {
+    "chain": "Finchain Sepolia (85422)",
+    "address": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908",
+    "deployTx": "0x097042f33ef825a9b465280934da4bba92560c7fb024ea4c64d014178d6cd7d9",
+    "codeHash": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa",
+    "recordedIn": "deployments/finchain-sepolia-r2b.json, external.taskToken8414.codeHash",
+    "matches": true
+  }
+}

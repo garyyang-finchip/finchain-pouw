@@ -10,6 +10,11 @@
 const COUNTER_STATEMENT = "The public counter is a stand-in: no count it gives is a count of any model's tokens.";
 const SUPPLY_STATEMENT = "The supply is a stand-in: no model produced the output.";
 const LEGACY_STATEMENT_START = "The counter and the supply are stand-ins";
+// Off a test network the bounty is real value (0.3.8, decisions A91): the envelope of a controlled
+// fixture there says whose it is. The test networks are those the work records name as such.
+const OWNER_PAYMENT_STATEMENT = "Off a test network the bounty is real value, and it moves between keys of the owner who runs the controlled fixture: an internal transfer, never income.";
+const TEST_CHAINS = ["85422", "11155111", "31337"];
+const onTestChain = (chainId) => TEST_CHAINS.includes(String(chainId));
 
 const { ethers } = require("ethers");
 const { canonicalize, without } = require("../canonical");
@@ -100,6 +105,7 @@ function build({
       // the stand-in counter says the first and never the second
       ...(usage.input_tokens.counter?.standIn ? [COUNTER_STATEMENT] : []),
       ...(supply.form === "stand-in" ? [SUPPLY_STATEMENT] : []),
+      ...(onTestChain(chainId) ? [] : [OWNER_PAYMENT_STATEMENT]),
     ],
   };
   env.envelopeHash = envelopeHash(env);
@@ -160,6 +166,7 @@ function checkEnvelope(env) {
   if (u.input_tokens?.counter?.standIn && !st.includes(COUNTER_STATEMENT) && !(legacy && standInSupply)) note("statements", "the stand-in counter's statement", "absent");
   if (standInSupply && !st.includes(SUPPLY_STATEMENT) && !legacy) note("statements", "the stand-in supply's statement", "absent");
   if (!standInSupply && (legacy || st.includes(SUPPLY_STATEMENT))) note("statements", "no statement that no model produced the output, the supply being no stand-in", "such a statement");
+  if (env.domain?.chainId !== undefined && !onTestChain(env.domain.chainId) && !st.includes(OWNER_PAYMENT_STATEMENT)) note("statements", "off a test network, the statement that the bounty is the owner's internal transfer", "absent");
   if (env.verification?.verdict === "accepted" && !(env.verification.checks?.C1?.ok && env.verification.checks?.C2?.ok && env.verification.checks?.C3?.ok)) note("verification.verdict", "accepted only with C1, C2 and C3 ok", JSON.stringify(env.verification.checks));
   if (env.verification?.verdict !== "accepted" && env.verification?.reason === null && env.verification?.verdict !== "accepted-pending-reference") note("verification.reason", "a published reason for a rejection", "null");
   for (const [group, member] of [["funding", "modelServiceFundedBy"], ["payment", "bounty"], ["availability", "access"]]) if (env[group]?.[member] === undefined) note(`${group}.${member}`, "present", "absent");
@@ -168,4 +175,4 @@ function checkEnvelope(env) {
   return findings;
 }
 
-module.exports = { SCHEMA, ROLE, SUPPLY_FORMS, FACT_STATUS, AVAILABILITY, PAYMENT_STATES, COUNTER_STATEMENT, SUPPLY_STATEMENT, envelopeHash, build, checkEnvelope };
+module.exports = { SCHEMA, ROLE, SUPPLY_FORMS, FACT_STATUS, AVAILABILITY, PAYMENT_STATES, COUNTER_STATEMENT, SUPPLY_STATEMENT, OWNER_PAYMENT_STATEMENT, TEST_CHAINS, envelopeHash, build, checkEnvelope };

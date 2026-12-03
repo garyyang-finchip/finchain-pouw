@@ -159,7 +159,7 @@ describe("g1.inference: the components that do not depend on the model", () => {
     expect(measure.usage(rule, words, { inputText: "a b", canonicalText: null }).reading.some((l) => l.includes("not a model's tokenizer"))).to.equal(false);
   });
 
-  it("builds the envelope of a delivery, checks every hash it states, and recounts it from the content (L74)", () => {
+  it("builds the envelope of a delivery, checks every hash it states, and recounts it from the content, and off a test network states the bounty as the owner's internal transfer (L74, L104)", () => {
     const chainId = 31337n; const contract = "0x00000000000000000000000000000000000000a1";
     const worker = "0x00000000000000000000000000000000000000b1"; const demander = "0x00000000000000000000000000000000000000c1";
     const delivered = answer(f1.reference);
@@ -193,6 +193,15 @@ describe("g1.inference: the components that do not depend on the model", () => {
     expect(byModel.statements).to.not.include(envelope.SUPPLY_STATEMENT);
     expect(JSON.stringify(byModel.statements)).to.not.include("no model produced");
     expect(envelope.checkEnvelope(byModel)).to.deep.equal([]);
+    // off a test network the envelope says that the bounty is the owner's internal transfer; on a test network it does not (0.3.8)
+    const onMainnet = make({ chainId: 8454n, supply: { form: "external-service", provider: { class: "hosted-model-service", name: "example", endpointHost: "api.example.test" }, facts: [{ what: "the model requested: example-1", status: "declared" }] } });
+    expect(onMainnet.statements).to.include(envelope.OWNER_PAYMENT_STATEMENT);
+    expect(env.statements).to.not.include(envelope.OWNER_PAYMENT_STATEMENT);
+    expect(envelope.checkEnvelope(onMainnet)).to.deep.equal([]);
+    const unstated = JSON.parse(JSON.stringify(onMainnet));
+    unstated.statements = unstated.statements.filter((x) => x !== envelope.OWNER_PAYMENT_STATEMENT);
+    unstated.envelopeHash = envelope.envelopeHash(unstated);
+    expect(envelope.checkEnvelope(unstated).map((f) => f.expected)).to.deep.equal(["off a test network, the statement that the bounty is the owner's internal transfer"]);
     // the one statement of 0.3.4 and earlier: taken with a stand-in supply, found with a model's
     const legacy = "The counter and the supply are stand-ins: no count here is a count of any model's tokens, and no model produced the output.";
     const restated = (e0, statements) => { const e = JSON.parse(JSON.stringify(e0)); e.statements = [...e.statements.slice(0, 2), ...statements]; e.envelopeHash = envelope.envelopeHash(e); return envelope.checkEnvelope(e); };

@@ -1,0 +1,61 @@
+{
+  "schema": "finchain-pouw.deploy-config/2",
+  "name": "finchain-mainnet-p1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "chainId": 8454,
+  "rpc": "https://rpc.mainnet.finchain.one",
+  "logChunk": 50000,
+  "epochDuration": 7200,
+  "seedSource": "L1BlockSeedSource",
+  "params": [
+    {
+      "activeFromEpoch": 0,
+      "budgetPoints": "1000",
+      "halvingInterval": 8,
+      "splitG0Bps": 1000,
+      "workerCapBps": 2500,
+      "minBountyEth": "0.0001",
+      "maxSubsidizedPerDemander": 3,
+      "maxSubsidizedPerPair": 1,
+      "subsidizeDeclaredRelated": false,
+      "operatorCapBps": 5000
+    }
+  ],
+  "profiles": [
+    {
+      "name": "g0.ref",
+      "pool": "g0",
+      "baseGmu": 10,
+      "maxGmuPerWorkerPerEpoch": 10,
+      "jobsPerEpoch": 1
+    },
+    {
+      "name": "g1.tender",
+      "pool": "g1",
+      "baseGmu": 50,
+      "maxGmuPerWorkerPerEpoch": 200
+    }
+  ],
+  "parties": [
+    {
+      "key": "inf-demander",
+      "admitted": true,
+      "operator": 3
+    },
+    {
+      "key": "inf-worker",
+      "admitted": true,
+      "operator": 4
+    }
+  ],
+  "notes": [
+    "Phase 1 of PoUW on Finchain mainnet (decisions A90, A91): ledger v2 as on Finchain Sepolia since round R2b, with the parameters R2b used from its epoch 1, deployed beside an ERC-8414 contract of its own - the standard's reference contract, from build/erc8414, whose code is that of the covenant World's contract on Finchain Sepolia. The deployment names that contract through scripts/deploy-v2.js --task-token; this configuration names none.",
+    "The parties are keys made for this deployment on host B and declared under two operators, 3 and 4, so that the first receipt of a demander and a worker can be eligible. Both are the owner's keys: the deployment is a controlled self-test on a production network, and says so in its labels.",
+    "The figures of this deployment are test points, the values of a view: nothing is issued, credited, redeemable or claimable, on this chain or any other. A bounty paid here is real value moving between keys of one owner, an internal transfer and never income.",
+    "A deployment's genesis time and epoch length are fixed for its life: two-hour epochs are this deployment's parameter and no statement about any later one."
+  ]
+}

@@ -268,6 +268,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A88 | The numbering of the packages. The owner's instruction of 2026-11-27, 00:20 (UTC+8), in words of his own: the product packages are numbered from 0.2.1 on, and the last number does not go past 10. From release 0.2.1 the design revision takes the same number as the software release | 2026-11-27 |
 | A89 | The owner's adoption of 2026-11-29, 18:19 (UTC+8), in words of his own: having heard the advisor, he adopts the matters put to him that day and the advisor's recommendations of the same day, and starts the next stage. As recorded: (1) the advisor's technical acceptance of round R2b, B1 to B8 (26), the round run with release 0.2.3 and release 0.2.4 a later correction of a tool; (2) P83 and P84 as corrected; (3) the stage named "R2 (R2a and R2b): the two routes technically validated; R3 and the entry into P2 next"; (4) two lines in parallel, neither a precondition of the other: round R3 and the first production increment; (5) round R3 on the profiles `g0.ref` and `g1.tender`, the production module no precondition of it (A87); (6) round R3 on the deployment of round R2b, its budget not reset by default - a test parameter version only if decided apart - with a configuration of its own for the round and a check of the new state before it; (7) its third party an outside participant that controls its own account and client, asked to run no node, to install no FOGA and to write no client; (8) the conditions of the model kept, a comparison of candidates in a later package, one main and one in reserve chosen, the first run connecting one supplier, the components that do not depend on the model built meanwhile (A79); (9) the existing work on A, the replication of nodes and the first operators, and B, Tokenomics, continued, neither a precondition of the two lines; (10) round R3 a permissioned pilot for non-redeemable test points that may keep the existing steward, the third party told the steward's powers and every steward action recorded - not the governance of a public operation, and Finchain's deferral of its Safe not carried over to this repository. The advisor's recommendation, his adoption and the executor's evidence stay distinguished (A66) | 2026-11-29 |
 | A90 | The owner's ruling of 2026-12-02 (UTC+8), amending A15: the third-party round R3 widens verification and runs in parallel; it is not a condition of the mainnet. PoUW goes to the Finchain mainnet once the tests on Finchain Sepolia are done, first with the mainnet's two nodes, parallel to the testnet's on the same hosts (the Mac mini and E05). A15's text stands as recorded; this row supersedes its condition of third-party acceptance. | owner, 2026-12-02 |
+| A91 | The owner's choices of 2026-12-03 (UTC+8) for phase 1 of PoUW on the mainnet, given as answers to three questions: (1) the mainnet has no ERC-8414 contract, and one is deployed with PoUW, from this repository's copy of the standard's reference source with a build record of its own, the existing builds unchanged; (2) phase 1 is a deployment followed by one round worked for real - the ledger and the profile deployed once, a round of five inference tasks answered by MiniMax through the round runner, one G0 audit job, then the close records and the audits; (3) a bounty of 0.0001 ETH a tender, the least the parameters allow. The package that carries them out is `mainnet-operation.md` (38) | owner, 2026-12-03 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -3084,3 +3085,67 @@ Release 0.3.7 adds the records and their index, and the manifest of version 2 as
 `deployments/finchain-sepolia-i2.json`. No code changed; the last rehearsal is that of 0.3.6
 (`evidence/local-run-20261202T171905Z.json`), whose sources are the code of this release, the
 version field of `package.json` and its lock file aside.
+
+## 38. Phase 1 on the mainnet: the operation package (release 0.3.8)
+
+### 38.1 What the package carries out
+
+A90 sends PoUW to the Finchain mainnet once the tests on Finchain Sepolia are done; A91 says how.
+`docs/mainnet-operation.md` is the package: new keys on E05, the steward funded once from the
+chain deployer on the Mac mini, the ERC-8414 contract, ledger v2 from
+`deployments/finchain-mainnet-p1.config.json` with the parameters round R2b used from its epoch 1,
+the `g1.inference` profile from epoch 0 with a fresh acceptance set, a round of five tenders by the
+round runner at 0.0001 ETH, a G0 job in epoch 1, both epochs sealed and audited. The demander and
+the worker are declared under operators 3 and 4, as in rounds I1 and I2; all keys are the owner's,
+and the deployment's labels say `controlled-self-test` and `test-points`.
+
+On 2026-12-02 `scripts/chain-watch.js` showed the mainnet's public endpoint about twelve hours
+behind the clock, its safe head equal to its latest: host B served what it had derived from L1
+and nothing the sequencer had made since. A deployment through it would wait for its receipts as
+long. The package reads the state of both nodes first, without changing anything, and runs through
+the endpoint that host B forwards transactions to when the public one is behind (P127). The audits
+of record wait for the finalized block, however far behind it is; the G0 job, which must be sent
+within its epoch, reads at the latest block, and says so.
+
+### 38.2 The ERC-8414 contract
+
+The covenant World's TaskToken on Finchain Sepolia was deployed by FOGA's bundle from the standard's
+repository at commit `b3da62e`; this repository holds byte-for-byte copies of its six files under
+`contracts/vendor/erc8414`, so far as test fixtures only. Compiled the way the standard's
+repository compiles them - its `foundry.toml`: solc 0.8.24, the optimizer at 1 run, the default
+EVM version cancun, the metadata hash ipfs, the files under their paths in that repository - the
+copies give the World's runtime code byte for byte, code hash `0xc574b660...a2aa`, which the R2b
+manifest records. `scripts/build-erc8414.js` makes that build with the kernel's pinned compiler
+package and writes `build/erc8414/` with a record of its own; the builds under `build/` and
+`build/v2/` are not made again. The build is this repository's own, made from the standard's
+source: no build product of FOGA or of another repository is copied into this one.
+
+### 38.3 Built
+
+| Built | Where | Evidence |
+| --- | --- | --- |
+| The ERC-8414 build and its record: compiler, settings, the source's commit and file hashes, the code hash and the contract whose code it reproduces | `scripts/build-erc8414.js`, `build/erc8414/` | row L103 |
+| `scripts/deploy-task-token.js`: the contract deployed from that build by the steward, planned before anything is sent, journaled, read back at its block - the code against the build, the name and the symbol, the start of its history - and recorded | `scripts/` | row L103; the rehearsal's part 6 |
+| `scripts/deploy-v2.js --task-token`: the record's contract, block and transaction as the deployment's ERC-8414 contract; refused when the configuration names one too, when the record is of another chain, when its read-back failed | `scripts/deploy-v2.js` | part 6 |
+| The mainnet configuration: one parameter version, the two built-in profiles, two keys under operators 3 and 4 | `deployments/finchain-mainnet-p1.config.json` | part 6 |
+| Off a test network, the envelope states that the bounty is real value moving between the owner's keys, an internal transfer and never income; the check finds it missing | `client/lib/inference/envelope.js` | row L104 |
+| The chain reading says how old the endpoint's latest block is, and flags an endpoint more than two minutes behind | `scripts/lib/reading.js`, `scripts/chain-reading.js` | 38.1 |
+| The rehearsal's part 6: the package's sequence on a deployment of its own, six checks, and the gas and the largest transaction of each key, which the package's cost table and funds checks use | `scripts/local-run.js` | `evidence/local-run-20261203T115220Z.json` |
+| The vendor notice: the copies are deployed, as this build, on a chain that has no ERC-8414 contract | `contracts/vendor/erc8414/NOTICE` | 38.2 |
+| The operation package | `docs/mainnet-operation.md` | A91 |
+
+### 38.4 Proposals
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P125 | On a chain without an ERC-8414 contract, a deployment deploys the standard's reference contract from a build of this repository whose runtime code is that of the contract the protocol was tested against, and names it by the record of that deployment | `scripts/build-erc8414.js`, `scripts/deploy-task-token.js`, `scripts/deploy-v2.js` |
+| P126 | Off a test network, an envelope of a controlled fixture states that its bounty is real value moving between keys of one owner, an internal transfer and never income | `envelope.js` |
+| P127 | Before a key sends on a chain, the endpoint's latest block is read with its age; an endpoint behind the chain is not used to send, and no node is changed to make it current | `scripts/chain-reading.js`, `mainnet-operation.md` |
+
+### 38.5 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 219 pass |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file |
+| The documents | no line over the width; no Chinese; no attribution |

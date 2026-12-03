@@ -1051,13 +1051,172 @@ async function main() {
   };
   log("the g1.inference profile on the v2 deployment: deployed and registered, three tenders of a committed set worked by commit, reveal and the reference, two settled and confirmed as task units, one refused on the record, a copy and a judged acceptance kept out; recounted and audited", { receipts: inferenceReceipts5.length });
 
+  // ================================================================ 6. mainnet phase 1
+  // The sequence of docs/mainnet-operation.md on a deployment of its own (release 0.3.8, A91): keys
+  // made for it; the ERC-8414 reference contract deployed from build/erc8414; ledger v2 from the
+  // mainnet configuration, pointed at that contract by --task-token; the g1.inference profile from
+  // epoch 0 with a fresh acceptance set; a round of five tenders at the minimum bounty, answered by a
+  // model server; a G0 job in the next epoch; both epochs sealed and audited.
+  console.log("");
+  console.log("6. mainnet phase 1: the ERC-8414 contract deployed beside ledger v2, a round, a G0 job, two epochs audited");
+  const OUTM = path.join(OUT, "mainnet-p1");
+  fs.mkdirSync(OUTM, { recursive: true });
+  const KEYSM = fs.mkdtempSync(path.join(os.tmpdir(), "pouw-rehearsal-mainnet-"));
+  process.on("exit", () => fs.rmSync(KEYSM, { recursive: true, force: true }));
+  const namesM = ["steward", "inf-demander", "inf-worker", "inf-settler"];
+  const madeM = must(await run("scripts/keys.js", [KEYSM, ...namesM, "--json"]), "scripts/keys.js (mainnet)").json;
+  const addrM = Object.fromEntries(madeM.keys.map((k) => [k.name, k.address]));
+  const keyFileM = (name) => c.keyFileOf(KEYSM, name);
+  await sent(chainOperator.sendTransaction({ to: addrM.steward, value: ethers.parseEther("1") }));
+  const blockM0 = (await head()).number;
+
+  // the ERC-8414 contract, from its committed build
+  const tokenOut = path.join(OUTM, "task-token");
+  const tokenArgs = ["--keys", KEYSM, "--chain-id", chainId, "--name", "Finchain PoUW Task", "--symbol", "PTASK", "--rpc", RPC, "--out", tokenOut];
+  const stewardNonceM = await provider.getTransactionCount(addrM.steward);
+  const tokenPlan = show(must(await run("scripts/deploy-task-token.js", tokenArgs), "deploy-task-token (plan)"));
+  const tokenPlanSent = (await provider.getTransactionCount(addrM.steward)) !== stewardNonceM || fs.existsSync(path.join(tokenOut, "task-token.json"));
+  show(must(await run("scripts/deploy-task-token.js", [...tokenArgs, "--yes"]), "deploy-task-token"));
+  const tokenRecordPath = path.join(tokenOut, "task-token.json");
+  const tokenRecord = c.readJson(tokenRecordPath);
+  const tokenAgain = await run("scripts/deploy-task-token.js", [...tokenArgs, "--yes"]);
+  const builtToken = require("./build-erc8414");
+  check("mainnet: scripts/deploy-task-token.js plans with nothing sent, then deploys the ERC-8414 reference contract from build/erc8414 in one transaction; the code on chain is the build's - the code of the covenant World's contract on Finchain Sepolia - and the name, the symbol and the start of its history read back; a second run into the same directory is refused",
+    tokenPlan.stdout.includes("plan only") && !tokenPlanSent && tokenRecord.ok === true && tokenRecord.codeHash === builtToken.REPRODUCES.codeHash
+    && ethers.keccak256(await provider.getCode(tokenRecord.address)) === tokenRecord.codeHash && tokenRecord.constructor.symbol === "PTASK"
+    && tokenRecord.checks.length === 3 && tokenAgain.status === 1 && tokenAgain.stderr.includes("exists"));
+
+  // ledger v2 from the mainnet configuration, on this chain
+  const configM = { ...c.readJson(path.join(root, "deployments", "finchain-mainnet-p1.config.json")), name: "local-run-mainnet-p1", chainId, rpc: RPC, logChunk: 40 };
+  const configMPath = path.join(OUTM, "config.json");
+  c.writeJson(configMPath, configM);
+  const deployM = (extra) => ["--config", configMPath, "--keys", KEYSM, "--genesis", "+30m", "--out", path.join(OUTM, "deploy"), ...extra];
+  const doubleNamed = path.join(OUTM, "config-named.json");
+  c.writeJson(doubleNamed, { ...configM, taskToken8414: { address: tokenRecord.address, deployBlock: tokenRecord.deployBlock } });
+  const refusedDouble = await run("scripts/deploy-v2.js", ["--config", doubleNamed, "--keys", KEYSM, "--genesis", "+30m", "--task-token", tokenRecordPath, "--out", path.join(OUTM, "wrong")]);
+  const otherChain = path.join(OUTM, "task-token-other-chain.json");
+  c.writeJson(otherChain, { ...tokenRecord, chainId: 8454 });
+  const refusedChain = await run("scripts/deploy-v2.js", [...deployM(["--task-token", otherChain])].map((x) => (x === path.join(OUTM, "deploy") ? path.join(OUTM, "wrong") : x)));
+  const withoutToken = await run("scripts/deploy-v2.js", deployM([]));
+  show(must(await run("scripts/deploy-v2.js", deployM(["--task-token", tokenRecordPath])), "deploy-v2 --task-token (plan)"));
+  show(must(await run("scripts/deploy-v2.js", deployM(["--task-token", tokenRecordPath, "--yes"])), "deploy-v2 --task-token"));
+  const manifestMPath = path.join(OUTM, "deploy", "manifest.json");
+  const manifestM = c.readJson(manifestMPath);
+  const extM = manifestM.external?.taskToken8414 ?? {};
+  check("mainnet: scripts/deploy-v2.js --task-token takes the record's contract, block and transaction as the deployment's ERC-8414 contract and the manifest records its code hash; no cell guard is deployed, the two keys are admitted under operators 3 and 4; refused with nothing sent when the configuration names a contract as well, when the record is of another chain, and without a contract at all",
+    extM.address === tokenRecord.address && extM.deployBlock === tokenRecord.deployBlock && extM.deployTx === tokenRecord.deployTx && extM.codeHash === tokenRecord.codeHash
+    && manifestM.contracts.FogaCellGuard === undefined && manifestM.environment === "mainnet" && manifestM.labels.includes("test-points")
+    && refusedDouble.status === 1 && refusedDouble.stderr.includes("name it in one place") && refusedChain.status === 1 && refusedChain.stderr.includes("of chain 8454")
+    && withoutToken.status === 1 && !fs.existsSync(path.join(OUTM, "wrong")));
+  const genesisM = BigInt(manifestM.clock.genesisTime);
+  const EPOCHM = BigInt(manifestM.clock.epochDuration);
+
+  // the g1.inference profile from epoch 0, a fresh acceptance set of five, the parties funded
+  const setFileM = path.join(KEYSM, "set.json");
+  must(await run("scripts/make-acceptance-set.js", ["--count", 5, "--name", "local-run mainnet phase 1 acceptance set", "--out", setFileM]), "make-acceptance-set (mainnet)");
+  const setM = task5.loadFixtureSet(setFileM, spec5);
+  const infArgsM = ["--manifest", manifestMPath, "--keys", KEYSM, "--set", setFileM, "--issuers", "inf-demander", "--active-from", 0,
+    "--fund", "inf-demander:0.01,inf-worker:0.005,inf-settler:0.003", "--rpc", RPC, "--out", path.join(OUTM, "inference")];
+  show(must(await run("scripts/deploy-inference.js", infArgsM), "deploy-inference (mainnet, plan)"));
+  show(must(await run("scripts/deploy-inference.js", [...infArgsM, "--yes"]), "deploy-inference (mainnet)"));
+  const manifestInfPath = path.join(OUTM, "inference", "manifest.json");
+  const publishedMPath = path.join(OUTM, "inference", "published-set.json");
+  const manifestInf = c.readJson(manifestInfPath);
+  await setTime(genesisM + 5n);
+  const verifiedM = await run("client/pouw.js", ["verify", "--manifest", manifestInfPath, "--tag", "latest", "--json"]);
+  check("mainnet: the profile is registered from epoch 0, before the genesis, with the fresh set's root on a module that reads the deployment's own ERC-8414 contract; pouw verify at the latest block holds on the manifest once epoch 0 has begun",
+    manifestInf.profiles["g1.inference"].activeFromEpoch === 0 && manifestInf.profiles["g1.inference"].unitSetRoot === setM.root
+    && manifestInf.external.taskToken8414.address === tokenRecord.address && verifiedM.status === 0 && verifiedM.json?.ok === true);
+
+  // the round: five tenders at the minimum bounty, each answered by the model server with its reference
+  const servedM = [];
+  const serverM = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => { body += d; });
+    req.on("end", () => {
+      const ask = JSON.parse(body);
+      const prompt = ask.messages?.[0]?.content ?? "";
+      const f = setM.fixtures.find((x) => prompt.endsWith(x.document));
+      servedM.push(f?.id ?? null);
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ model: ask.model, choices: [{ message: { content: JSON.stringify(f ? f.reference : {}) }, finish_reason: "stop" }], usage: { prompt_tokens: 880, completion_tokens: 170 } }));
+    });
+  });
+  await new Promise((resolve) => serverM.listen(0, "127.0.0.1", resolve));
+  const providerFileM = path.join(OUTM, "provider.json");
+  c.writeJson(providerFileM, { schema: "finchain-pouw.provider/1", name: "local-model", kind: "chat-completions", endpoint: `http://127.0.0.1:${serverM.address().port}/v1`, model: "local-model-1", apiKeyEnv: "LOCAL_MODEL_KEY", maxOutputTokens: 2048, temperature: 0 });
+  const blockRound0 = (await head()).number;
+  const waitedM = new Set();
+  const roundM = await run("scripts/inference-round.js", ["--manifest", manifestInfPath, "--published-set", publishedMPath, "--set", setFileM, "--keys", KEYSM, "--provider", providerFileM, "--bounty-eth", "0.0001", "--rpc", RPC, "--out", path.join(OUTM, "round")],
+    { LOCAL_MODEL_KEY: "local-model-key" }, (stdout) => {
+      for (const m of stdout.matchAll(/waiting: chain time to pass (\d+)/g)) {
+        if (waitedM.has(m[1])) continue;
+        waitedM.add(m[1]);
+        setTime(BigInt(m[1]) + 1n).catch(() => {});
+      }
+    });
+  serverM.close();
+  const blockRound1 = (await head()).number;
+  const summaryM = c.readJson(path.join(OUTM, "round", "round.json"));
+  const tenderM = new ethers.Contract(tokenRecord.address, c.readJson(path.join(root, "build", "erc8414", "TaskToken.json")).abi, provider);
+  const rewardsM = await Promise.all(summaryM.fixtures.map(async (x) => (await tenderM.tenderTermsOf(x.tokenId)).rewardPerCompletion));
+  check("mainnet: the round runner demands five tenders on the deployment's own ERC-8414 contract at the minimum bounty of 0.0001, asks the model and commits, reveals and decides when the verifier's clock allows, and confirms each settled delivery",
+    roundM.status === 0 && servedM.length === 5 && summaryM.fixtures.length === 5 && summaryM.fixtures.every((x) => x.outcome === "settled" && x.receiptId !== undefined && x.steps.confirm === 0)
+    && rewardsM.every((r) => r === ethers.parseEther("0.0001")));
+
+  // a G0 job in epoch 1, by the worker: the audit job of epoch 0
+  await setTime(genesisM + EPOCHM + 5n);
+  const pouwM = (args, key) => run("client/pouw.js", [...args, "--manifest", manifestInfPath, "--json", ...(key ? ["--key-file", keyFileM(key)] : [])]);
+  const workM = must(await pouwM(["work", "--tag", "latest"], "inf-worker"), "pouw work --tag latest (mainnet, epoch 1)").json;
+  must(await pouwM(["seal", 0], "inf-settler"), "pouw seal 0 (mainnet)");
+  const auditM0 = await pouwM(["audit", 0, "--require-sealed", "--out", path.join(OUTM, "audit-epoch-0.json")]);
+  const infM0 = (auditM0.json?.receipts ?? []).filter((x) => x.inference);
+  const envelopesM = summaryM.fixtures.map((x) => c.readJson(path.join(OUTM, "round", `envelope-${x.fixture}.json`)));
+  check("mainnet: the audit of epoch 0 agrees with the ledger and is complete; the five receipts are whole task units re-decided from the chain, the first of the pair eligible and the other four held by the pair cap, as in round I2; each envelope checks clean",
+    auditM0.status === 0 && auditM0.json?.ok === true && auditM0.json.complete === true && infM0.length === 5 && infM0.every((x) => x.unit === "whole" && x.inference.commitment === a2.COMMITMENT_EVIDENCE.RECOMPUTED)
+    && infM0.filter((x) => x.eligibility === "eligible").length === 1 && infM0.filter((x) => x.eligibility === "pair-cap").length === 4
+    && envelopesM.every((e) => envelope5.checkEnvelope(e).length === 0));
+  await setTime(genesisM + 2n * EPOCHM + 5n);
+  must(await pouwM(["seal", 1], "inf-settler"), "pouw seal 1 (mainnet)");
+  const auditM1 = await pouwM(["audit", 1, "--require-sealed", "--out", path.join(OUTM, "audit-epoch-1.json")]);
+  const g0M1 = (auditM1.json?.receipts ?? []).filter((x) => x.pool === "g0");
+  const verifiedM1 = await pouwM(["verify"]);
+  check("mainnet: the worker's G0 job in epoch 1, read at the latest block, recomputes epoch 0 and is recorded; the audit of epoch 1 agrees, is complete and holds that one G0 receipt; pouw verify holds at the finalized block",
+    auditM1.status === 0 && auditM1.json?.ok === true && auditM1.json.complete === true && g0M1.length === 1 && g0M1[0].worker === addrM["inf-worker"] && workM.receiptId !== undefined && workM.alreadyRecorded === false && verifiedM1.status === 0 && verifiedM1.json?.ok === true);
+
+  // the gas each key used, from the receipts of every block of the part: the figures of the package's cost table
+  // and the size of each key's largest transaction, signed: the --tx-bytes of its funds check
+  const gasBySender = async (from, to) => {
+    const out = {};
+    for (let n = from; n <= to; n++) {
+      const b = await provider.getBlock(n, true);
+      for (const tx of b.prefetchedTransactions) {
+        const rc = await provider.getTransactionReceipt(tx.hash);
+        const size = (ethers.Transaction.from(tx).serialized.length - 2) / 2;
+        const was = out[tx.from] ?? { gas: 0n, transactions: 0, largest: 0 };
+        out[tx.from] = { gas: was.gas + rc.gasUsed, transactions: was.transactions + 1, largest: Math.max(was.largest, size) };
+      }
+    }
+    return out;
+  };
+  const byAddress = await gasBySender(blockM0 + 1, (await head()).number);
+  const roundGas = await gasBySender(blockRound0 + 1, blockRound1);
+  const named = (table) => Object.fromEntries(namesM.map((n) => [n, table[addrM[n]] ? { ...table[addrM[n]], gas: String(table[addrM[n]].gas) } : null]));
+  const mainnetP1 = {
+    keys: addrM, taskToken: tokenRecord, configuration: configM, manifest: relative(manifestMPath), inferenceManifest: relative(manifestInfPath),
+    refused: { configNamesContract: refusedDouble.stderr, recordOfOtherChain: refusedChain.stderr, noContract: withoutToken.stderr, secondTokenRun: tokenAgain.stderr },
+    round: summaryM, waitedFor: [...waitedM], work: workM, audits: { epoch0: auditM0.json, epoch1: auditM1.json },
+    gas: { part: named(byAddress), round: named(roundGas), taskToken: String(tokenRecord.gasUsed) },
+  };
+  log("mainnet phase 1 on the development network: the ERC-8414 contract from its build, ledger v2 from the mainnet configuration pointed at it, the profile from epoch 0, a round of five at the minimum bounty, a G0 job, two epochs sealed and audited", { gas: mainnetP1.gas });
+
   // ---------------------------------------------------------------- evidence
   const ok = checks.every((x) => x.ok);
   const recordedAt = new Date().toISOString();
-  const sources = [...filesUnder("contracts"), ...filesUnder("build"), ...filesUnder("client"), ...filesUnder("scripts"), R2_CONFIG, "hardhat.config.js", "package.json", "package-lock.json"];
+  const sources = [...filesUnder("contracts"), ...filesUnder("build"), ...filesUnder("client"), ...filesUnder("scripts"), R2_CONFIG, "deployments/finchain-mainnet-p1.config.json", "hardhat.config.js", "package.json", "package-lock.json"];
   const gasOf = (list, step) => list.filter((s) => s.step === step);
   const record = {
-    schema: "finchain-pouw.local-run/6",
+    schema: "finchain-pouw.local-run/7",
     environment: "local-devnet",
     recordedAt,
     what: "Rehearsal of round R2 with the commands of a public deployment: keys, deployment from the committed builds, verification, an operator's round over two epochs (controlled self-test, then standard) with a settled block that lags, close records, audits; then two contract accounts taking part as themselves on a deployment of their own; then ledger v2 deployed from its own builds, superseding the first deployment, checked against its manifest, worked through a delegate under its participants' permits, and audited; then a round of R3's shape on that deployment: checked before, worked under it by its worker only, its tender driven from either side with its recovery, bridged, reviewed and audited after; then the g1.inference profile added to that deployment: its verifier and module deployed and the version registered with a committed set, the commit-reveal-reference path worked with a stand-in in the model's place, the module's receipts, the refusals on the record, the recount and the audit that re-decides the path",
@@ -1071,6 +1230,7 @@ async function main() {
     contractAccounts: { identities, configuration: config2, deployment: deployment2, steps: g.jsonable(steps), audits: [audit2.json] },
     ledgerV2: { configuration: config3, deployment: deployment3, verification: g.jsonable({ ok: check3.ok, block: check3.pin.number, checks: check3.checks }),
       runs: runs3, audits: [audit3.json], check: verified3.json, round: round4, inference: inference5 },
+    mainnetPhase1: mainnetP1,
     gasUsed: {
       deployment: deployment.gasUsed,
       work: rounds.flatMap((r) => gasOf(r.did, "work").map((s) => s.gasUsed)),
@@ -1092,6 +1252,7 @@ async function main() {
       "The test tenders settle a fixed result and carry no task.",
       "The v2 deployment of part 3 is made, checked and worked with the client's commands. Its cell is a stand-in from contracts/v2/testing with the views the cell guard reads and its owner's signature rule; no FOGA build product is used. The permits were signed by scripts/sign-permit.js with keys made for the run, and the delegate key sent for the accounts. The run records say how each transaction was authorized; they are no evidence of which program decided to do the work.",
       "Part 5 adds the g1.inference profile to the v2 deployment (release 0.2.9, P101): scripts/deploy-inference.js deploys InferenceVerifierV1 and InferenceModuleV1 from build/v2, publishes the committed form of an acceptance set the rehearsal made from the development documents, and registers the profile version; the demander, the worker and the settling party are this run's wallets, and the answers come from a deterministic stand-in - no model ran, no count is a model's, and every envelope says so. The path's order is enforced by the verifier and re-decided by the audit from the chain; the recount reads the published set and the content.",
+      "Part 6 rehearses the sequence of docs/mainnet-operation.md (release 0.3.8) on a deployment of its own, with keys made for it: the ERC-8414 reference contract deployed from build/erc8414, ledger v2 from deployments/finchain-mainnet-p1.config.json with the development chain's id and endpoint, pointed at that contract by --task-token, the profile from epoch 0 with a fresh acceptance set, a round of five tenders at the minimum bounty answered by a model server on this machine from the references, a G0 job, and two epochs sealed and audited. The chain is the development network's, a test network: the envelopes' statement for a production network is the unit tests'.",
       "Part 4 rehearses the client's paths of round R3 at the command line on the v2 deployment, with two wallets of this run as the round's parties: a round file of the committed form, the check before the work, a work and a mint the round does not allow with nothing sent, the worker's work and the tender from either side under the round, the bridge, and after the round's epoch the review and the audit under the round in the order of the hosted workflow. Both wallets are this run's; the round is a controlled self-test and is evidence of the commands, not of a third party.",
     ],
   };

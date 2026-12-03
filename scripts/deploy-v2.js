@@ -8,7 +8,7 @@ const crypto = require("crypto");
 const c = require("./lib/common");
 const d = require("./lib/deploy2");
 
-const USAGE = `usage: node scripts/deploy-v2.js --config <file> --keys <directory> --genesis <time> [--yes]
+const USAGE = `usage: node scripts/deploy-v2.js --config <file> --keys <directory> --genesis <time> [--task-token <file>] [--yes]
 
   --config <file>     the deployment's configuration (schema finchain-pouw.deploy-config/2). Its
                       supersedes.manifest names, relative to the configuration's own directory, the
@@ -19,6 +19,10 @@ const USAGE = `usage: node scripts/deploy-v2.js --config <file> --keys <director
   --genesis <time>    start of epoch 0: +15m (after the chain's latest block), an ISO-8601 time with
                       its zone (2026-01-31T10:00:00+08:00), or seconds since 1970. At least ten
                       minutes ahead: everything is registered before it
+  --task-token <file> the record scripts/deploy-task-token.js wrote (schema finchain-pouw.task-token-
+                      deployment/1): its contract, block and transaction are the deployment's ERC-8414
+                      contract, on a chain that had none (release 0.3.8). The configuration then names
+                      no taskToken8414 of its own
   --steward <name>    the steward's key name (default: steward)
   --rpc <url>         JSON-RPC endpoint (or POUW_RPC, else the configuration's rpc)
   --out <directory>   where the manifest and the record go (default: out/<name>). Both are created;
@@ -33,6 +37,20 @@ const USAGE = `usage: node scripts/deploy-v2.js --config <file> --keys <director
 
 Exit status: 0 planned, or deployed and read back; 2 deployed but the read-back differs; 1 failure.`;
 
+/// The configuration with the ERC-8414 contract of a record of scripts/deploy-task-token.js. Without a
+/// record it is the configuration as read. With one, the configuration must name no contract of its
+/// own, and the record must be of its chain and say that its read-back held.
+function withTaskToken(config, file) {
+  if (file === undefined) return config;
+  const record = c.readJson(c.expand(String(file)));
+  const { SCHEMA } = require("./deploy-task-token");
+  if (record.schema !== SCHEMA) throw new Error(`--task-token: the schema is ${record.schema}, expected ${SCHEMA}`);
+  if (config.taskToken8414 !== undefined) throw new Error("--task-token: the configuration names an ERC-8414 contract of its own; name it in one place");
+  if (Number(record.chainId) !== Number(config.chainId)) throw new Error(`--task-token: the record is of chain ${record.chainId}, the configuration of chain ${config.chainId}`);
+  if (record.ok !== true) throw new Error("--task-token: the record's read-back did not hold");
+  return { ...config, taskToken8414: { address: record.address, deployBlock: record.deployBlock, deployTx: record.deployTx } };
+}
+
 /// Whether anything has this name - a file, a directory, a link, a link to nothing.
 function taken(file) {
   try { fs.lstatSync(file); return true; } catch (e) { if (e.code === "ENOENT") return false; throw e; }
@@ -42,7 +60,7 @@ async function main() {
   const opts = c.parse(process.argv.slice(2), ["yes"]);
   if (opts.help) { console.log(USAGE); return 0; }
   const configPath = c.expand(c.need(opts.config, "--config"));
-  const config = c.readJson(configPath);
+  const config = withTaskToken(c.readJson(configPath), opts["task-token"]);
   const keys = c.expand(c.need(opts.keys, "--keys"));
   const rpc = c.need(opts.rpc ?? process.env.POUW_RPC ?? config.rpc, "--rpc (or POUW_RPC, or the configuration's rpc)");
   const out = opts.out ? c.expand(opts.out) : path.join(c.root, "out", config.name);
