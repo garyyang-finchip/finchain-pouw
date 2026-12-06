@@ -1,0 +1,292 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T13:39:47.768Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-commit",
+  "tokenId": "4",
+  "submissionId": "1",
+  "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+  "contentKey": "0x123ff8a081d15f7ffdfeb30aabd165c03b3c4ad4ef8ea3b57578546ad3e2a2cb",
+  "fixtureId": "acc-004",
+  "requestId": "0xa4c77ebbf7c5e0b9ca45ae5eb5cc0f5d06f8d450793a14c22ebaa85dd5be006a",
+  "task": {
+    "name": "demand-acc-004.json",
+    "sha256": "8134a4f5b0ca5b52c1eb2fcf6ba0a7ef346e138489826534d6f155d56a2a6062"
+  },
+  "commitment": "0x9c5f351eab59d0b83ae813f2fe07a65a056c945838e42efdf0d9cd34b7c048a3",
+  "salt": "0x34626852dd51f924b4c7905dcb309d42290cf500362cc415d19ffa30d2568af6",
+  "answerHash": "0x8abc412ad249b4c3cf558e5759e3509fbab4a3ef83bfad6b3df0d2a27333d8c6",
+  "canonicalAnswer": "{\"amount\":29066.59,\"currency\":\"GBP\",\"date\":\"2026-07-16\",\"issuer\":\"Juniper Coast Logistics Pte Ltd\",\"parties\":[\"Juniper Coast Logistics Pte Ltd\",\"Ironbark Construction\"],\"reference\":\"JCL-2026-2544\",\"title\":\"INVOICE\"}",
+  "envelope": {
+    "schema": "finchain-pouw.envelope/2",
+    "domain": {
+      "chainId": "8454",
+      "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+      "profile": "g1.inference",
+      "profileVersion": 1,
+      "evaluator": {
+        "name": "g1.inference-evaluator",
+        "version": "1"
+      },
+      "measurementRule": {
+        "schema": "finchain-pouw.measurement-rule/1",
+        "version": 1,
+        "sha256": "f91acc2bb003c2c3a4bdb6c913b6283032adfbf02d91bd193df98a95d0b339c4"
+      },
+      "canonicalization": {
+        "text": "text/1",
+        "result": "result/1",
+        "task": "task/1"
+      }
+    },
+    "work": {
+      "requestId": "0xa4c77ebbf7c5e0b9ca45ae5eb5cc0f5d06f8d450793a14c22ebaa85dd5be006a",
+      "workId": "0xdfb70f4dd8cbfaa3d1f494aefc1e1042b22d8fa55bd35d52a5a8729e4f603e17",
+      "contentKey": "0x123ff8a081d15f7ffdfeb30aabd165c03b3c4ad4ef8ea3b57578546ad3e2a2cb",
+      "tender": {
+        "contract": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "tokenId": "4",
+        "submissionId": "1"
+      },
+      "parentWork": null,
+      "role": "intelligence-producer",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "demander": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "operators": {
+        "worker": 4,
+        "demander": 3
+      }
+    },
+    "specification": {
+      "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+      "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+      "taskDescription": {
+        "taskClass": "structured-extraction/1",
+        "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+        "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+        "document": "0x2465a43ee36956766493ffd7fa898463ead7a92b06c238d51b426991ad280ab1"
+      },
+      "model": {
+        "requested": "MiniMax-M3.1-Flash",
+        "reported": "MiniMax-M3.1-Flash"
+      },
+      "tokenizer": null,
+      "template": null,
+      "serving": {
+        "kind": "chat-completions",
+        "endpointHost": "api.minimax.io",
+        "latencyMs": 2307
+      },
+      "inputSerialization": {
+        "template": "default/1",
+        "hash": "0x2b24251301d7e1d17ce7e97b286480e0ac231f5750366c2969e769a6afb773c5"
+      },
+      "limits": {
+        "inputLimit": 8000,
+        "outputLimit": 1000,
+        "outputLimitBytes": 4096
+      }
+    },
+    "supply": {
+      "form": "external-service",
+      "provider": {
+        "class": "hosted-model-service",
+        "name": "minimax",
+        "endpointHost": "api.minimax.io"
+      },
+      "facts": [
+        {
+          "what": "the model requested: MiniMax-M3.1-Flash",
+          "status": "declared"
+        },
+        {
+          "what": "the model the provider's reply names: MiniMax-M3.1-Flash",
+          "status": "provider-attested"
+        },
+        {
+          "what": "the provider's finish reason: stop",
+          "status": "provider-attested"
+        }
+      ]
+    },
+    "usage": {
+      "rule": {
+        "schema": "finchain-pouw.measurement-rule/1",
+        "version": 1
+      },
+      "input_tokens": {
+        "count": 783,
+        "counter": {
+          "name": "stand-in",
+          "revision": "0",
+          "standIn": true
+        },
+        "origin": "stand-in"
+      },
+      "cached_input_tokens": {
+        "count": 197,
+        "counter": null,
+        "origin": "provider-report",
+        "by": "minimax"
+      },
+      "generated_tokens": {
+        "count": 252,
+        "counter": null,
+        "origin": "provider-report",
+        "by": "minimax"
+      },
+      "canonical_delivery_tokens": {
+        "count": 54,
+        "counter": {
+          "name": "stand-in",
+          "revision": "0",
+          "standIn": true
+        },
+        "origin": "stand-in"
+      },
+      "reading": [
+        "input_tokens and canonical_delivery_tokens are counts of public content with the counter named, and can be counted again. cached_input_tokens is included in input_tokens, never added to it. generated_tokens is the provider's or the operator's report of raw generation, reasoning included.",
+        "canonical_delivery_tokens is a standardized length of what was delivered, not a part of the tokens generated: no relation between the two is stated.",
+        "a stand-in: not a model's tokenizer, and no count it gives is a count of any model's tokens"
+      ]
+    },
+    "delivery": {
+      "deliveredText": "{\"title\":\"INVOICE\",\"issuer\":\"Juniper Coast Logistics Pte Ltd\",\"date\":\"2026-07-16\",\"amount\":29066.59,\"currency\":\"GBP\",\"reference\":\"JCL-2026-2544\",\"parties\":[\"Juniper Coast Logistics Pte Ltd\",\"Ironbark Construction\"]}\n",
+      "deliveredHash": "0x5f217100cc9f659f2d830f0a73901a45f1b61a4dfd033439d0f58b5e4935e5f3",
+      "canonicalText": "{\"amount\":29066.59,\"currency\":\"GBP\",\"date\":\"2026-07-16\",\"issuer\":\"Juniper Coast Logistics Pte Ltd\",\"parties\":[\"Juniper Coast Logistics Pte Ltd\",\"Ironbark Construction\"],\"reference\":\"JCL-2026-2544\",\"title\":\"INVOICE\"}",
+      "canonicalHash": "0x8abc412ad249b4c3cf558e5759e3509fbab4a3ef83bfad6b3df0d2a27333d8c6",
+      "outcome": "completed",
+      "requestedAt": "2026-12-05T13:39:46.286Z",
+      "deliveredAt": "2026-12-05T13:39:47.766Z"
+    },
+    "verification": {
+      "evaluator": {
+        "name": "g1.inference-evaluator",
+        "version": "1"
+      },
+      "checks": {
+        "C1": {
+          "ok": true,
+          "detail": "one object, valid against the schema, 215 bytes canonical"
+        },
+        "C2": {
+          "ok": true,
+          "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+        },
+        "C3": null
+      },
+      "verdict": "accepted-pending-reference",
+      "reason": null,
+      "evidence": [
+        {
+          "proposition": "metering",
+          "claim": "input_tokens and canonical_delivery_tokens",
+          "class": "independently-evaluated",
+          "mechanism": "the public counter stand-in@0 on the public content",
+          "doesNotShow": "anything about the tokens that were generated"
+        },
+        {
+          "proposition": "metering",
+          "claim": "generated_tokens and cached_input_tokens",
+          "class": "provider-attested-or-declared",
+          "mechanism": "the provider's or the operator's report",
+          "doesNotShow": "that the named model ran; that the worker operates hardware"
+        },
+        {
+          "proposition": "quality",
+          "claim": "the delivery passed the published checks",
+          "class": "independently-evaluated",
+          "mechanism": "g1.inference-evaluator@1 on the content",
+          "doesNotShow": "correctness beyond the checks; for a fixture, that the reference is right"
+        },
+        {
+          "proposition": "execution",
+          "claim": "the named model produced the output",
+          "class": "declared",
+          "mechanism": "the worker's statement",
+          "doesNotShow": "execution: the first increment has no execution evidence"
+        },
+        {
+          "proposition": "origin",
+          "claim": "demand",
+          "class": "none",
+          "mechanism": "the procurement is controlled and labelled",
+          "doesNotShow": "that anyone needed the result"
+        }
+      ],
+      "settlementPath": "commit-reveal-verifier",
+      "dispute": null
+    },
+    "funding": {
+      "modelServiceFundedBy": "the worker's own API account",
+      "route": "the worker's account with the provider",
+      "purchaseRef": null
+    },
+    "payment": {
+      "bounty": {
+        "asset": "native",
+        "amount": "100000000000000",
+        "payer": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "recipient": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+        "state": "unpaid"
+      },
+      "modelCost": null,
+      "gas": null
+    },
+    "availability": {
+      "encoding": "utf-8",
+      "access": "public",
+      "kept": {
+        "where": "the worker's records",
+        "until": "unspecified"
+      },
+      "workerSignature": null,
+      "missing": []
+    },
+    "statements": [
+      "A controlled fixture demonstrates the procedure; it is not evidence of external demand.",
+      "A payment on a test network is a test payment and never income.",
+      "The public counter is a stand-in: no count it gives is a count of any model's tokens.",
+      "Off a test network the bounty is real value, and it moves between keys of the owner who runs the controlled fixture: an internal transfer, never income."
+    ],
+    "envelopeHash": "0xda3d0ad133c69910d105b30771d3a98ccb9ad7a0afe890d693a1755a5bc67cf2"
+  },
+  "publishedSet": {
+    "name": "published-set.json",
+    "sha256": "c8e28be687cbc86b027e06d2ec81be42f943edf374a24b5a4fae64b0c0d1eb99",
+    "root": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc"
+  },
+  "transactions": [
+    {
+      "step": "commit",
+      "txHash": "0x2733f31796c0fd27c806a1526f2beb11580956cea9c1b431316cc98cf489f3b5",
+      "block": 727806,
+      "gasUsed": "168810",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "a03b1ccd3b6fdb8830a5ed1a2ab250be9ac3013681fb9ac0193ec947de3860bb",
+  "reportHash": "ed34f2368415da6b57089de9b0e709456bc39005f41f1c097c6134c602c3a14b"
+}

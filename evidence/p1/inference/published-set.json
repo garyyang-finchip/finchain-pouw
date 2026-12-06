@@ -1,0 +1,45 @@
+{
+  "schema": "finchain-pouw.fixture-set/1",
+  "name": "finchain-mainnet-p1 acceptance set",
+  "profile": "g1.inference",
+  "profileVersion": 1,
+  "taskClass": "structured-extraction/1",
+  "kind": "acceptance",
+  "published": true,
+  "root": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc",
+  "reading": [
+    "The committed form of an acceptance set: each fixture with its document, its content key and the commitment to its reference; the references and their salts are revealed on chain after the reveals, one by one, as the tenders settle."
+  ],
+  "fixtures": [
+    {
+      "id": "acc-001",
+      "document": "TAX INVOICE\n\nSilverfern Advisory Ltd\nInvoice No. SAL-2026-2524\nDate: 4 December 2026\n\nBill to: Ironbark Construction\n\nDescription                     Amount\nWarehouse storage, October      JPY 801,401\n\nTotal due: JPY 801,401\nPayable within 30 days.",
+      "contentKey": "0x2cd0a520437dc6f5ac5c67bc2bae2ff2b3f2f88146ff4115b6de1338afbd8185",
+      "referenceCommitment": "0x4820a0f490bcb256d96d5160a4c1ff26d93ffb2bdc62ed000fa96d12b5ef35c1"
+    },
+    {
+      "id": "acc-002",
+      "document": "TAX INVOICE\n\nJuniper Coast Logistics Pte Ltd\nInvoice No. JCL-2026-2569\nDate: 13 August 2026\n\nBill to: Northgate Clinics\n\nDescription                     Amount\nAnnual software licence         SGD 13,552.44\n\nTotal due: SGD 13,552.44\nPayable within 14 days.",
+      "contentKey": "0xa4b05b8f87b7d80ac66e23eb17dbb007c6ca514eac94c61cbcb4c38ade1549ec",
+      "referenceCommitment": "0xc006b7d11ee54c86c219f7e68e26f7bf3f525ddfeaa77fc9707483c4f5d903f2"
+    },
+    {
+      "id": "acc-003",
+      "document": "INVOICE\n\nCorvid Data Services Ltd\nInvoice No. CDS-2026-9418\nDate: 19 January 2026\n\nBill to: Ironbark Construction\n\nDescription                     Amount\nMaintenance contract            CNY 2,510.99\n\nTotal due: CNY 2,510.99\nPayable within 45 days.",
+      "contentKey": "0xb96c8aee5de1a5f1ed62fe1259455bb1daadeec14452621c65a57bbb56f84c64",
+      "referenceCommitment": "0x88505bde5dc6c669db33b3094861b8148143d2798f14c23b899cc322ebf4efbd"
+    },
+    {
+      "id": "acc-004",
+      "document": "INVOICE\n\nJuniper Coast Logistics Pte Ltd\nInvoice No. JCL-2026-2544\nDate: 16 July 2026\n\nBill to: Ironbark Construction\n\nDescription                     Amount\nConsulting services, phase 2    GBP 29,066.59\n\nTotal due: GBP 29,066.59\nPayable within 60 days.",
+      "contentKey": "0x123ff8a081d15f7ffdfeb30aabd165c03b3c4ad4ef8ea3b57578546ad3e2a2cb",
+      "referenceCommitment": "0x5f9fec9134c87e709ef105d75ae9dcdb9622edd4d0e75c7c49a1dd75e9ea6b23"
+    },
+    {
+      "id": "acc-005",
+      "document": "TAX INVOICE\n\nOrchid Lane Studio LLP\nInvoice No. OLS-2026-7040\nDate: 18 April 2026\n\nBill to: Riverstone Education\n\nDescription                     Amount\nData annotation, batch 7        JPY 773,216\n\nTotal due: JPY 773,216\nPayable within 60 days.",
+      "contentKey": "0xbcbff74ff44acf21e1a065a94c78c605435cae66e5f88ca083c1f6a2c8fae25d",
+      "referenceCommitment": "0xe0334dcc34ea508f4830ff495a1daefd7b49b3d2604629402315b6d76a8807c3"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "schema": "finchain-pouw.ledger-v2.audit/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "policy": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+  "domain": "0x0e69cc36e9168bb3058c493b9ee8cbf30ad78489921a35538002a859497b1da4",
+  "factDomain": "0x4f4a46465170e97d7807c613a80856b9dcb4ead299ffb2eb38f904d9ad89dc3f",
+  "epoch": "3",
+  "epochStart": "1796484761",
+  "epochEnd": "1796491961",
+  "snapshot": {
+    "number": 763051,
+    "hash": "0x445ccb1009cac7cd90af9fd3789292b9cf88e0eee271ff7ae2dca4400556ac15",
+    "timestamp": "1796548477"
+  },
+  "snapshotTag": "finalized",
+  "snapshotFinality": "finalized",
+  "observedAt": "2026-12-06T10:18:43.875Z",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-06T10:18:45.227Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "ok": true,
+  "agrees": true,
+  "complete": true,
+  "findings": [],
+  "undecided": [],
+  "mode": "standard",
+  "paramsVersion": 1,
+  "params": {
+    "activeFromEpoch": "0",
+    "budgetBase": "1000000000000000000000",
+    "halvingInterval": "8",
+    "splitG0Bps": "1000",
+    "workerCapBps": "2500",
+    "minBountyWei": "100000000000000",
+    "maxSubsidizedPerDemander": "3",
+    "maxSubsidizedPerPair": "1",
+    "subsidizeDeclaredRelated": false,
+    "operatorCapBps": "5000"
+  },
+  "budget": "1000000000000000000000",
+  "pools": {
+    "g0": "100000000000000000000",
+    "g1": "900000000000000000000"
+  },
+  "seed": "0xecb4d7e686804cd0b8b10ba90eaafd1e4af85e274f1102ab294fd46c20244a6d",
+  "digest": "0xb79db03fb9da87554be7a4f79b21f4a271b63ab4319c6c1e13f34b265799b208",
+  "receiptCount": "1",
+  "measured": {
+    "g0": "10",
+    "g1": "0"
+  },
+  "subsidized": {
+    "g0": "10",
+    "g1": "0"
+  },
+  "subject": "0xebff65a62b2c298f332993c80e4e1e9bde8d2135c6202f24cefa5799fd534f46",
+  "sealed": true,
+  "closeRecord": {
+    "present": true,
+    "block": 759653,
+    "blockTimestamp": "1796541681",
+    "txHash": "0x85e29a9e0e8819cc1fe765297f45d3b346b633982ffab0fe49c13cf726a09a56",
+    "logIndex": 0
+  },
+  "allocated": "25000000000000000000",
+  "unallocated": "975000000000000000000",
+  "tableHash": "0x0835e1fac6a60eb6ab65acc4fb382ec818fc711a3c23ebfcc76e7fdcbde702e4",
+  "table": [
+    {
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "operator": 4,
+      "admitted": true,
+      "receipts": 1,
+      "measured": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "subsidized": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "allocation": "25000000000000000000",
+      "allocationG0": "25000000000000000000",
+      "allocationG1": "0"
+    }
+  ],
+  "operators": [
+    {
+      "operator": 4,
+      "addresses": [
+        "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F"
+      ],
+      "subsidized": {
+        "g0": "10",
+        "g1": "0"
+      },
+      "share": {
+        "g0": "50000000000000000000",
+        "g1": "0"
+      },
+      "capped": {
+        "g0": true,
+        "g1": false
+      },
+      "allocated": {
+        "g0": "25000000000000000000",
+        "g1": "0"
+      },
+      "allocation": "25000000000000000000"
+    }
+  ],
+  "undeclaredAddresses": 0,
+  "entries": {
+    "direct": 1,
+    "delegated": 0,
+    "byTransaction": {
+      "the-entry": 1
+    },
+    "byPermitEvidence": {},
+    "bySignatureEvidence": {}
+  },
+  "permits": {
+    "supplied": [],
+    "foreign": [],
+    "unusable": []
+  },
+  "guards": [],
+  "facts": {
+    "recorded": 0,
+    "byEvidence": {
+      "derived-from-the-source": 1
+    }
+  },
+  "g1": {
+    "receipts": 0,
+    "subsidized": 0,
+    "byRelation": {},
+    "bySettlement": {},
+    "subsidizedByRelation": {},
+    "subsidizedBySettlement": {},
+    "byAuthorityEvidence": {},
+    "withFactRecorded": 0
+  },
+  "observations": [],
+  "receipts": [
+    {
+      "id": "6",
+      "pool": "g0",
+      "profileId": "0xdec3f522528aaf6d1777efe39ac7f7af94d70b92afe7a9f5cafe60a2fead6a4a",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "counterparty": "0x0000000000000000000000000000000000000000",
+      "operator": 4,
+      "role": "unclassified",
+      "unit": "none",
+      "contentKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "workId": "0xaee178b23734f9e7dab71b8b42f86cfc5bd2da3cdcaddb9396beac52a86e5a04",
+      "contributionId": "0x24a840763c6c12afd8e43650ffc3e7d2202f328c936209268cd35883a9ba6599",
+      "verdict": "accepted",
+      "eligibility": "eligible",
+      "relation": "none-found",
+      "gmuMeasured": "10",
+      "gmuSubsidized": "10",
+      "duplicateOf": "0",
+      "blockNumber": 731266,
+      "txHash": "0x157080639512eac94b37bbb0c048b54d85d21967303787f1a17de3521c2ecbb6",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "direct",
+        "participant": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+        "sender": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+        "origin": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transaction": "the-entry"
+      }
+    }
+  ],
+  "reading": [
+    "Test points are the value of a function of the ledger; nothing was issued, credited or made claimable.",
+    "An accepted receipt of the audit function shows a present address and a conforming submission, not an amount of computation.",
+    "relation none-found means no declared relation, not independence. The operator cap binds the addresses that the policy attributes to one declared operator; it does not find a party that declares several operators, or none.",
+    "A settled tender is evidence of a settlement confirmed by its owner or under its owner's permit, not of independent demand.",
+    "A receipt entered through a delegate names the digest of a permit. Where the delegate's own transaction is the entry's call, the permit is read from that call and the whole call is held to the receipt; where the call went through another contract and the permit was given to this run, the record holds the given permit against the receipt; otherwise the record holds the digest and nothing about the permit.",
+    "The ledger asked a contract account for its signature when the receipt was recorded; this run did not ask again. Whether an account had code at that moment is not in the block that was read: which of the ledger's two rules a permit passed is inferred from the permit and the frozen rules - a permit without a guard passes for an account without code only, one with a guard for an account with code only - and the account's code at the snapshot is reported beside it and decides nothing.",
+    "A receipt listed under undecided was not re-decided: its work is of a function or a module this client does not read. Its recorded status is in the totals as recorded, and complete is false. complete says that the work of every receipt was re-decided within what this client reads; it does not say that the authorization behind each receipt was shown, which each receipt's entry says for itself.",
+    "The ledger reads a tender as it stands when it is confirmed; observations list what the tender's log shows about the moment it settled.",
+    "The tender's log shows the authority that was registered before an acceptance. It does not establish who carried out a verification; where the authority changed in the acceptance's own transaction the record says evidence-insufficient and concludes nothing about a party.",
+    "A work fact is what anyone had the module read from a settled tender; it is no receipt, and it counts nothing.",
+    "Everything was read at the one block named in snapshot; sealed and closeRecord are as of that block.",
+    "Every party of this deployment belongs to one operator: the deployment as a whole is a controlled self-test, whatever the mode of an epoch."
+  ],
+  "resultHash": "8d3919883bb715d4d7f3c02bac19f12f080676adfff6f37a6e56bb8c0467523e",
+  "reportHash": "66ac8b762554674f6ad2046f1e7ce0cce729327ae1edc792d97b8e36bbea3934"
+}

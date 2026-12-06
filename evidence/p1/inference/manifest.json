@@ -1,0 +1,112 @@
+{
+  "schema": "finchain-pouw.deployment/2",
+  "name": "finchain-mainnet-p1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "chainId": 8454,
+  "rpc": "https://rpc.mainnet.finchain.one",
+  "logChunk": 50000,
+  "deployBlock": 719494,
+  "policyDeployBlock": 719494,
+  "ledgerDeployBlock": 719496,
+  "tenderDeployBlock": 719097,
+  "protocol": "0.3.8",
+  "contracts": {
+    "GenesisPolicyV2": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+    "SeedSource": "0xb556De58553B3D43279870274a1ba79d99bFC05d",
+    "GenesisLedgerV2": "0x86e57747196B4f19E39B790c291643e09320A71D",
+    "AuditV1": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2",
+    "TenderAdapter8414V2": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83",
+    "InferenceVerifierV1": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+    "InferenceModuleV1": "0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99"
+  },
+  "code": {
+    "GenesisPolicyV2": {
+      "contract": "GenesisPolicyV2",
+      "codeHash": "0x42aa58f255a275c73d954a60eb5ae13c92a12fe421ad6efc331086e775f836f6",
+      "deployTx": "0xb1c71451383334f3055d9932cc1be96b788fc734536048bf598b73ac349f4941",
+      "block": 719494
+    },
+    "SeedSource": {
+      "contract": "L1BlockSeedSource",
+      "codeHash": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f",
+      "deployTx": "0xd6f21cdf743a261ea884e54c00fefefd375bb89c163b8c28458d5a317f034330",
+      "block": 719495
+    },
+    "GenesisLedgerV2": {
+      "contract": "GenesisLedgerV2",
+      "codeHash": "0x89ab5793b2cf94512d7bca3b4e138339e9ae72829deb06599dd75fea2ea0e6ca",
+      "deployTx": "0x4eb8d038f383df4e1532a02cae869a2b8e0dcc6e9685bdecab52b9b2cb93e12a",
+      "block": 719496
+    },
+    "AuditV1": {
+      "contract": "AuditV1",
+      "codeHash": "0x126e54bcc9c003eb4432db5183e468d98ddb108c61ae693b50e8e8fcc55570ba",
+      "deployTx": "0xfa4f76566dbdf77d5c3bcf2d2ce2b2081eb4edebb65dac6c977f9ee058446f16",
+      "block": 719497
+    },
+    "TenderAdapter8414V2": {
+      "contract": "TenderAdapter8414V2",
+      "codeHash": "0xff2b3f83f51a50c8373cefdc45f91c162a1bf061d2d5ec483f15f938486e54a3",
+      "deployTx": "0x006eb34a17aacbf25da18a8e735834553a39c2f2c98479e09afcdbf4abd7e81c",
+      "block": 719498
+    },
+    "InferenceVerifierV1": {
+      "contract": "InferenceVerifierV1",
+      "codeHash": "0x714d778f12a766d55d9374bd48f473a1a47feea74432faf81593ccaa3e7aebb4",
+      "deployTx": "0xccb0899a27415fda717b3a64e7dcf33684e5362f1f092687f475fc804e6c216c",
+      "block": 719516
+    },
+    "InferenceModuleV1": {
+      "contract": "InferenceModuleV1",
+      "codeHash": "0x8bcd880ba9c9b90f3e6da58267dbb431f39120801b4650c8c359a580ebdd76eb",
+      "deployTx": "0xd6ad7c846ad7ddc6838b2dfcff64dae6a6cd0161751477d41669ed6610410072",
+      "block": 719517
+    }
+  },
+  "external": {
+    "taskToken8414": {
+      "address": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+      "deployBlock": 719097,
+      "deployTx": "0x756989ad892a87eb7d709a4e7387c8b68e891ff7eefa5d81400f8bda9f1a4ec3",
+      "codeHash": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+    }
+  },
+  "guards": {},
+  "clock": {
+    "genesisTime": 1796463161,
+    "epochDuration": 7200
+  },
+  "profiles": {
+    "g1.inference": {
+      "version": 1,
+      "activeFromEpoch": 0,
+      "module": "0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99",
+      "verifier": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+      "baseGmu": 50,
+      "maxGmuPerWorkerPerEpoch": 500,
+      "unitSetRoot": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc",
+      "issuerSetRoot": "0x799166f2bb18ec78b97dae435f18cc3009efebd7de2bb6c8cc44f2cf1780a5dc",
+      "issuers": [
+        "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D"
+      ],
+      "fixtureSet": {
+        "file": "published-set.json",
+        "sha256": "c8e28be687cbc86b027e06d2ec81be42f943edf374a24b5a4fae64b0c0d1eb99",
+        "root": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc",
+        "fixtures": 5
+      },
+      "settlement": {
+        "path": "commit-reveal-verifier",
+        "commitDomain": "0x0852e3f06e1f0d6a6bf91767217897a3aca1822e43616afcda836b45d98242b6"
+      }
+    }
+  },
+  "extends": {
+    "name": "finchain-mainnet-p1",
+    "manifestSha256": "af5936f9a9e450bb6126f12992eb868c67b2ca07de00d6b3bc44c840e2dc6c5e"
+  }
+}

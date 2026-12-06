@@ -1,0 +1,45 @@
+{
+  "schema": "finchain-pouw.task-token-deployment/1",
+  "chainId": 8454,
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T08:49:29.580Z",
+  "ok": true,
+  "contract": "TaskToken",
+  "address": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+  "deployBlock": 719097,
+  "deployTx": "0x756989ad892a87eb7d709a4e7387c8b68e891ff7eefa5d81400f8bda9f1a4ec3",
+  "codeHash": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa",
+  "constructor": {
+    "name": "Finchain PoUW Task",
+    "symbol": "PTASK"
+  },
+  "deployer": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+  "gasUsed": "5294207",
+  "build": {
+    "file": "build/erc8414/TaskToken.json",
+    "sha256": "933564349784c9d34a9a824e3aad329c1b8a41166332dab07ad73daad6a0ff0a",
+    "buildRecord": "build/erc8414/build-record.json",
+    "buildRecordSha256": "b434de70f82bb4efa224a1212297af63298777eec8d031acb1db77547ea76137"
+  },
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "checks": [
+    {
+      "check": "the code on chain is the build's",
+      "ok": true,
+      "value": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+    },
+    {
+      "check": "the name and the symbol are the ones given",
+      "ok": true,
+      "value": "Finchain PoUW Task / PTASK"
+    },
+    {
+      "check": "the contract's history starts in the block of its creation",
+      "ok": true,
+      "value": "no code at block 719096: all of its history is at or after block 719097"
+    }
+  ]
+}

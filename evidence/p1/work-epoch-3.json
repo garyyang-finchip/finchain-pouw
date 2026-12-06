@@ -1,0 +1,89 @@
+{
+  "schema": "finchain-pouw.ledger-v2.run/2",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T15:35:08.045Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "command": "work",
+  "given": {
+    "sendingKey": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+    "permit": null
+  },
+  "transactions": [
+    {
+      "step": "openEpoch",
+      "txHash": "0x5cf546a7b95d728ea41df4a1999d86d38958a074eb953b109a5f1274af28d566",
+      "from": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "nonce": 10,
+      "status": "confirmed",
+      "block": 731265,
+      "gasUsed": "98868"
+    },
+    {
+      "step": "submitG0",
+      "txHash": "0x157080639512eac94b37bbb0c048b54d85d21967303787f1a17de3521c2ecbb6",
+      "from": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "nonce": 11,
+      "status": "confirmed",
+      "block": 731266,
+      "gasUsed": "559325"
+    }
+  ],
+  "alreadyRecorded": false,
+  "label": "direct-by-key",
+  "participant": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+  "sender": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+  "origin": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+  "permit": null,
+  "epoch": "3",
+  "receiptId": "6",
+  "contributionId": "0x24a840763c6c12afd8e43650ffc3e7d2202f328c936209268cd35883a9ba6599",
+  "txHash": "0x157080639512eac94b37bbb0c048b54d85d21967303787f1a17de3521c2ecbb6",
+  "block": 731266,
+  "gasUsed": "559325",
+  "recordedIn": "this run's transaction",
+  "receipt": {
+    "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+    "counterparty": "0x0000000000000000000000000000000000000000",
+    "sender": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+    "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "status": {
+    "verdict": "accepted",
+    "eligibility": "eligible",
+    "relation": "none-found",
+    "gmuMeasured": "10",
+    "gmuSubsidized": "10"
+  },
+  "differences": [],
+  "work": {
+    "audited": "2",
+    "subject": "0xba04edda52f80af452bb38731b3fd834ee593cd17a7bf71f58b3bc854b9c6462",
+    "receipts": 5,
+    "tableHash": "0x18a84de0b0dba31eeb10b92aac8cc8c3287ad903dcafb238507d7cbd21cc024b",
+    "agrees": true,
+    "complete": true
+  },
+  "reading": [
+    "This run sent the transactions listed, each written down when the endpoint took it and again with its outcome; the last recorded the receipt.",
+    "The receipt was entered directly, with no permit, in a transaction whose origin is the participant: the participant's own key sent it.",
+    "Participant, sender and origin are recorded apart: the participant is the worker or the demander of record, the sender called the entry, the origin is the transaction's top-level sender.",
+    "This record says which run of the reference client sent the transactions, started by whoever holds the sending key. It is no evidence that the participant's own software initiated the work, or of who ran a model."
+  ],
+  "resultHash": "42e54e4f7b9f55d482eefc8627f3ab18552a54e7b46bfaefed9b707124e0ef5a",
+  "reportHash": "08a2e212a33cda8961a37f8c0ed655935228cbed99cd1efc90465a1832a9e3f2"
+}

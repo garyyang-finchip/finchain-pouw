@@ -1,0 +1,51 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T14:10:07.553Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-decide",
+  "tokenId": "3",
+  "submissionId": "1",
+  "outcome": "settled",
+  "referenceHash": "0x1c77b0c08a01d3dc94fe88ec9e05f62406859601056b4f1507b7b536dfb043e2",
+  "transaction": {
+    "step": "settle",
+    "txHash": "0x631196916b39fdc001f964d4bb441151057a7a852d4747011bdf0059a329d3eb",
+    "block": 728716,
+    "gasUsed": "202037",
+    "status": 1
+  },
+  "fixtureId": "acc-003",
+  "transactions": [
+    {
+      "step": "settle",
+      "txHash": "0x631196916b39fdc001f964d4bb441151057a7a852d4747011bdf0059a329d3eb",
+      "block": 728716,
+      "gasUsed": "202037",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "e7066f3706ec467a867265d3d4f43f650c66bfd81b9e97bb4251b95c17f4eddb",
+  "reportHash": "f41d977cb018805db93410e91f85b392897cb7c010e5b808a7f4a2c124abadc2"
+}

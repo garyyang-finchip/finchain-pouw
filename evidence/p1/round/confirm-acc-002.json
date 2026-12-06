@@ -1,0 +1,64 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T14:10:05.685Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-confirm",
+  "tokenId": "2",
+  "submissionId": "1",
+  "envelopeHash": "0x9396898e3c49241946ce1b1b6fc9ee66af5c1013605e5071f6744f1c1d0295d2",
+  "unitProof": {
+    "siblings": [
+      "0x092c455d47a2894a579972d27ee31744a128292149924b55e4c2d81c0d6a623f",
+      "0xfd5f517660796130662a32d605c201c9b6d17db38f6eadf8715c58cf38a1b6dd",
+      "0xf39c4c209271c88f0d57c4bed49d0592efa9ecc84cb8d7a8d99eb97d6195cf5e"
+    ],
+    "positions": "1"
+  },
+  "issuerProof": {
+    "siblings": [],
+    "positions": "0"
+  },
+  "receiptId": "2",
+  "ineligible": 9,
+  "unit": 1,
+  "transaction": {
+    "step": "confirm",
+    "txHash": "0x72127cdff345737b6872341029cf6eba402a97c9f9862fe0938eca0bff4918a0",
+    "block": 728715,
+    "gasUsed": "607549",
+    "status": 1
+  },
+  "transactions": [
+    {
+      "step": "confirm",
+      "txHash": "0x72127cdff345737b6872341029cf6eba402a97c9f9862fe0938eca0bff4918a0",
+      "block": 728715,
+      "gasUsed": "607549",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "3e88eaa501eb903fc2fe859ccc5a5409b8d2d1d9c0b454cd55f615e7a586203a",
+  "reportHash": "2ac1bdd8c8feb1d91830ccc8ed3adecb3b53b4b6df70bb76c82c79ca15f65c22"
+}

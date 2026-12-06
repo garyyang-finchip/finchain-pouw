@@ -1,0 +1,147 @@
+{
+  "schema": "finchain-pouw.inference-round/1",
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "manifest": {
+    "name": "manifest.json",
+    "sha256": "e4bf574ba1d3f6bcde87336a3c529a8bced6bd1de15c0811bd962f402c96d5f1"
+  },
+  "publishedSet": {
+    "name": "published-set.json",
+    "sha256": "c8e28be687cbc86b027e06d2ec81be42f943edf374a24b5a4fae64b0c0d1eb99",
+    "root": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc"
+  },
+  "set": {
+    "name": "finchain-mainnet-p1 acceptance set",
+    "root": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc"
+  },
+  "provider": {
+    "name": "minimax",
+    "kind": "chat-completions",
+    "model": "MiniMax-M3.1-Flash",
+    "endpointHost": "api.minimax.io"
+  },
+  "terms": {
+    "bountyEth": "0.0001",
+    "commitAfter": 900,
+    "revealAfter": 1800,
+    "operator": 4,
+    "demanderOperator": 3
+  },
+  "fixtures": [
+    {
+      "fixture": "acc-001",
+      "steps": {
+        "demand": 0,
+        "answer": 0,
+        "commit": 0,
+        "reveal": 0,
+        "decide": 0,
+        "confirm": 0
+      },
+      "tokenId": "1",
+      "commitDeadline": "1796478845",
+      "revealDeadline": "1796479745",
+      "outcome": "settled",
+      "reason": null,
+      "receiptId": "1",
+      "ineligible": 0,
+      "unit": 1,
+      "epoch": 2
+    },
+    {
+      "fixture": "acc-002",
+      "steps": {
+        "demand": 0,
+        "answer": 0,
+        "commit": 0,
+        "reveal": 0,
+        "decide": 0,
+        "confirm": 0
+      },
+      "tokenId": "2",
+      "commitDeadline": "1796478857",
+      "revealDeadline": "1796479757",
+      "outcome": "settled",
+      "reason": null,
+      "receiptId": "2",
+      "ineligible": 9,
+      "unit": 1,
+      "epoch": 2
+    },
+    {
+      "fixture": "acc-003",
+      "steps": {
+        "demand": 0,
+        "answer": 0,
+        "commit": 0,
+        "reveal": 0,
+        "decide": 0,
+        "confirm": 0
+      },
+      "tokenId": "3",
+      "commitDeadline": "1796478867",
+      "revealDeadline": "1796479767",
+      "outcome": "settled",
+      "reason": null,
+      "receiptId": "3",
+      "ineligible": 9,
+      "unit": 1,
+      "epoch": 2
+    },
+    {
+      "fixture": "acc-004",
+      "steps": {
+        "demand": 0,
+        "answer": 0,
+        "commit": 0,
+        "reveal": 0,
+        "decide": 0,
+        "confirm": 0
+      },
+      "tokenId": "4",
+      "commitDeadline": "1796478877",
+      "revealDeadline": "1796479777",
+      "outcome": "settled",
+      "reason": null,
+      "receiptId": "4",
+      "ineligible": 9,
+      "unit": 1,
+      "epoch": 2
+    },
+    {
+      "fixture": "acc-005",
+      "steps": {
+        "demand": 0,
+        "answer": 0,
+        "commit": 0,
+        "reveal": 0,
+        "decide": 0,
+        "confirm": 0
+      },
+      "tokenId": "5",
+      "commitDeadline": "1796478887",
+      "revealDeadline": "1796479787",
+      "outcome": "settled",
+      "reason": null,
+      "receiptId": "5",
+      "ineligible": 9,
+      "unit": 1,
+      "epoch": 2
+    }
+  ],
+  "finishedAt": "2026-12-05T14:10:17Z",
+  "reading": [
+    "Each step is a command of its own with its own record in this directory; this record says which ran, in what order and how each ended (exit status 0 is success).",
+    "The waits are the verifier's deadlines read from the chain's latest block; no other condition held a step back."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "finchain-pouw.inference-run/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T13:55:11.306Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "profile": "g1.inference",
+  "command": "inference-reveal",
+  "tokenId": "5",
+  "submissionId": "1",
+  "contentKey": "0xbcbff74ff44acf21e1a065a94c78c605435cae66e5f88ca083c1f6a2c8fae25d",
+  "answerHash": "0x9c575779430b8fb49dd956dfa0929445cfead26baf2337571728f362c6df2007",
+  "envelopeHash": "0xece80cc2b60b4343ca94766298aaed5b02478e0feacc56161765afa50f54d8ce",
+  "referenceCommitment": "0xe0334dcc34ea508f4830ff495a1daefd7b49b3d2604629402315b6d76a8807c3",
+  "transaction": {
+    "step": "reveal",
+    "txHash": "0xbafc7afe127a5277e3eb36dafcb8cd92e8248e045620eafb3f416c856409d518",
+    "block": 728268,
+    "gasUsed": "194431",
+    "status": 1
+  },
+  "transactions": [
+    {
+      "step": "reveal",
+      "txHash": "0xbafc7afe127a5277e3eb36dafcb8cd92e8248e045620eafb3f416c856409d518",
+      "block": 728268,
+      "gasUsed": "194431",
+      "status": 1
+    }
+  ],
+  "reading": [
+    "This run sent the transactions listed. The order of the path - commit before the commit deadline, reveal after it and before the reveal deadline, the reference after the reveal deadline - is enforced by the verifier, not by this client.",
+    "The answer committed to came from whatever the worker ran; this client did not produce it, and the envelope states what did. A stand-in's delivery is evidence of the path and of nothing a model did.",
+    "Whoever holds the sending key started this run; the record does not say which program decided to do so."
+  ],
+  "resultHash": "c3429bb783b76170fed426009b7a6397789de27d9a77dc16349c63319a529cfe",
+  "reportHash": "f5c3549eddb8d3eacb505948936a296c0f44d9a1686944275dec4340af17c44d"
+}

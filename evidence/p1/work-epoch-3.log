@@ -1,0 +1,7 @@
+nohup: ignoring input
+  submitted openEpoch: tx 0x5cf546a7b95d728ea41df4a1999d86d38958a074eb953b109a5f1274af28d566 from 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F, nonce 10
+  confirmed openEpoch: tx 0x5cf546a7b95d728ea41df4a1999d86d38958a074eb953b109a5f1274af28d566 from 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F, nonce 10 in block 731265
+  submitted submitG0: tx 0x157080639512eac94b37bbb0c048b54d85d21967303787f1a17de3521c2ecbb6 from 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F, nonce 11
+  confirmed submitG0: tx 0x157080639512eac94b37bbb0c048b54d85d21967303787f1a17de3521c2ecbb6 from 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F, nonce 11 in block 731266
+epoch 3: 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F audited epoch 2 (5 receipts), sent by 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F for itself; receipt 6 accepted, eligible, GMU 10/10; 2 transaction(s), the last 0x157080639512eac94b37bbb0c048b54d85d21967303787f1a17de3521c2ecbb6
+  label direct-by-key

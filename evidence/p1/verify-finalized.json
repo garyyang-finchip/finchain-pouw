@@ -1,0 +1,341 @@
+{
+  "schema": "finchain-pouw.ledger-v2.deployment-check/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "snapshot": {
+    "number": 757735,
+    "hash": "0x61d2b8a6f0544a33ba272c69dbe8ffc6f783c8349c6517d079b6ba1656e1c4b3",
+    "timestamp": "1796537845"
+  },
+  "snapshotTag": "finalized",
+  "snapshotFinality": "finalized",
+  "observedAt": "2026-12-06T07:21:22.198Z",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-06T07:21:23.236Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "ok": true,
+  "epoch": "10",
+  "started": true,
+  "steward": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+  "paused": false,
+  "code": {
+    "GenesisPolicyV2": {
+      "address": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+      "contract": "GenesisPolicyV2",
+      "codeHash": "0x42aa58f255a275c73d954a60eb5ae13c92a12fe421ad6efc331086e775f836f6"
+    },
+    "SeedSource": {
+      "address": "0xb556De58553B3D43279870274a1ba79d99bFC05d",
+      "contract": "L1BlockSeedSource",
+      "codeHash": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f"
+    },
+    "GenesisLedgerV2": {
+      "address": "0x86e57747196B4f19E39B790c291643e09320A71D",
+      "contract": "GenesisLedgerV2",
+      "codeHash": "0x89ab5793b2cf94512d7bca3b4e138339e9ae72829deb06599dd75fea2ea0e6ca"
+    },
+    "AuditV1": {
+      "address": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2",
+      "contract": "AuditV1",
+      "codeHash": "0x126e54bcc9c003eb4432db5183e468d98ddb108c61ae693b50e8e8fcc55570ba"
+    },
+    "TenderAdapter8414V2": {
+      "address": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83",
+      "contract": "TenderAdapter8414V2",
+      "codeHash": "0xff2b3f83f51a50c8373cefdc45f91c162a1bf061d2d5ec483f15f938486e54a3"
+    },
+    "InferenceVerifierV1": {
+      "address": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+      "contract": "InferenceVerifierV1",
+      "codeHash": "0x714d778f12a766d55d9374bd48f473a1a47feea74432faf81593ccaa3e7aebb4"
+    },
+    "InferenceModuleV1": {
+      "address": "0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99",
+      "contract": "InferenceModuleV1",
+      "codeHash": "0x8bcd880ba9c9b90f3e6da58267dbb431f39120801b4650c8c359a580ebdd76eb"
+    }
+  },
+  "checks": [
+    {
+      "what": "the manifest is of schema finchain-pouw.deployment/2",
+      "ok": true,
+      "detail": "finchain-pouw.deployment/2"
+    },
+    {
+      "what": "GenesisPolicyV2: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "GenesisPolicyV2"
+    },
+    {
+      "what": "GenesisPolicyV2 at 0xfFad3a00EA6848A297699334894BCD381be3a2c0: the code on chain is this repository's build of GenesisPolicyV2 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "GenesisPolicyV2: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x42aa58f255a275c73d954a60eb5ae13c92a12fe421ad6efc331086e775f836f6"
+    },
+    {
+      "what": "GenesisPolicyV2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0xb1c71451383334f3055d9932cc1be96b788fc734536048bf598b73ac349f4941: status 1, contract 0xfFad3a00EA6848A297699334894BCD381be3a2c0, block 719494"
+    },
+    {
+      "what": "SeedSource: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "L1BlockSeedSource"
+    },
+    {
+      "what": "SeedSource at 0xb556De58553B3D43279870274a1ba79d99bFC05d: the code on chain is this repository's build of L1BlockSeedSource (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "SeedSource: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f"
+    },
+    {
+      "what": "SeedSource: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0xd6f21cdf743a261ea884e54c00fefefd375bb89c163b8c28458d5a317f034330: status 1, contract 0xb556De58553B3D43279870274a1ba79d99bFC05d, block 719495"
+    },
+    {
+      "what": "GenesisLedgerV2: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "GenesisLedgerV2"
+    },
+    {
+      "what": "GenesisLedgerV2 at 0x86e57747196B4f19E39B790c291643e09320A71D: the code on chain is this repository's build of GenesisLedgerV2 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "GenesisLedgerV2: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x89ab5793b2cf94512d7bca3b4e138339e9ae72829deb06599dd75fea2ea0e6ca"
+    },
+    {
+      "what": "GenesisLedgerV2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x4eb8d038f383df4e1532a02cae869a2b8e0dcc6e9685bdecab52b9b2cb93e12a: status 1, contract 0x86e57747196B4f19E39B790c291643e09320A71D, block 719496"
+    },
+    {
+      "what": "AuditV1: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "AuditV1"
+    },
+    {
+      "what": "AuditV1 at 0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2: the code on chain is this repository's build of AuditV1 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "AuditV1: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x126e54bcc9c003eb4432db5183e468d98ddb108c61ae693b50e8e8fcc55570ba"
+    },
+    {
+      "what": "AuditV1: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0xfa4f76566dbdf77d5c3bcf2d2ce2b2081eb4edebb65dac6c977f9ee058446f16: status 1, contract 0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2, block 719497"
+    },
+    {
+      "what": "TenderAdapter8414V2: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "TenderAdapter8414V2"
+    },
+    {
+      "what": "TenderAdapter8414V2 at 0xcC7531686A329D6d02ab666F57CE4f6F79c80C83: the code on chain is this repository's build of TenderAdapter8414V2 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "TenderAdapter8414V2: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0xff2b3f83f51a50c8373cefdc45f91c162a1bf061d2d5ec483f15f938486e54a3"
+    },
+    {
+      "what": "TenderAdapter8414V2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0x006eb34a17aacbf25da18a8e735834553a39c2f2c98479e09afcdbf4abd7e81c: status 1, contract 0xcC7531686A329D6d02ab666F57CE4f6F79c80C83, block 719498"
+    },
+    {
+      "what": "InferenceVerifierV1: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "InferenceVerifierV1"
+    },
+    {
+      "what": "InferenceVerifierV1 at 0x5BE2079D4aD552987C9538C7B720F4a58E2398D1: the code on chain is this repository's build of InferenceVerifierV1 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "InferenceVerifierV1: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x714d778f12a766d55d9374bd48f473a1a47feea74432faf81593ccaa3e7aebb4"
+    },
+    {
+      "what": "InferenceVerifierV1: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0xccb0899a27415fda717b3a64e7dcf33684e5362f1f092687f475fc804e6c216c: status 1, contract 0x5BE2079D4aD552987C9538C7B720F4a58E2398D1, block 719516"
+    },
+    {
+      "what": "InferenceModuleV1: a role of a v2 deployment, filled by the build it names",
+      "ok": true,
+      "detail": "InferenceModuleV1"
+    },
+    {
+      "what": "InferenceModuleV1 at 0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99: the code on chain is this repository's build of InferenceModuleV1 (build/v2)",
+      "ok": true
+    },
+    {
+      "what": "InferenceModuleV1: the code hash is the one the manifest records",
+      "ok": true,
+      "detail": "0x8bcd880ba9c9b90f3e6da58267dbb431f39120801b4650c8c359a580ebdd76eb"
+    },
+    {
+      "what": "InferenceModuleV1: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+      "ok": true,
+      "detail": "transaction 0xd6ad7c846ad7ddc6838b2dfcff64dae6a6cd0161751477d41669ed6610410072: status 1, contract 0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99, block 719517"
+    },
+    {
+      "what": "the manifest names every contract of the deployment and records its code",
+      "ok": true
+    },
+    {
+      "what": "the manifest names where each log starts: at or before the block its contract was deployed in, and not after this block",
+      "ok": true,
+      "detail": "deployBlock 719494, policy 719494 (deployed in 719494), ledger 719496 (deployed in 719496), tender 719097; this block 757735"
+    },
+    {
+      "what": "the tenders' log starts where the manifest says the ERC-8414 contract was deployed",
+      "ok": true,
+      "detail": "tenderDeployBlock 719097, external.taskToken8414.deployBlock 719097"
+    },
+    {
+      "what": "the tenders' log holds the ERC-8414 contract's whole history: it starts no later than the contract's first block",
+      "ok": true,
+      "detail": "no code at block 719096: all of its history is at or after block 719097"
+    },
+    {
+      "what": "the ledger is the manifest's GenesisLedgerV2",
+      "ok": true,
+      "detail": "0x86e57747196B4f19E39B790c291643e09320A71D"
+    },
+    {
+      "what": "the ledger's policy is the manifest's GenesisPolicyV2",
+      "ok": true,
+      "detail": "0xfFad3a00EA6848A297699334894BCD381be3a2c0"
+    },
+    {
+      "what": "the ledger's seed source is the manifest's SeedSource",
+      "ok": true,
+      "detail": "0xb556De58553B3D43279870274a1ba79d99bFC05d"
+    },
+    {
+      "what": "the ledger answers at this block as it did when the connection was made",
+      "ok": true
+    },
+    {
+      "what": "the policy's clock is the manifest's",
+      "ok": true,
+      "detail": "genesis 1796463161, epochs of 7200 s"
+    },
+    {
+      "what": "the audit function reads this ledger",
+      "ok": true
+    },
+    {
+      "what": "the audit function is audit-v1",
+      "ok": true
+    },
+    {
+      "what": "the adapter reports to this ledger",
+      "ok": true
+    },
+    {
+      "what": "the adapter reads the manifest's ERC-8414 contract",
+      "ok": true,
+      "detail": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451"
+    },
+    {
+      "what": "the adapter records under g1.tender",
+      "ok": true
+    },
+    {
+      "what": "the g1.inference profile names its verifier and its module and records their code",
+      "ok": true
+    },
+    {
+      "what": "the inference module reports to this ledger",
+      "ok": true
+    },
+    {
+      "what": "the inference module reads this policy",
+      "ok": true
+    },
+    {
+      "what": "the inference module reads the manifest's ERC-8414 contract",
+      "ok": true,
+      "detail": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451"
+    },
+    {
+      "what": "the inference module reads the manifest's InferenceVerifierV1",
+      "ok": true,
+      "detail": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1"
+    },
+    {
+      "what": "the inference module records under g1.inference",
+      "ok": true
+    },
+    {
+      "what": "the verifier declares itself a machine-settlement verifier of ERC-8414",
+      "ok": true
+    },
+    {
+      "what": "the manifest records the ERC-8414 contract's code",
+      "ok": true
+    },
+    {
+      "what": "the ERC-8414 contract's code is what it was when the adapter was pointed at it",
+      "ok": true,
+      "detail": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+    },
+    {
+      "what": "epoch 10: the g0.ref profile's function is the manifest's AuditV1",
+      "ok": true,
+      "detail": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2"
+    },
+    {
+      "what": "epoch 10: the g1.tender profile's adapter is the manifest's TenderAdapter8414V2",
+      "ok": true,
+      "detail": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83"
+    },
+    {
+      "what": "epoch 10: the g1.inference profile version in force is the manifest's: version 1, the module, counting task units, with the two roots recorded",
+      "ok": true,
+      "detail": "version 1, module 0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99, countsUnits true, unitSetRoot 0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc, issuerSetRoot 0x799166f2bb18ec78b97dae435f18cc3009efebd7de2bb6c8cc44f2cf1780a5dc"
+    },
+    {
+      "what": "the manifest names the fixture set the root commits to, by file and SHA-256",
+      "ok": true,
+      "detail": "the set's content is held to the root by the client that loads it, not here"
+    },
+    {
+      "what": "the ERC-8506 pin (2b62b617): the four schema copies carry the pinned hashes and compile",
+      "ok": true
+    },
+    {
+      "what": "the manifest records the guard of every account the policy bound one to",
+      "ok": true,
+      "detail": "0 account(s)"
+    }
+  ],
+  "resultHash": "8b72aa9a06b1346c96fd22287e291847ac4f3f8690ca4a339449a38d72a5eace",
+  "reportHash": "067a0c31a06c0426bd1c73113709b92dab0bb994ad821c88bb4964c903e89e90"
+}

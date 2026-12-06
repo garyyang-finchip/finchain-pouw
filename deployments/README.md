@@ -90,8 +90,10 @@ the path of the superseded manifest relative to the configuration. Its record is
 file, and from release 0.2.1 a journal created before anything is sent holds every transaction
 the moment it is taken, its outcome after it, and in the end the manifest and the record; from
 release 0.2.2 each event is also shown on the standard error first, and a journal that cannot be
-written stops the deployment, which then lists the transactions it took there. No v2 deployment
-exists on a public chain yet; the rehearsal makes one on a development network.
+written stops the deployment, which then lists the transactions it took there. The first v2
+deployment on a public chain is round R2b's on Finchain Sepolia (`finchain-sepolia-r2b.json`), and
+the first on the Finchain mainnet that of phase 1 (`finchain-mainnet-p1.json`); the rehearsal
+makes one on a development network.
 
 ## Making a deployment
 
@@ -110,6 +112,8 @@ that lists every transaction and the hash of every build used. `docs/r2-runbook.
 | File | What it is |
 | --- | --- |
 | `finchain-mainnet-p1.config.json` | the configuration of phase 1 on the Finchain mainnet (`finchain-pouw.deploy-config/2`, `docs/mainnet-operation.md`, A91): chain 8454, environment `mainnet` with the labels `controlled-self-test` and `test-points`, the parameters round R2b used from its epoch 1 as the one version from epoch 0, the two built-in profiles, the keys `inf-demander` and `inf-worker` under operators 3 and 4, no cell guard. It names no ERC-8414 contract: `scripts/deploy-v2.js --task-token` takes the record of `scripts/deploy-task-token.js` |
+| `finchain-mainnet-p1.json` | the manifest of phase 1 on the Finchain mainnet (`finchain-pouw.deployment/2`), byte for byte as `scripts/deploy-v2.js --task-token` wrote it on E05 on 2026-12-05: chain 8454, ledger `0x86e57747196B4f19E39B790c291643e09320A71D`, genesis time 1796463161 (2026-12-05T09:32:41Z), epochs of 7200 s, its contracts deployed in blocks 719494 to 719498, the tenders read from the deployment's own ERC-8414 contract `0x027bf3a7fcDD293d440bC9faD09bf62f38830451` from its block 719097. `pouw verify` found it a MATCH at finalized block 757735; the records are in `evidence/p1/` |
+| `finchain-mainnet-p1-inference.json` | the manifest of the `g1.inference` profile of phase 1, byte for byte as `scripts/deploy-inference.js` wrote it on E05: `finchain-mainnet-p1.json`, which it names by SHA-256 under `extends`, with the verifier `0x5BE2079D4aD552987C9538C7B720F4a58E2398D1` and the module `0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99` added, deployed in blocks 719516 and 719517, and version 1 from epoch 0 with its set's root and issuers' root. Its name is the deployment's, `finchain-mainnet-p1`. The input of phase 1's round, its check at a finalized block and its audits |
 | `finchain-sepolia-r2b.config.json` | the configuration of round R2b on Finchain Sepolia (`finchain-pouw.deploy-config/2`, `docs/r2b-operation.md`): ledger v2, the parameters of round R2a with an operator cap of 5000, the OG and cell-b as Cell Accounts under one operator behind the cell guard, a delegate of each, the ERC-8414 contract's log held to its creation transaction, and round R2a superseded. Deployed on 2026-11-28 as `finchain-sepolia-r2b.json` below |
 | `finchain-sepolia-r2.config.json` | the configuration of round R2a on Finchain Sepolia: two-hour epochs, a 10 / 90 split, epoch 0 as a controlled self-test and a standard version from epoch 1, two wallets of one operator (`docs/decisions.md`, A34) |
 | `finchain-sepolia.identities.json` | public addresses for `scripts/identity-check.js` and `scripts/cell-probe.js`, with the environment they are of (`public-testnet`, from release 0.1.11): the two FOGA cells on Finchain Sepolia, each with its Cell Account and its owner-wallet address, and the tender of their recorded business loop |

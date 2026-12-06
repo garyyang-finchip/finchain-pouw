@@ -1,0 +1,501 @@
+{
+  "schema": "finchain-pouw.deployment-record/2",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-05T09:03:04.320Z",
+  "ok": true,
+  "steward": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "host": {
+    "node": "v22.22.0",
+    "platform": "linux/x64"
+  },
+  "builds": {
+    "build/v2/AuditV1.json": "0c228d9288b93d8ee415476a998bba36d5c04e094d0b723b1d05c854ba97381a",
+    "build/v2/GenesisLedgerV2.json": "16dbc3cd26df16e14e659bd97d2db8f7cbaf0830dbe27a2b217b802c9011c23e",
+    "build/v2/GenesisPolicyV2.json": "b9d4ba68079f177c8c18117fdb33c3f8f6b5a7ea5f84374b408478e4c0d85710",
+    "build/v2/L1BlockSeedSource.json": "a865e9bf8881d832d64ac31de6ca5086367d60d6f4c6120f2203607dee36c3fd",
+    "build/v2/TenderAdapter8414V2.json": "ac723522f8be4153b1f382027cf4cc74b7f1fcde6f15b7596aa2f14607264904",
+    "build/v2/build-record.json": "f5b5d22cbe15ea56ab58c62217436aa0d39d0ab40ec9d6dcb5a804be1d233919"
+  },
+  "clock": {
+    "genesisTime": "1796463161",
+    "genesis": "2026-12-05T09:32:41Z",
+    "epochDuration": "7200"
+  },
+  "parameters": [
+    {
+      "activeFromEpoch": 0,
+      "budgetPoints": "1000",
+      "halvingInterval": 8,
+      "splitG0Bps": 1000,
+      "workerCapBps": 2500,
+      "minBountyEth": "0.0001",
+      "maxSubsidizedPerDemander": 3,
+      "maxSubsidizedPerPair": 1,
+      "subsidizeDeclaredRelated": false,
+      "operatorCapBps": 5000,
+      "mode": "standard"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "g0.ref",
+      "pool": 0,
+      "baseGmu": 10,
+      "maxGmuPerWorkerPerEpoch": 10,
+      "jobsPerEpoch": 1,
+      "activeFromEpoch": 0,
+      "role": 0,
+      "countsUnits": false,
+      "unitSetRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "issuerSetRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "module": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2"
+    },
+    {
+      "name": "g1.tender",
+      "pool": 1,
+      "baseGmu": 50,
+      "maxGmuPerWorkerPerEpoch": 200,
+      "jobsPerEpoch": 0,
+      "activeFromEpoch": 0,
+      "role": 0,
+      "countsUnits": false,
+      "unitSetRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "issuerSetRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "module": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83"
+    }
+  ],
+  "parties": [
+    {
+      "name": "inf-demander",
+      "key": "inf-demander",
+      "admitted": true,
+      "operator": 3,
+      "address": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "guard": null,
+      "contractAccount": false
+    },
+    {
+      "name": "inf-worker",
+      "key": "inf-worker",
+      "admitted": true,
+      "operator": 4,
+      "address": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "guard": null,
+      "contractAccount": false
+    }
+  ],
+  "cells": [],
+  "tenderHistory": {
+    "address": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+    "start": 719097,
+    "deployTx": "0x756989ad892a87eb7d709a4e7387c8b68e891ff7eefa5d81400f8bda9f1a4ec3",
+    "found": "no code at block 719096: all of its history is at or after block 719097"
+  },
+  "transactions": [
+    {
+      "step": "deploy GenesisPolicyV2",
+      "txHash": "0xb1c71451383334f3055d9932cc1be96b788fc734536048bf598b73ac349f4941",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 1,
+      "status": "confirmed",
+      "address": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+      "block": 719494,
+      "gasUsed": "2845275"
+    },
+    {
+      "step": "deploy L1BlockSeedSource",
+      "txHash": "0xd6f21cdf743a261ea884e54c00fefefd375bb89c163b8c28458d5a317f034330",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 2,
+      "status": "confirmed",
+      "address": "0xb556De58553B3D43279870274a1ba79d99bFC05d",
+      "block": 719495,
+      "gasUsed": "162335"
+    },
+    {
+      "step": "deploy GenesisLedgerV2",
+      "txHash": "0x4eb8d038f383df4e1532a02cae869a2b8e0dcc6e9685bdecab52b9b2cb93e12a",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 3,
+      "status": "confirmed",
+      "address": "0x86e57747196B4f19E39B790c291643e09320A71D",
+      "block": 719496,
+      "gasUsed": "4779736"
+    },
+    {
+      "step": "deploy AuditV1",
+      "txHash": "0xfa4f76566dbdf77d5c3bcf2d2ce2b2081eb4edebb65dac6c977f9ee058446f16",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 4,
+      "status": "confirmed",
+      "address": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2",
+      "block": 719497,
+      "gasUsed": "295201"
+    },
+    {
+      "step": "deploy TenderAdapter8414V2",
+      "txHash": "0x006eb34a17aacbf25da18a8e735834553a39c2f2c98479e09afcdbf4abd7e81c",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 5,
+      "status": "confirmed",
+      "address": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83",
+      "block": 719498,
+      "gasUsed": "1147977"
+    },
+    {
+      "step": "profile g0.ref: 10 GMU a unit, at most 10 per worker and epoch, from epoch 0",
+      "txHash": "0x57876786e751842c1893bbe3579324f19b3ede8adb3a33267c8a126959e9817f",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 6,
+      "status": "confirmed",
+      "block": 719499,
+      "gasUsed": "199561"
+    },
+    {
+      "step": "profile g1.tender: 50 GMU a unit, at most 200 per worker and epoch, from epoch 0",
+      "txHash": "0x5f7b12a5d202fc51489fad1d3bc94a1edbc7336e1a882208354db6306cd753f5",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 7,
+      "status": "confirmed",
+      "block": 719500,
+      "gasUsed": "199597"
+    },
+    {
+      "step": "admit 0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "txHash": "0x350aa302b5fe1b677cfe3eb7a4f5ebdac054be13011e991148447b1d4df5c845",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 8,
+      "status": "confirmed",
+      "block": 719501,
+      "gasUsed": "48645"
+    },
+    {
+      "step": "declare 0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D under operator 3",
+      "txHash": "0xfebc0965266f85a8ab116b0819cf0d16a6f737fca9c3542b40d65ad07c132c0f",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 9,
+      "status": "confirmed",
+      "block": 719502,
+      "gasUsed": "31484"
+    },
+    {
+      "step": "admit 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "txHash": "0x00bc3e9d4bfdc8d2713b1a36342d1217b7b04cd59d9696331e27eedeaddd3285",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 10,
+      "status": "confirmed",
+      "block": 719503,
+      "gasUsed": "48645"
+    },
+    {
+      "step": "declare 0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F under operator 4",
+      "txHash": "0x216d281aee07413730dc317b737185f3b14bbdb7845b3b244f5d8a4a3e3c50a1",
+      "from": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "nonce": 11,
+      "status": "confirmed",
+      "block": 719504,
+      "gasUsed": "31484"
+    }
+  ],
+  "gasUsed": "9789940",
+  "verification": {
+    "deployment": [
+      {
+        "what": "the manifest is of schema finchain-pouw.deployment/2",
+        "ok": true,
+        "detail": "finchain-pouw.deployment/2"
+      },
+      {
+        "what": "GenesisPolicyV2: a role of a v2 deployment, filled by the build it names",
+        "ok": true,
+        "detail": "GenesisPolicyV2"
+      },
+      {
+        "what": "GenesisPolicyV2 at 0xfFad3a00EA6848A297699334894BCD381be3a2c0: the code on chain is this repository's build of GenesisPolicyV2 (build/v2)",
+        "ok": true
+      },
+      {
+        "what": "GenesisPolicyV2: the code hash is the one the manifest records",
+        "ok": true,
+        "detail": "0x42aa58f255a275c73d954a60eb5ae13c92a12fe421ad6efc331086e775f836f6"
+      },
+      {
+        "what": "GenesisPolicyV2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+        "ok": true,
+        "detail": "transaction 0xb1c71451383334f3055d9932cc1be96b788fc734536048bf598b73ac349f4941: status 1, contract 0xfFad3a00EA6848A297699334894BCD381be3a2c0, block 719494"
+      },
+      {
+        "what": "SeedSource: a role of a v2 deployment, filled by the build it names",
+        "ok": true,
+        "detail": "L1BlockSeedSource"
+      },
+      {
+        "what": "SeedSource at 0xb556De58553B3D43279870274a1ba79d99bFC05d: the code on chain is this repository's build of L1BlockSeedSource (build/v2)",
+        "ok": true
+      },
+      {
+        "what": "SeedSource: the code hash is the one the manifest records",
+        "ok": true,
+        "detail": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f"
+      },
+      {
+        "what": "SeedSource: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+        "ok": true,
+        "detail": "transaction 0xd6f21cdf743a261ea884e54c00fefefd375bb89c163b8c28458d5a317f034330: status 1, contract 0xb556De58553B3D43279870274a1ba79d99bFC05d, block 719495"
+      },
+      {
+        "what": "GenesisLedgerV2: a role of a v2 deployment, filled by the build it names",
+        "ok": true,
+        "detail": "GenesisLedgerV2"
+      },
+      {
+        "what": "GenesisLedgerV2 at 0x86e57747196B4f19E39B790c291643e09320A71D: the code on chain is this repository's build of GenesisLedgerV2 (build/v2)",
+        "ok": true
+      },
+      {
+        "what": "GenesisLedgerV2: the code hash is the one the manifest records",
+        "ok": true,
+        "detail": "0x89ab5793b2cf94512d7bca3b4e138339e9ae72829deb06599dd75fea2ea0e6ca"
+      },
+      {
+        "what": "GenesisLedgerV2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+        "ok": true,
+        "detail": "transaction 0x4eb8d038f383df4e1532a02cae869a2b8e0dcc6e9685bdecab52b9b2cb93e12a: status 1, contract 0x86e57747196B4f19E39B790c291643e09320A71D, block 719496"
+      },
+      {
+        "what": "AuditV1: a role of a v2 deployment, filled by the build it names",
+        "ok": true,
+        "detail": "AuditV1"
+      },
+      {
+        "what": "AuditV1 at 0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2: the code on chain is this repository's build of AuditV1 (build/v2)",
+        "ok": true
+      },
+      {
+        "what": "AuditV1: the code hash is the one the manifest records",
+        "ok": true,
+        "detail": "0x126e54bcc9c003eb4432db5183e468d98ddb108c61ae693b50e8e8fcc55570ba"
+      },
+      {
+        "what": "AuditV1: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+        "ok": true,
+        "detail": "transaction 0xfa4f76566dbdf77d5c3bcf2d2ce2b2081eb4edebb65dac6c977f9ee058446f16: status 1, contract 0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2, block 719497"
+      },
+      {
+        "what": "TenderAdapter8414V2: a role of a v2 deployment, filled by the build it names",
+        "ok": true,
+        "detail": "TenderAdapter8414V2"
+      },
+      {
+        "what": "TenderAdapter8414V2 at 0xcC7531686A329D6d02ab666F57CE4f6F79c80C83: the code on chain is this repository's build of TenderAdapter8414V2 (build/v2)",
+        "ok": true
+      },
+      {
+        "what": "TenderAdapter8414V2: the code hash is the one the manifest records",
+        "ok": true,
+        "detail": "0xff2b3f83f51a50c8373cefdc45f91c162a1bf061d2d5ec483f15f938486e54a3"
+      },
+      {
+        "what": "TenderAdapter8414V2: its deployment transaction created it in the block the manifest names, in the chain at or before this block",
+        "ok": true,
+        "detail": "transaction 0x006eb34a17aacbf25da18a8e735834553a39c2f2c98479e09afcdbf4abd7e81c: status 1, contract 0xcC7531686A329D6d02ab666F57CE4f6F79c80C83, block 719498"
+      },
+      {
+        "what": "the manifest names every contract of the deployment and records its code",
+        "ok": true
+      },
+      {
+        "what": "the manifest names where each log starts: at or before the block its contract was deployed in, and not after this block",
+        "ok": true,
+        "detail": "deployBlock 719494, policy 719494 (deployed in 719494), ledger 719496 (deployed in 719496), tender 719097; this block 719504"
+      },
+      {
+        "what": "the tenders' log starts where the manifest says the ERC-8414 contract was deployed",
+        "ok": true,
+        "detail": "tenderDeployBlock 719097, external.taskToken8414.deployBlock 719097"
+      },
+      {
+        "what": "the tenders' log holds the ERC-8414 contract's whole history: it starts no later than the contract's first block",
+        "ok": true,
+        "detail": "no code at block 719096: all of its history is at or after block 719097"
+      },
+      {
+        "what": "the ledger is the manifest's GenesisLedgerV2",
+        "ok": true,
+        "detail": "0x86e57747196B4f19E39B790c291643e09320A71D"
+      },
+      {
+        "what": "the ledger's policy is the manifest's GenesisPolicyV2",
+        "ok": true,
+        "detail": "0xfFad3a00EA6848A297699334894BCD381be3a2c0"
+      },
+      {
+        "what": "the ledger's seed source is the manifest's SeedSource",
+        "ok": true,
+        "detail": "0xb556De58553B3D43279870274a1ba79d99bFC05d"
+      },
+      {
+        "what": "the ledger answers at this block as it did when the connection was made",
+        "ok": true
+      },
+      {
+        "what": "the policy's clock is the manifest's",
+        "ok": true,
+        "detail": "genesis 1796463161, epochs of 7200 s"
+      },
+      {
+        "what": "the audit function reads this ledger",
+        "ok": true
+      },
+      {
+        "what": "the audit function is audit-v1",
+        "ok": true
+      },
+      {
+        "what": "the adapter reports to this ledger",
+        "ok": true
+      },
+      {
+        "what": "the adapter reads the manifest's ERC-8414 contract",
+        "ok": true,
+        "detail": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451"
+      },
+      {
+        "what": "the adapter records under g1.tender",
+        "ok": true
+      },
+      {
+        "what": "the manifest records the ERC-8414 contract's code",
+        "ok": true
+      },
+      {
+        "what": "the ERC-8414 contract's code is what it was when the adapter was pointed at it",
+        "ok": true,
+        "detail": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+      },
+      {
+        "what": "epoch 0: the g0.ref profile's function is the manifest's AuditV1",
+        "ok": true,
+        "detail": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2"
+      },
+      {
+        "what": "epoch 0: the g1.tender profile's adapter is the manifest's TenderAdapter8414V2",
+        "ok": true,
+        "detail": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83"
+      },
+      {
+        "what": "the manifest records the guard of every account the policy bound one to",
+        "ok": true,
+        "detail": "0 account(s)"
+      }
+    ],
+    "policy": [
+      {
+        "what": "the parameters of epoch 0 are the configuration's (standard)",
+        "ok": true
+      },
+      {
+        "what": "the g0.ref profile of epoch 0 is the configuration's",
+        "ok": true
+      },
+      {
+        "what": "the g1.tender profile of epoch 0 is the configuration's",
+        "ok": true
+      },
+      {
+        "what": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D: admitted, operator 3, no guard, from epoch 0",
+        "ok": true
+      },
+      {
+        "what": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F: admitted, operator 4, no guard, from epoch 0",
+        "ok": true
+      }
+    ]
+  },
+  "manifest": {
+    "schema": "finchain-pouw.deployment/2",
+    "name": "finchain-mainnet-p1",
+    "environment": "mainnet",
+    "labels": [
+      "controlled-self-test",
+      "test-points"
+    ],
+    "chainId": 8454,
+    "rpc": "https://rpc.mainnet.finchain.one",
+    "logChunk": 50000,
+    "deployBlock": 719494,
+    "policyDeployBlock": 719494,
+    "ledgerDeployBlock": 719496,
+    "tenderDeployBlock": 719097,
+    "protocol": "0.3.8",
+    "contracts": {
+      "GenesisPolicyV2": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+      "SeedSource": "0xb556De58553B3D43279870274a1ba79d99bFC05d",
+      "GenesisLedgerV2": "0x86e57747196B4f19E39B790c291643e09320A71D",
+      "AuditV1": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2",
+      "TenderAdapter8414V2": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83"
+    },
+    "code": {
+      "GenesisPolicyV2": {
+        "contract": "GenesisPolicyV2",
+        "codeHash": "0x42aa58f255a275c73d954a60eb5ae13c92a12fe421ad6efc331086e775f836f6",
+        "deployTx": "0xb1c71451383334f3055d9932cc1be96b788fc734536048bf598b73ac349f4941",
+        "block": 719494
+      },
+      "SeedSource": {
+        "contract": "L1BlockSeedSource",
+        "codeHash": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f",
+        "deployTx": "0xd6f21cdf743a261ea884e54c00fefefd375bb89c163b8c28458d5a317f034330",
+        "block": 719495
+      },
+      "GenesisLedgerV2": {
+        "contract": "GenesisLedgerV2",
+        "codeHash": "0x89ab5793b2cf94512d7bca3b4e138339e9ae72829deb06599dd75fea2ea0e6ca",
+        "deployTx": "0x4eb8d038f383df4e1532a02cae869a2b8e0dcc6e9685bdecab52b9b2cb93e12a",
+        "block": 719496
+      },
+      "AuditV1": {
+        "contract": "AuditV1",
+        "codeHash": "0x126e54bcc9c003eb4432db5183e468d98ddb108c61ae693b50e8e8fcc55570ba",
+        "deployTx": "0xfa4f76566dbdf77d5c3bcf2d2ce2b2081eb4edebb65dac6c977f9ee058446f16",
+        "block": 719497
+      },
+      "TenderAdapter8414V2": {
+        "contract": "TenderAdapter8414V2",
+        "codeHash": "0xff2b3f83f51a50c8373cefdc45f91c162a1bf061d2d5ec483f15f938486e54a3",
+        "deployTx": "0x006eb34a17aacbf25da18a8e735834553a39c2f2c98479e09afcdbf4abd7e81c",
+        "block": 719498
+      }
+    },
+    "external": {
+      "taskToken8414": {
+        "address": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "deployBlock": 719097,
+        "deployTx": "0x756989ad892a87eb7d709a4e7387c8b68e891ff7eefa5d81400f8bda9f1a4ec3",
+        "codeHash": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+      }
+    },
+    "guards": {},
+    "clock": {
+      "genesisTime": 1796463161,
+      "epochDuration": 7200
+    }
+  },
+  "notes": [
+    "Phase 1 of PoUW on Finchain mainnet (decisions A90, A91): ledger v2 as on Finchain Sepolia since round R2b, with the parameters R2b used from its epoch 1, deployed beside an ERC-8414 contract of its own - the standard's reference contract, from build/erc8414, whose code is that of the covenant World's contract on Finchain Sepolia. The deployment names that contract through scripts/deploy-v2.js --task-token; this configuration names none.",
+    "The parties are keys made for this deployment on host B and declared under two operators, 3 and 4, so that the first receipt of a demander and a worker can be eligible. Both are the owner's keys: the deployment is a controlled self-test on a production network, and says so in its labels.",
+    "The figures of this deployment are test points, the values of a view: nothing is issued, credited, redeemable or claimable, on this chain or any other. A bounty paid here is real value moving between keys of one owner, an internal transfer and never income.",
+    "A deployment's genesis time and epoch length are fixed for its life: two-hour epochs are this deployment's parameter and no statement about any later one."
+  ]
+}

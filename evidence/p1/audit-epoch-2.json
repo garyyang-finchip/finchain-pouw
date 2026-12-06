@@ -1,0 +1,529 @@
+{
+  "schema": "finchain-pouw.ledger-v2.audit/1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "deployment": "finchain-mainnet-p1",
+  "chainId": "8454",
+  "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+  "policy": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+  "domain": "0x0e69cc36e9168bb3058c493b9ee8cbf30ad78489921a35538002a859497b1da4",
+  "factDomain": "0x4f4a46465170e97d7807c613a80856b9dcb4ead299ffb2eb38f904d9ad89dc3f",
+  "epoch": "2",
+  "epochStart": "1796477561",
+  "epochEnd": "1796484761",
+  "snapshot": {
+    "number": 763051,
+    "hash": "0x445ccb1009cac7cd90af9fd3789292b9cf88e0eee271ff7ae2dca4400556ac15",
+    "timestamp": "1796548477"
+  },
+  "snapshotTag": "finalized",
+  "snapshotFinality": "finalized",
+  "observedAt": "2026-12-06T10:18:40.065Z",
+  "endpointHost": "rpc.mainnet.finchain.one",
+  "recordedAt": "2026-12-06T10:18:43.684Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.3.8"
+  },
+  "ok": true,
+  "agrees": true,
+  "complete": true,
+  "findings": [],
+  "undecided": [],
+  "mode": "standard",
+  "paramsVersion": 1,
+  "params": {
+    "activeFromEpoch": "0",
+    "budgetBase": "1000000000000000000000",
+    "halvingInterval": "8",
+    "splitG0Bps": "1000",
+    "workerCapBps": "2500",
+    "minBountyWei": "100000000000000",
+    "maxSubsidizedPerDemander": "3",
+    "maxSubsidizedPerPair": "1",
+    "subsidizeDeclaredRelated": false,
+    "operatorCapBps": "5000"
+  },
+  "budget": "1000000000000000000000",
+  "pools": {
+    "g0": "100000000000000000000",
+    "g1": "900000000000000000000"
+  },
+  "seed": "0xfd6d10a9144d0999213c4ffd3a925c642d78521461288087837c67d082797aa8",
+  "digest": "0x74489a6a5eda9685a3a6a995a2a5c1c02d6b7f34b98d1a48d097f06adc406a31",
+  "receiptCount": "5",
+  "measured": {
+    "g0": "0",
+    "g1": "250"
+  },
+  "subsidized": {
+    "g0": "0",
+    "g1": "50"
+  },
+  "subject": "0xba04edda52f80af452bb38731b3fd834ee593cd17a7bf71f58b3bc854b9c6462",
+  "sealed": true,
+  "closeRecord": {
+    "present": true,
+    "block": 731265,
+    "blockTimestamp": "1796484905",
+    "txHash": "0x5cf546a7b95d728ea41df4a1999d86d38958a074eb953b109a5f1274af28d566",
+    "logIndex": 1
+  },
+  "allocated": "225000000000000000000",
+  "unallocated": "775000000000000000000",
+  "tableHash": "0x18a84de0b0dba31eeb10b92aac8cc8c3287ad903dcafb238507d7cbd21cc024b",
+  "table": [
+    {
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "operator": 4,
+      "admitted": true,
+      "receipts": 5,
+      "measured": {
+        "g0": "0",
+        "g1": "250"
+      },
+      "subsidized": {
+        "g0": "0",
+        "g1": "50"
+      },
+      "allocation": "225000000000000000000",
+      "allocationG0": "0",
+      "allocationG1": "225000000000000000000"
+    }
+  ],
+  "operators": [
+    {
+      "operator": 4,
+      "addresses": [
+        "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F"
+      ],
+      "subsidized": {
+        "g0": "0",
+        "g1": "50"
+      },
+      "share": {
+        "g0": "0",
+        "g1": "450000000000000000000"
+      },
+      "capped": {
+        "g0": false,
+        "g1": true
+      },
+      "allocated": {
+        "g0": "0",
+        "g1": "225000000000000000000"
+      },
+      "allocation": "225000000000000000000"
+    }
+  ],
+  "undeclaredAddresses": 0,
+  "entries": {
+    "direct": 5,
+    "delegated": 0,
+    "byTransaction": {
+      "the-entry": 5
+    },
+    "byPermitEvidence": {},
+    "bySignatureEvidence": {}
+  },
+  "permits": {
+    "supplied": [],
+    "foreign": [],
+    "unusable": []
+  },
+  "guards": [],
+  "facts": {
+    "recorded": 0,
+    "byEvidence": {
+      "derived-from-the-source": 5
+    }
+  },
+  "g1": {
+    "receipts": 5,
+    "subsidized": 1,
+    "byRelation": {
+      "none-found": 5
+    },
+    "bySettlement": {
+      "verified": 5
+    },
+    "subsidizedByRelation": {
+      "none-found": 1
+    },
+    "subsidizedBySettlement": {
+      "verified": 1
+    },
+    "byAuthorityEvidence": {
+      "registered-authority-visible": 5
+    },
+    "withFactRecorded": 0
+  },
+  "observations": [],
+  "receipts": [
+    {
+      "id": "1",
+      "pool": "g1",
+      "profileId": "0x789d37c6dd873cfe2c0422015915ee13b256851860f4aa1f2db33e6d150ce91b",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "counterparty": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "operator": 4,
+      "role": "intelligence-production",
+      "unit": "whole",
+      "contentKey": "0x2cd0a520437dc6f5ac5c67bc2bae2ff2b3f2f88146ff4115b6de1338afbd8185",
+      "workId": "0x3682fb513cfe23ebaf5b4a0079422a74c4fca520865ac46119808f44eb38580e",
+      "contributionId": "0xdc8c7713a66f48291a107431f20d4371e887494fd0730f5f2e3568eac3c42419",
+      "verdict": "accepted",
+      "eligibility": "eligible",
+      "relation": "none-found",
+      "gmuMeasured": "50",
+      "gmuSubsidized": "50",
+      "duplicateOf": "0",
+      "blockNumber": 728713,
+      "txHash": "0x56829771cadfc9044dd4882bca913ed4424aaf4f3ff527a99d7fae5bf88ea6e2",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "direct",
+        "participant": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "sender": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "origin": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transaction": "the-entry"
+      },
+      "tender": {
+        "source": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "tokenId": "1",
+        "submissionId": "1",
+        "demander": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "judge": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "reward": "100000000000000",
+        "settlement": "verified",
+        "ownerAtSettlement": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authority": {
+          "registered": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+          "changedInAcceptanceTransaction": false,
+          "evidence": "registered-authority-visible"
+        },
+        "factRecorded": false
+      },
+      "inference": {
+        "verifier": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "commitDeadline": "1796478845",
+        "revealDeadline": "1796479745",
+        "submittedAt": "1796477957",
+        "revealedAt": "1796478903",
+        "settledAt": "1796479799",
+        "contentKey": "0x2cd0a520437dc6f5ac5c67bc2bae2ff2b3f2f88146ff4115b6de1338afbd8185",
+        "answerHash": "0xfc6f482f40d80afbb74cd7e17664a7747cb82f8994cbc39e47834f4f3f975eb3",
+        "envelopeHash": "0x3e5e8cfbeac288f6930359837f11f8ec2335105b5e4e82a20115ba1ab74e17e3",
+        "referenceCommitment": "0x4820a0f490bcb256d96d5160a4c1ff26d93ffb2bdc62ed000fa96d12b5ef35c1",
+        "referenceHash": "0xfc6f482f40d80afbb74cd7e17664a7747cb82f8994cbc39e47834f4f3f975eb3",
+        "outcome": 1,
+        "commitment": "recomputed-from-the-reveal-transaction",
+        "answerBytes": 201,
+        "unit": {
+          "member": true,
+          "named": true,
+          "expected": 1,
+          "stated": 1
+        }
+      }
+    },
+    {
+      "id": "2",
+      "pool": "g1",
+      "profileId": "0x789d37c6dd873cfe2c0422015915ee13b256851860f4aa1f2db33e6d150ce91b",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "counterparty": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "operator": 4,
+      "role": "intelligence-production",
+      "unit": "whole",
+      "contentKey": "0xa4b05b8f87b7d80ac66e23eb17dbb007c6ca514eac94c61cbcb4c38ade1549ec",
+      "workId": "0x45ddc27dabb7df002fb0e16b4c35b0309080f01c07325224643c255055a29fa9",
+      "contributionId": "0xd634219d566d1eb84c32907686bd09812a5ec26e5302dcfe5525ff67abec0337",
+      "verdict": "accepted",
+      "eligibility": "pair-cap",
+      "relation": "none-found",
+      "gmuMeasured": "50",
+      "gmuSubsidized": "0",
+      "duplicateOf": "0",
+      "blockNumber": 728715,
+      "txHash": "0x72127cdff345737b6872341029cf6eba402a97c9f9862fe0938eca0bff4918a0",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "direct",
+        "participant": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "sender": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "origin": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transaction": "the-entry"
+      },
+      "tender": {
+        "source": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "tokenId": "2",
+        "submissionId": "1",
+        "demander": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "judge": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "reward": "100000000000000",
+        "settlement": "verified",
+        "ownerAtSettlement": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authority": {
+          "registered": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+          "changedInAcceptanceTransaction": false,
+          "evidence": "registered-authority-visible"
+        },
+        "factRecorded": false
+      },
+      "inference": {
+        "verifier": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "commitDeadline": "1796478857",
+        "revealDeadline": "1796479757",
+        "submittedAt": "1796477967",
+        "revealedAt": "1796478905",
+        "settledAt": "1796479803",
+        "contentKey": "0xa4b05b8f87b7d80ac66e23eb17dbb007c6ca514eac94c61cbcb4c38ade1549ec",
+        "answerHash": "0x108a46186bf4c71b215eaa153145a027ff960c1e5e75afc01c97d0d488f1b002",
+        "envelopeHash": "0x9396898e3c49241946ce1b1b6fc9ee66af5c1013605e5071f6744f1c1d0295d2",
+        "referenceCommitment": "0xc006b7d11ee54c86c219f7e68e26f7bf3f525ddfeaa77fc9707483c4f5d903f2",
+        "referenceHash": "0x108a46186bf4c71b215eaa153145a027ff960c1e5e75afc01c97d0d488f1b002",
+        "outcome": 1,
+        "commitment": "recomputed-from-the-reveal-transaction",
+        "answerBytes": 215,
+        "unit": {
+          "member": true,
+          "named": true,
+          "expected": 1,
+          "stated": 1
+        }
+      }
+    },
+    {
+      "id": "3",
+      "pool": "g1",
+      "profileId": "0x789d37c6dd873cfe2c0422015915ee13b256851860f4aa1f2db33e6d150ce91b",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "counterparty": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "operator": 4,
+      "role": "intelligence-production",
+      "unit": "whole",
+      "contentKey": "0xb96c8aee5de1a5f1ed62fe1259455bb1daadeec14452621c65a57bbb56f84c64",
+      "workId": "0x3907692dce02a22961eda28185f0e3ecbf3d23c35c0ed715b577cb9e0a25cd17",
+      "contributionId": "0xa5cfb9ddcdd83e2edc57b2157548378cbca046ad2ce3f4ed678ae88622f19ae1",
+      "verdict": "accepted",
+      "eligibility": "pair-cap",
+      "relation": "none-found",
+      "gmuMeasured": "50",
+      "gmuSubsidized": "0",
+      "duplicateOf": "0",
+      "blockNumber": 728717,
+      "txHash": "0x87f12c6b5b64b979c29bb059828607e32ad2b2a0b1ebc72871809a10dc90b870",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "direct",
+        "participant": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "sender": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "origin": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transaction": "the-entry"
+      },
+      "tender": {
+        "source": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "tokenId": "3",
+        "submissionId": "1",
+        "demander": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "judge": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "reward": "100000000000000",
+        "settlement": "verified",
+        "ownerAtSettlement": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authority": {
+          "registered": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+          "changedInAcceptanceTransaction": false,
+          "evidence": "registered-authority-visible"
+        },
+        "factRecorded": false
+      },
+      "inference": {
+        "verifier": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "commitDeadline": "1796478867",
+        "revealDeadline": "1796479767",
+        "submittedAt": "1796477977",
+        "revealedAt": "1796478907",
+        "settledAt": "1796479807",
+        "contentKey": "0xb96c8aee5de1a5f1ed62fe1259455bb1daadeec14452621c65a57bbb56f84c64",
+        "answerHash": "0x1c77b0c08a01d3dc94fe88ec9e05f62406859601056b4f1507b7b536dfb043e2",
+        "envelopeHash": "0xb457a3be8cdacf49cab0bba7cebeab6046becbed3f396dc3f55a6b48436a8d3a",
+        "referenceCommitment": "0x88505bde5dc6c669db33b3094861b8148143d2798f14c23b899cc322ebf4efbd",
+        "referenceHash": "0x1c77b0c08a01d3dc94fe88ec9e05f62406859601056b4f1507b7b536dfb043e2",
+        "outcome": 1,
+        "commitment": "recomputed-from-the-reveal-transaction",
+        "answerBytes": 200,
+        "unit": {
+          "member": true,
+          "named": true,
+          "expected": 1,
+          "stated": 1
+        }
+      }
+    },
+    {
+      "id": "4",
+      "pool": "g1",
+      "profileId": "0x789d37c6dd873cfe2c0422015915ee13b256851860f4aa1f2db33e6d150ce91b",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "counterparty": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "operator": 4,
+      "role": "intelligence-production",
+      "unit": "whole",
+      "contentKey": "0x123ff8a081d15f7ffdfeb30aabd165c03b3c4ad4ef8ea3b57578546ad3e2a2cb",
+      "workId": "0xdfb70f4dd8cbfaa3d1f494aefc1e1042b22d8fa55bd35d52a5a8729e4f603e17",
+      "contributionId": "0x7f2cda86ed0df0913d5c429ab781420b3a18302bd56f392301ef1691134382e2",
+      "verdict": "accepted",
+      "eligibility": "pair-cap",
+      "relation": "none-found",
+      "gmuMeasured": "50",
+      "gmuSubsidized": "0",
+      "duplicateOf": "0",
+      "blockNumber": 728719,
+      "txHash": "0xed953e1ffa5b8736d3e19a81307b60daca06d9569176316fe3ef1ff5cc93aa77",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "direct",
+        "participant": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "sender": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "origin": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transaction": "the-entry"
+      },
+      "tender": {
+        "source": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "tokenId": "4",
+        "submissionId": "1",
+        "demander": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "judge": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "reward": "100000000000000",
+        "settlement": "verified",
+        "ownerAtSettlement": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authority": {
+          "registered": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+          "changedInAcceptanceTransaction": false,
+          "evidence": "registered-authority-visible"
+        },
+        "factRecorded": false
+      },
+      "inference": {
+        "verifier": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "commitDeadline": "1796478877",
+        "revealDeadline": "1796479777",
+        "submittedAt": "1796477987",
+        "revealedAt": "1796478909",
+        "settledAt": "1796479811",
+        "contentKey": "0x123ff8a081d15f7ffdfeb30aabd165c03b3c4ad4ef8ea3b57578546ad3e2a2cb",
+        "answerHash": "0x8abc412ad249b4c3cf558e5759e3509fbab4a3ef83bfad6b3df0d2a27333d8c6",
+        "envelopeHash": "0xda3d0ad133c69910d105b30771d3a98ccb9ad7a0afe890d693a1755a5bc67cf2",
+        "referenceCommitment": "0x5f9fec9134c87e709ef105d75ae9dcdb9622edd4d0e75c7c49a1dd75e9ea6b23",
+        "referenceHash": "0x8abc412ad249b4c3cf558e5759e3509fbab4a3ef83bfad6b3df0d2a27333d8c6",
+        "outcome": 1,
+        "commitment": "recomputed-from-the-reveal-transaction",
+        "answerBytes": 215,
+        "unit": {
+          "member": true,
+          "named": true,
+          "expected": 1,
+          "stated": 1
+        }
+      }
+    },
+    {
+      "id": "5",
+      "pool": "g1",
+      "profileId": "0x789d37c6dd873cfe2c0422015915ee13b256851860f4aa1f2db33e6d150ce91b",
+      "worker": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+      "counterparty": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+      "operator": 4,
+      "role": "intelligence-production",
+      "unit": "whole",
+      "contentKey": "0xbcbff74ff44acf21e1a065a94c78c605435cae66e5f88ca083c1f6a2c8fae25d",
+      "workId": "0x467deeb2d14eeba5b461d1901b232539fbc4332470c9ce504a18e9ffe3461ecf",
+      "contributionId": "0x96c8e74796197935e62c93f6472dd4a4803e096cb7f20360d0cd056583dcebe4",
+      "verdict": "accepted",
+      "eligibility": "pair-cap",
+      "relation": "none-found",
+      "gmuMeasured": "50",
+      "gmuSubsidized": "0",
+      "duplicateOf": "0",
+      "blockNumber": 728721,
+      "txHash": "0x1e6354e1e02c1cbdb4918deb71cb425c25fe8f8e140f136510257fc3b7b73cde",
+      "facts": "derived-from-the-source",
+      "entry": {
+        "kind": "direct",
+        "participant": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "sender": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "origin": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transaction": "the-entry"
+      },
+      "tender": {
+        "source": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+        "tokenId": "5",
+        "submissionId": "1",
+        "demander": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "judge": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "reward": "100000000000000",
+        "settlement": "verified",
+        "ownerAtSettlement": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "authority": {
+          "registered": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+          "changedInAcceptanceTransaction": false,
+          "evidence": "registered-authority-visible"
+        },
+        "factRecorded": false
+      },
+      "inference": {
+        "verifier": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+        "commitDeadline": "1796478887",
+        "revealDeadline": "1796479787",
+        "submittedAt": "1796477999",
+        "revealedAt": "1796478911",
+        "settledAt": "1796479815",
+        "contentKey": "0xbcbff74ff44acf21e1a065a94c78c605435cae66e5f88ca083c1f6a2c8fae25d",
+        "answerHash": "0x9c575779430b8fb49dd956dfa0929445cfead26baf2337571728f362c6df2007",
+        "envelopeHash": "0xece80cc2b60b4343ca94766298aaed5b02478e0feacc56161765afa50f54d8ce",
+        "referenceCommitment": "0xe0334dcc34ea508f4830ff495a1daefd7b49b3d2604629402315b6d76a8807c3",
+        "referenceHash": "0x9c575779430b8fb49dd956dfa0929445cfead26baf2337571728f362c6df2007",
+        "outcome": 1,
+        "commitment": "recomputed-from-the-reveal-transaction",
+        "answerBytes": 198,
+        "unit": {
+          "member": true,
+          "named": true,
+          "expected": 1,
+          "stated": 1
+        }
+      }
+    }
+  ],
+  "reading": [
+    "Test points are the value of a function of the ledger; nothing was issued, credited or made claimable.",
+    "An accepted receipt of the audit function shows a present address and a conforming submission, not an amount of computation.",
+    "relation none-found means no declared relation, not independence. The operator cap binds the addresses that the policy attributes to one declared operator; it does not find a party that declares several operators, or none.",
+    "A settled tender is evidence of a settlement confirmed by its owner or under its owner's permit, not of independent demand.",
+    "A receipt entered through a delegate names the digest of a permit. Where the delegate's own transaction is the entry's call, the permit is read from that call and the whole call is held to the receipt; where the call went through another contract and the permit was given to this run, the record holds the given permit against the receipt; otherwise the record holds the digest and nothing about the permit.",
+    "The ledger asked a contract account for its signature when the receipt was recorded; this run did not ask again. Whether an account had code at that moment is not in the block that was read: which of the ledger's two rules a permit passed is inferred from the permit and the frozen rules - a permit without a guard passes for an account without code only, one with a guard for an account with code only - and the account's code at the snapshot is reported beside it and decides nothing.",
+    "A receipt listed under undecided was not re-decided: its work is of a function or a module this client does not read. Its recorded status is in the totals as recorded, and complete is false. complete says that the work of every receipt was re-decided within what this client reads; it does not say that the authorization behind each receipt was shown, which each receipt's entry says for itself.",
+    "The ledger reads a tender as it stands when it is confirmed; observations list what the tender's log shows about the moment it settled.",
+    "The tender's log shows the authority that was registered before an acceptance. It does not establish who carried out a verification; where the authority changed in the acceptance's own transaction the record says evidence-insufficient and concludes nothing about a party.",
+    "A receipt of the inference module carries the path re-decided from the chain: the verifier's configuration and outcome, the commitment recomputed from the reveal transaction's input, the timings held to the deadlines, and the task unit re-derived from the proofs in the confirming transaction against the profile version's roots. It says that the settlement followed the path; it says nothing about the model, the worker's program, or the quality of the answer beyond its equality with the reference.",
+    "A work fact is what anyone had the module read from a settled tender; it is no receipt, and it counts nothing.",
+    "Everything was read at the one block named in snapshot; sealed and closeRecord are as of that block.",
+    "Every party of this deployment belongs to one operator: the deployment as a whole is a controlled self-test, whatever the mode of an epoch."
+  ],
+  "resultHash": "bd89475ce38ab99af49be7fb62885410428c02b7161aeff08da19aa393c53cef",
+  "reportHash": "f6158a25048ad5fe2a06c03cad7365d9ddde7476305a2b1031c56975ee1fc514"
+}

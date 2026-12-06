@@ -1,0 +1,90 @@
+{
+  "schema": "finchain-pouw.deploy-inference/1",
+  "recordedAt": "2026-12-05T09:03:37.924Z",
+  "rpc": "https://rpc.mainnet.finchain.one",
+  "plan": {
+    "deployment": "finchain-mainnet-p1",
+    "chainId": 8454,
+    "steward": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+    "ledger": "0x86e57747196B4f19E39B790c291643e09320A71D",
+    "policy": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+    "taskToken": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+    "profile": {
+      "name": "g1.inference",
+      "version": "next",
+      "activeFromEpoch": 0,
+      "baseGmu": 50,
+      "cap": 500,
+      "unitSetRoot": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc",
+      "issuerSetRoot": "0x799166f2bb18ec78b97dae435f18cc3009efebd7de2bb6c8cc44f2cf1780a5dc",
+      "issuers": [
+        "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D"
+      ]
+    },
+    "set": {
+      "name": "finchain-mainnet-p1 acceptance set",
+      "sha256": "9277da8fc9ea44526a9a58e9e920e883a2ee60c19011e414570704562fc673fd",
+      "fixtures": 5,
+      "retired": 0
+    },
+    "admit": [],
+    "fund": [
+      {
+        "name": "inf-demander",
+        "address": "0x342f51577b1d4c1aBB1629BCC7c6a6C1E2359c3D",
+        "eth": "0.002"
+      },
+      {
+        "name": "inf-worker",
+        "address": "0x36a98A8c08CEC2F0eA877bC57114018F0fc8365F",
+        "eth": "0.001"
+      },
+      {
+        "name": "inf-settler",
+        "address": "0xa23aC9088E55Ba59dEa9573fB10121aB58Bee4EC",
+        "eth": "0.001"
+      }
+    ],
+    "transactions": 6,
+    "nextEpoch": 0
+  },
+  "deployed": {
+    "InferenceVerifierV1": {
+      "contract": "InferenceVerifierV1",
+      "address": "0x5BE2079D4aD552987C9538C7B720F4a58E2398D1",
+      "deployTx": "0xccb0899a27415fda717b3a64e7dcf33684e5362f1f092687f475fc804e6c216c",
+      "block": 719516,
+      "codeHash": "0x714d778f12a766d55d9374bd48f473a1a47feea74432faf81593ccaa3e7aebb4"
+    },
+    "InferenceModuleV1": {
+      "contract": "InferenceModuleV1",
+      "address": "0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99",
+      "deployTx": "0xd6ad7c846ad7ddc6838b2dfcff64dae6a6cd0161751477d41669ed6610410072",
+      "block": 719517,
+      "codeHash": "0x8bcd880ba9c9b90f3e6da58267dbb431f39120801b4650c8c359a580ebdd76eb"
+    }
+  },
+  "registered": {
+    "key": "0x3c7a5d1958e0ddbc0606898f1aa350da65b78d9bbe1beb4e56009ac48b4f1655",
+    "id": "0x789d37c6dd873cfe2c0422015915ee13b256851860f4aa1f2db33e6d150ce91b",
+    "pool": "1",
+    "version": "1",
+    "module": "0x56EaC24357c2fd4DA8D5a43Bd54B2D1AD6Ff4f99",
+    "baseGmu": "50",
+    "maxGmuPerWorkerPerEpoch": "500",
+    "jobsPerEpoch": "0",
+    "activeFromEpoch": "0",
+    "retiredFromEpoch": "18446744073709551615",
+    "role": "1",
+    "countsUnits": true,
+    "unitSetRoot": "0x17e06ddc1fc841e46dee34e7cb29c4bedd45d3b01b7edc3caae3a72b386856bc",
+    "issuerSetRoot": "0x799166f2bb18ec78b97dae435f18cc3009efebd7de2bb6c8cc44f2cf1780a5dc",
+    "name": "g1.inference"
+  },
+  "readBackAgrees": true,
+  "manifest": "manifest.json",
+  "publishedSet": {
+    "file": "published-set.json",
+    "sha256": "c8e28be687cbc86b027e06d2ec81be42f943edf374a24b5a4fae64b0c0d1eb99"
+  }
+}

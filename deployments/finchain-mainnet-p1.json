@@ -1,0 +1,69 @@
+{
+  "schema": "finchain-pouw.deployment/2",
+  "name": "finchain-mainnet-p1",
+  "environment": "mainnet",
+  "labels": [
+    "controlled-self-test",
+    "test-points"
+  ],
+  "chainId": 8454,
+  "rpc": "https://rpc.mainnet.finchain.one",
+  "logChunk": 50000,
+  "deployBlock": 719494,
+  "policyDeployBlock": 719494,
+  "ledgerDeployBlock": 719496,
+  "tenderDeployBlock": 719097,
+  "protocol": "0.3.8",
+  "contracts": {
+    "GenesisPolicyV2": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+    "SeedSource": "0xb556De58553B3D43279870274a1ba79d99bFC05d",
+    "GenesisLedgerV2": "0x86e57747196B4f19E39B790c291643e09320A71D",
+    "AuditV1": "0x74E7B69DF8559F1731aA55Ca1022E207125fBBA2",
+    "TenderAdapter8414V2": "0xcC7531686A329D6d02ab666F57CE4f6F79c80C83"
+  },
+  "code": {
+    "GenesisPolicyV2": {
+      "contract": "GenesisPolicyV2",
+      "codeHash": "0x42aa58f255a275c73d954a60eb5ae13c92a12fe421ad6efc331086e775f836f6",
+      "deployTx": "0xb1c71451383334f3055d9932cc1be96b788fc734536048bf598b73ac349f4941",
+      "block": 719494
+    },
+    "SeedSource": {
+      "contract": "L1BlockSeedSource",
+      "codeHash": "0x2a3114d534a85d36d1f41dc5c7cf8fd028b4e28d3250802e98c61e66677dbb1f",
+      "deployTx": "0xd6f21cdf743a261ea884e54c00fefefd375bb89c163b8c28458d5a317f034330",
+      "block": 719495
+    },
+    "GenesisLedgerV2": {
+      "contract": "GenesisLedgerV2",
+      "codeHash": "0x89ab5793b2cf94512d7bca3b4e138339e9ae72829deb06599dd75fea2ea0e6ca",
+      "deployTx": "0x4eb8d038f383df4e1532a02cae869a2b8e0dcc6e9685bdecab52b9b2cb93e12a",
+      "block": 719496
+    },
+    "AuditV1": {
+      "contract": "AuditV1",
+      "codeHash": "0x126e54bcc9c003eb4432db5183e468d98ddb108c61ae693b50e8e8fcc55570ba",
+      "deployTx": "0xfa4f76566dbdf77d5c3bcf2d2ce2b2081eb4edebb65dac6c977f9ee058446f16",
+      "block": 719497
+    },
+    "TenderAdapter8414V2": {
+      "contract": "TenderAdapter8414V2",
+      "codeHash": "0xff2b3f83f51a50c8373cefdc45f91c162a1bf061d2d5ec483f15f938486e54a3",
+      "deployTx": "0x006eb34a17aacbf25da18a8e735834553a39c2f2c98479e09afcdbf4abd7e81c",
+      "block": 719498
+    }
+  },
+  "external": {
+    "taskToken8414": {
+      "address": "0x027bf3a7fcDD293d440bC9faD09bf62f38830451",
+      "deployBlock": 719097,
+      "deployTx": "0x756989ad892a87eb7d709a4e7387c8b68e891ff7eefa5d81400f8bda9f1a4ec3",
+      "codeHash": "0xc574b6609c02562149e4d847c7e7eeb2941358543e3a1f3f7ba1e34af097a2aa"
+    }
+  },
+  "guards": {},
+  "clock": {
+    "genesisTime": 1796463161,
+    "epochDuration": 7200
+  }
+}

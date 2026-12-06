@@ -269,6 +269,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A89 | The owner's adoption of 2026-11-29, 18:19 (UTC+8), in words of his own: having heard the advisor, he adopts the matters put to him that day and the advisor's recommendations of the same day, and starts the next stage. As recorded: (1) the advisor's technical acceptance of round R2b, B1 to B8 (26), the round run with release 0.2.3 and release 0.2.4 a later correction of a tool; (2) P83 and P84 as corrected; (3) the stage named "R2 (R2a and R2b): the two routes technically validated; R3 and the entry into P2 next"; (4) two lines in parallel, neither a precondition of the other: round R3 and the first production increment; (5) round R3 on the profiles `g0.ref` and `g1.tender`, the production module no precondition of it (A87); (6) round R3 on the deployment of round R2b, its budget not reset by default - a test parameter version only if decided apart - with a configuration of its own for the round and a check of the new state before it; (7) its third party an outside participant that controls its own account and client, asked to run no node, to install no FOGA and to write no client; (8) the conditions of the model kept, a comparison of candidates in a later package, one main and one in reserve chosen, the first run connecting one supplier, the components that do not depend on the model built meanwhile (A79); (9) the existing work on A, the replication of nodes and the first operators, and B, Tokenomics, continued, neither a precondition of the two lines; (10) round R3 a permissioned pilot for non-redeemable test points that may keep the existing steward, the third party told the steward's powers and every steward action recorded - not the governance of a public operation, and Finchain's deferral of its Safe not carried over to this repository. The advisor's recommendation, his adoption and the executor's evidence stay distinguished (A66) | 2026-11-29 |
 | A90 | The owner's ruling of 2026-12-02 (UTC+8), amending A15: the third-party round R3 widens verification and runs in parallel; it is not a condition of the mainnet. PoUW goes to the Finchain mainnet once the tests on Finchain Sepolia are done, first with the mainnet's two nodes, parallel to the testnet's on the same hosts (the Mac mini and E05). A15's text stands as recorded; this row supersedes its condition of third-party acceptance. | owner, 2026-12-02 |
 | A91 | The owner's choices of 2026-12-03 (UTC+8) for phase 1 of PoUW on the mainnet, given as answers to three questions: (1) the mainnet has no ERC-8414 contract, and one is deployed with PoUW, from this repository's copy of the standard's reference source with a build record of its own, the existing builds unchanged; (2) phase 1 is a deployment followed by one round worked for real - the ledger and the profile deployed once, a round of five inference tasks answered by MiniMax through the round runner, one G0 audit job, then the close records and the audits; (3) a bounty of 0.0001 ETH a tender, the least the parameters allow. The package that carries them out is `mainnet-operation.md` (38) | owner, 2026-12-03 |
+| A92 | The owner's adoption on 2026-12-05 (UTC+8) of three recommendations of his advisor, which opens the post-quantum round (39): (1) before the Tokenomics is final, its design constraints say who keeps which entitlements after a change of key - a holder can migrate, earned entitlements and work records carry over and are paid once, an old authorization can be retired, and a migration happens while the old credential is still trusted or against a recovery credential registered beforehand; (2) the high-privilege keys of both chains are inventoried, with their rotation and revocation, before ordinary worker wallets; (3) one small, complete migration is rehearsed on Finchain Sepolia 85422, beside the work on 8454. No signature scheme and no mainnet date is chosen: both follow the rehearsal's results | owner, 2026-12-05 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -3148,4 +3149,154 @@ source: no build product of FOGA or of another repository is copied into this on
 | --- | --- |
 | The tests | 219 pass |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file |
+| The documents | no line over the width; no Chinese; no attribution |
+
+## 39. The post-quantum round (A92)
+
+### 39.1 What it is
+
+On 2026-12-02 the US Office of the National Cyber Director, the NSA and CISA stated that frontier
+AI companies had disclosed findings that affect some cryptography in use, assessed them as no
+immediate and widespread threat, and urged a faster move to post-quantum cryptography; the same
+day the Ethereum Foundation set itself the goal of a post-quantum Ethereum before the end of 2027,
+without an activation date. The owner opened a round to leave Finchain an opening for that
+migration, so that it can follow the first wave once the schemes are settled, without a fork after
+the Tokenomics is designed.
+
+The round prepares; it changes no running contract, chain or key. Its premise is cryptographic
+agility: the scheme that authorizes an account or a party can be replaced, and what was earned
+under the old one carries over. No post-quantum scheme is assumed to be safe for good, since the
+findings of 2026-12-02 were of classical cryptanalysis aided by AI, not of a quantum computer.
+
+### 39.2 What Finchain can open alone
+
+| Layer | Today | Who changes it |
+| --- | --- | --- |
+| Participant and holder accounts: PoUW parties, FOGA cells, future token holders | ECDSA keys, or contract accounts answering ERC-1271 | this project, in contracts |
+| PoUW, FOGA and future incentive contracts | `ecrecover` for accounts without code, ERC-1271 for accounts with code | this project |
+| The chain's operating keys: unsafe-block signer, batcher, proposer, challenger, L1 owner | ECDSA | rotation by this project; a new scheme with the OP Stack, through a network upgrade |
+| Settlement and the bridge on Ethereum | ECDSA accounts, BLS consensus | Ethereum |
+
+What the first two rows change keeps Finchain an OP Stack L2: as long as its batches go to
+Ethereum and its disputes and settlement are decided there, the schemes its accounts accept do not
+make it an L1. A private change to op-node or to the execution client is ruled out: it would leave
+the standard OP Stack and its upgrades. A new scheme changes no balance and no chain id; nothing in
+the round needs a token to be reissued.
+
+### 39.3 Constraints found in the code
+
+- Ledger v2 gives an account with code at most 200,000 gas for `isValidSignature`
+  (`SIGNATURE_GAS`) and a guard at most 500,000 (`GUARD_GAS`). Both are constants of the build
+  deployed on 85422 and on 8454; a verification that needs more is a refusal, whatever gas costs.
+  A scheme for the permit path must fit, or the party acts on a direct path, calling an adapter
+  itself as `confirm` does. Whether a direct path asks a guard of an account with code is checked
+  before the rehearsal.
+- Ledger v2 refuses a permit from an account with code, an externally owned account with an
+  EIP-7702 delegation included, unless a guard is bound to it.
+- An EIP-7702 delegation is authorized by the account's ECDSA key, and that key keeps control: a
+  delegation alone retires nothing.
+- FOGA's cell account (`contracts/src/FogaCellAccount.sol` of the FOGA repository) answers
+  ERC-1271 for ECDSA signatures of 65 bytes only, and a deployed account cannot be upgraded in
+  place. FOGA's succession path - an ERC-8004 agent moved to a new account, the old one naming its
+  successor, genesis step T9 - is the route to a new verifying account.
+- A post-quantum signature is tens to hundreds of times longer than 65 bytes. Its bytes go into
+  the batches Finchain posts to Ethereum, the chain's running cost (finchain `docs/mainnet.md`,
+  decision 10).
+- A migration authorized by the old key is worthless once that key can be forged: the chain cannot
+  tell its holder from an impostor. A migration happens while the old credential is trusted, or
+  against a recovery credential registered before.
+
+### 39.4 The three items
+
+| Item | Delivers | Accepted when |
+| --- | --- | --- |
+| PQ-1, the Tokenomics constraint | a design-constraint section of the Tokenomics: entitlements held by address and account; how a holder migrates; how unclaimed rewards, locks and delegations carry over; when an old authorization stops counting; one payout per receipt; the timing rule of 39.3 | the owner adopts it with the Tokenomics |
+| PQ-2, the key inventory | for Finchain Sepolia and Finchain mainnet, every key that can change the bridge or upgrade contracts, submit batches, sign unsafe blocks, propose or challenge, or act as a PoUW steward: where it lives, what it can do, how it is rotated and revoked, ranked by the assets and parties its failure would reach; from addresses and configuration only, no key is read | the list is complete against the deployment records of both chains |
+| PQ-3, the rehearsal on 85422 | one test party moves to a candidate scheme, does real PoUW work, and rotates its credential | the new authorization does the work; the old one is refused; the party's receipts and entitlements carry over and are claimed once; the verification gas and the L1 data cost are measured |
+
+### 39.5 Status
+
+Adopted on 2026-12-05. The order: PQ-2 before PQ-3, and PQ-3 after phase 1 on the mainnet closes
+(38) and after finchain's second operations package. On 2026-12-06 the owner had PQ-2 built at
+once, since it reads and changes nothing: it is finchain's `docs/key-inventory.md`, with the same
+list in `manifests/key-inventory.json` and the read-back `make key-inventory CHAIN=<name>` of that
+repository. The read-back ran on both chains on 2026-12-05 at 16:56 UTC, every holder as recorded
+and every role of each chain's deployment intent covered, which meets PQ-2's condition; the
+acceptance is the owner's. It found that three
+roles can move to a contract account, and so to another scheme, by this project alone - the owner,
+the challenger and the PoUW steward - and three cannot: the proposer, checked as the transaction's
+origin, the batcher and the unsafe-block signer. PQ-1 and PQ-3 are not built. The receipts of
+phase 1 on 8454 stay as recorded. Whether a scheme is enabled on 8454, and when, follows the
+rehearsal and the upstream releases that can be tested, not a year announced in advance.
+
+## 40. Phase 1 on the mainnet: the run (release 0.3.9)
+
+### 40.1 The facts
+
+The owner ran the package of 38 (`docs/mainnet-operation.md`) on E05 and on the Mac mini on
+2026-12-05 and 2026-12-06 with release 0.3.8. Its records are in `evidence/p1/`, each the host's
+file byte for byte; the two manifests are `deployments/finchain-mainnet-p1.json` and
+`deployments/finchain-mainnet-p1-inference.json`. All times UTC; the genesis is 09:32:41 on
+2026-12-05, epochs of two hours.
+
+| Step | Fact |
+| --- | --- |
+| The endpoint | the public endpoint current, its latest block zero seconds old; every step ran through it |
+| The steward's funds | 0.008 ETH from the chain deployer on the Mac mini; COVERED |
+| The ERC-8414 contract | `0x027bf3a7fcDD293d440bC9faD09bf62f38830451`, block 719097, from `build/erc8414`: code hash `0xc574b660...a2aa`, that of the Sepolia World's contract; `Finchain PoUW Task`, `PTASK`; three read-backs `ok` |
+| Ledger v2 | 11 transactions in blocks 719494 to 719504, ledger `0x86e57747196B4f19E39B790c291643e09320A71D`, pointed at that contract; read back as configured |
+| The profile | `g1.inference` version 1 from epoch 0, registered in block 719518 before the genesis with the fresh set's root; the three parties funded with 0.002, 0.001 and 0.001 ETH |
+| The check, epoch 1 | `pouw verify` at the latest block, 58 of 58; the parties' funds COVERED |
+| The round, epoch 2 | `scripts/inference-round.js` from 13:39:05Z to 14:10:17Z: tenders 1 to 5 at 0.0001 ETH answered by MiniMax-M3.1-Flash, committed, revealed, all five settled by the reference and confirmed; receipts 1 to 5, whole task units, receipt 1 eligible and 2 to 5 under the pair cap |
+| The G0 job, epoch 3 | at 15:35Z the worker recomputed epoch 2, agreed and recorded receipt 6, eligible, 10 GMU |
+| Seals | epochs 2 and 3 sealed on 2026-12-06 in blocks 759652 and 759653 |
+| Verify and audits | `pouw verify` at finalized block 757735, 58 of 58, exit 0; the audits of epochs 2 and 3 at finalized block 763051 with `--require-sealed`, each `ok`, agreeing, complete, no finding, nothing undecided, each path re-decided |
+| The model's records | the ERC-8506 unit, grade and claims of the profile with the execution of kind `service-version`, validated against the pin `2b62b617` |
+
+The gas of each key is within a few dozen units of the rehearsal's for the steward, 45,237 more
+for the demander and 6,103 more for the worker, of 7.6 and 2.5 million (`evidence/p1/README.md`
+10). This is the first time PoUW's settlement path ran on the Finchain mainnet, and the first
+time the ERC-8414 contract existed there.
+
+### 40.2 Where the run differs from the package
+
+Two differences, each recorded as it is (`evidence/p1/README.md` 7). The fundings were smaller
+than the package's - the steward 0.008 ETH in place of 0.05, the parties 0.002, 0.001 and 0.001 in
+place of 0.01, 0.005 and 0.003 - and every funds check found them COVERED. The round ran in epoch
+2 and the G0 job in epoch 3, not in epochs 0 and 1: the profile was in force from epoch 0 as
+planned, epochs 0 and 1 hold no receipt, and the seals and audits of record are of epochs 2 and 3.
+Epochs 0 to 7 share one parameter version and the same budget of 1000 test points, so the
+figures are those epoch 0 would have had. The provider configuration `~/pouw-providers/minimax.json`
+was written on E05 for the run, with the provider and the model of round I2.
+
+### 40.3 Its state
+
+The executor records that the conditions of the acceptance table (`mainnet-operation.md` 7) are
+met by these records, with the two differences of 40.2 (`evidence/p1/README.md` 9). The
+acceptance of phase 1 is the advisor's and the owner's: advisor review and owner adoption pending
+(A66). Once phase 1 is accepted, the order of 39.5 leaves PQ-3 waiting on finchain's second
+operations package alone.
+
+### 40.4 The `ws` pin
+
+`npm ci --omit=dev` reports a high-severity advisory: `ws` 8.21.0, which `ethers` 6.17.0 takes
+exactly, falls in GHSA-37g9-w4hg-h9qr - memory exhaustion through unbounded automatic replies to
+pings - for `ws` from 8.0.0 to before 8.23.0. No file of this repository opens a WebSocket: the
+client and the scripts read and send over HTTP, so no record was exposed. Release 0.3.9 pins
+`ethers`'s `ws` to 8.23.1 through `overrides` in `package.json`, scoped to `ethers`; the
+development tools' own `ws` 7.5.14 is untouched, and `npm audit --omit=dev` finds nothing.
+`ethers` stays at 6.17.0.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P128 | A runtime dependency with a published advisory is pinned to a fixed release that is outside the advisory's range, through `overrides` scoped to the package that brings it, and the tests and the rehearsal run with the pin before the release | `package.json`, `package-lock.json` |
+
+### 40.5 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The archive | its SHA-256 that of E05; 71 entries; no key, no set; every file but `round.log` here byte for byte |
+| The records | each figure of `evidence/p1/README.md` read from the records it names |
+| The tests | 219 pass with the pin |
+| The rehearsal | 98 of 98 from a clean copy with the pin, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261206T105749Z.json`) |
 | The documents | no line over the width; no Chinese; no attribution |

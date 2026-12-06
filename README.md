@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.8 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.3.9 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -31,7 +31,10 @@ by the reference and confirmed as whole task units, and epoch 41 audited, a MATC
 `docs/decisions.md` 37). For both rounds advisor review and owner adoption are pending. Release
 0.3.8 prepares phase 1 on the Finchain mainnet (`docs/mainnet-operation.md`, A90, A91): an
 ERC-8414 contract of its own from a build whose code is the Sepolia World's, ledger v2 and the
-profile beside it, one round and a G0 job; rehearsed on a development network, not run.**
+profile beside it, one round and a G0 job. The owner ran it on 2026-12-05 and 2026-12-06: five
+tenders answered by MiniMax-M3.1-Flash settled by the reference and confirmed, the worker's G0
+job, epochs 2 and 3 sealed and audited at a finalized block, each `ok` (`evidence/p1/`,
+`docs/decisions.md` 40); advisor review and owner adoption pending.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -185,6 +188,15 @@ contract on Finchain Sepolia; `scripts/deploy-task-token.js` deploys it and `dep
 bounty off a test network, and the endpoint's head age in the chain reading complete it. Rows L103
 and L104; 219 tests; the rehearsal's part 6 runs the package's sequence, 98 checks. Nothing is
 sent on a public chain.
+
+Release 0.3.9 (2026-12-06) adds the records of phase 1 on the Finchain mainnet (`evidence/p1/`,
+the manifests as `deployments/finchain-mainnet-p1.json` and
+`deployments/finchain-mainnet-p1-inference.json`): the ERC-8414 contract, ledger v2 and the
+profile deployed on 2026-12-05, five tenders at 0.0001 ETH answered by the model and all five
+settled and confirmed in epoch 2, the G0 job in epoch 3, both epochs audited at a finalized block
+(`docs/decisions.md` 40). It pins the `ws` package that `ethers` brings to 8.23.1, outside a
+published advisory (P128); no file of the repository changed otherwise. 219 tests; the rehearsal
+98 checks with the pin.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -617,6 +629,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |
 | `evidence/README.md` | The records kept in this repository and what each is |
+| `evidence/p1/README.md` | The records of phase 1 on the Finchain mainnet, and their index: the endpoint and the funds, the ERC-8414 contract, ledger v2, the profile, the round in epoch 2 and the G0 job in epoch 3, where the run differs from the package, the audits, the acceptance table against the records, the gas |
 | `evidence/i2/README.md` | The records of round I2 on Finchain Sepolia, and their index: version 2 of the profile, the first attempt and its recovery, the round in one process answered by a hosted model, the receipts, the audits of epoch 41, the acceptance table against the records |
 | `evidence/i1/README.md` | The records of round I1 on Finchain Sepolia, and their index: the preflight, the deployment of the profile, the three tenders in order, the receipts, the audits of epoch 38, the acceptance table against the records |
 | `evidence/r2a/README.md` | The records of round R2a on Finchain Sepolia, and their index: the two deployments, the round in order, the receipts, the figures expected and found, what each audit read and at which block, the hosted runs, the conditions of acceptance against their evidence, every file's checksum |
