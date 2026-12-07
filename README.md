@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.1 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.2 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -38,7 +38,10 @@ job, epochs 2 and 3 sealed and audited at a finalized block, each `ok` (`evidenc
 closing phase 1, with item PQ-2, the key inventory (A93). Release 0.4.0 builds item PQ-3 of the
 post-quantum round - a work account that moves from ECDSA to ETHFALCON-512 and rotates its key
 under one address - and runs it on the in-process network (`docs/pq3.md`); release 0.4.1 adds its
-run on Finchain Sepolia (`docs/pq3.md` 7, 8).**
+run on Finchain Sepolia (`docs/pq3.md` 7, 8). The owner ran it on 2026-12-07: three tenders worked
+by the account under ECDSA, key A and key B, the old credentials refused, every condition holding,
+the costs with each receipt's L1 data fee (`evidence/pq3/`, `docs/pq3.md` 9); advisor review and
+owner adoption are pending (`docs/decisions.md` 41.6).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -216,6 +219,13 @@ Finchain Sepolia: the steward funds a relayer made for the run and admits the ac
 of round I1 pays three tenders, and the account works under ECDSA, key A and key B in three epochs
 one after another; the record holds the checks and the costs with each receipt's L1 data fee
 (`docs/pq3.md` 7, 8, P131). 228 tests.
+
+Release 0.4.2 (2026-12-08) records PQ-3's run on Finchain Sepolia of 2026-12-07 (`evidence/pq3/`,
+`docs/pq3.md` 9, `docs/decisions.md` 41.6): every condition held at block 1124981, in epochs 98,
+102 and 103; `test/pq3.evidence.test.js` recomputes each authorization of the record. The scripts
+that wait for epochs or deadlines, `pq3-run.js` and `inference-round.js`, ignore a hangup
+themselves and in the Node.js processes they start, which `nohup` does not achieve (P132). 235
+tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -509,12 +519,13 @@ scripts/               the tooling of a deployment and a round
                          file that pouw inference commit takes
   inference-round.js     a round of the g1.inference profile in one process: tenders, model
                          answers and commitments, then reveals, decisions and confirmations, each
-                         when the verifier's deadline read from the chain has passed (nohup-safe)
+                         when the verifier's deadline read from the chain has passed (ignores a
+                         hangup)
   build-ethfalcon.js     build/pq from the vendored ETHFALCON verifiers; --check compares it with
                          what is committed
   pq3-run.js             PQ-3 on a v2 deployment: the run's keys, the verifier, the account and its
                          admission, then three epochs of work under ECDSA, key A and key B, and the
-                         record with the checks and the costs (resumable, nohup-safe)
+                         record with the checks and the costs (resumable, ignores a hangup)
   pouw-live.js           where a PoUW deployment stands, from the chain now: the current epoch,
                          the profiles in force, every epoch's receipts, GMU and seal, the last round
   chain-watch.js         blocks as they are made on one or more chains, with the safe and

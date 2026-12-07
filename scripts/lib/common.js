@@ -111,6 +111,18 @@ function parseTime(text, base) {
 
 /// Run a script's main function: its return value is the exit status. `refusal(e)` names the
 /// contract error behind a failed transaction, when the script knows how to read one.
+/// A run that waits for hours outlives the terminal it was started from. Node.js restores the
+/// default disposition of every signal at startup, so a hangup that `nohup` ignores would still end
+/// it: this ignores the hangup in the script itself, and through NODE_OPTIONS in every Node.js
+/// process it starts, which share its process group. An interrupt or a kill still ends them.
+const HANGUP_PRELOAD = path.join(__dirname, "hangup.js");
+function ignoreHangup() {
+  process.on("SIGHUP", () => {});
+  const option = `--require ${JSON.stringify(HANGUP_PRELOAD)}`;
+  const current = process.env.NODE_OPTIONS ?? "";
+  if (!current.includes(option)) process.env.NODE_OPTIONS = current ? `${current} ${option}` : option;
+}
+
 function run(main, name, refusal = () => null) {
   main().then((code) => { process.exitCode = code ?? 0; }, (e) => {
     const refused = refusal(e);
@@ -121,5 +133,5 @@ function run(main, name, refusal = () => null) {
 
 module.exports = {
   root, parse, need, expand, inRepository, readJson, writeJson, createJson, writableDir, stamp, freshPath, iso, sha256File, version, sleep, endpointHost, hostInfo,
-  connectRpc, readKeyFile, keyFileOf, walletOf, addressOf, parseTime, run,
+  connectRpc, readKeyFile, keyFileOf, walletOf, addressOf, parseTime, run, ignoreHangup,
 };

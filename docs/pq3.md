@@ -132,8 +132,8 @@ deployed again. Who does what:
 | `pq3-ecdsa`, made for the run | the same directory | the account's first credential: signs digests, holds no funds and sends nothing | - |
 | `pq3-falcon-a`, `pq3-falcon-b`, made for the run | the same directory, read by `out/pqsign` alone | the ETHFALCON credentials | leave E05 |
 
-The run is that of section 5, in three epochs one after another from the one the admission is in
-force in, each phase beginning with at least 20 minutes of its epoch left:
+The run is that of section 5, in three epochs from the one the admission is in force in, each
+later than the one before, each phase beginning with at least 20 minutes of its epoch left:
 
 1. A tender under ECDSA.
 2. The entitlement of the first phase's epoch, read; the change to key A; the old ECDSA key signs a
@@ -152,7 +152,7 @@ enabled on 8454 follows the results.
 
 Before delivery the script ran end to end on a development node, twice, from an empty state to
 the record: every condition held, the costs as in section 6, and a second `run` after the record
-sent nothing.
+sent nothing. The owner ran it on E05 on 2026-12-07, and every condition held (section 9).
 
 ## 8. The operation, on E05
 
@@ -181,13 +181,18 @@ node scripts/pq3-run.js deploy $A --yes
 waits for its epochs by itself, up to six hours:
 
 ```
-nohup node scripts/pq3-run.js run $A --yes --wait > $O/run.log 2>&1 &
+setsid nohup node scripts/pq3-run.js run $A --yes --wait >> $O/run.log 2>&1 < /dev/null &
 tail -f $O/run.log
 ```
 
-`Ctrl-C` ends the `tail`, not the run. If the run stops - a reboot, a lost endpoint - the same
-`nohup` line carries on where it stopped; a transaction it has sent is never sent again. It ends
-with the checks, each `holds`, the cost table and exit status 0. The records come back by `cat`:
+`Ctrl-C` ends the `tail`, not the run. `setsid` gives the run a session of its own, which a
+closing terminal does not reach, and since release 0.4.2 the script ignores a hangup itself.
+`nohup` alone does not keep a Node.js process: Node.js restores the default disposition of every
+signal at startup, and on 2026-12-07 the first run, started with `nohup` alone, ended while it
+waited for its second epoch (section 9). If the run stops - a reboot, a lost endpoint - the same
+line carries on where it stopped and adds to the log; a transaction it has sent is never sent
+again. It ends with the checks, each `holds`, the cost table and exit status 0. The records come
+back by `cat`:
 
 ```
 cd $O && tar czf /tmp/pq3.tgz pq3-record.json pq3-state.json pq3-journal.jsonl run.log
@@ -196,3 +201,66 @@ cat /tmp/pq3.part.00
 ```
 
 and each further part the same way.
+
+## 9. The results on Finchain Sepolia
+
+The owner ran section 8 on E05 on 2026-12-07 with release 0.4.1. The records are in
+`evidence/pq3/`, whose `README.md` indexes them; `test/pq3.evidence.test.js` recomputes from them
+every authorization the account executed or refused - its EIP-712 digest from the call it names,
+its signer by recovery or by the verifier built from `build/pq`. The checks were read at block
+1124981, and every condition of the acceptance (`docs/decisions.md` 41.1) holds.
+
+From 07:20:55Z, in blocks 1106692 to 1106698: the steward funded the relayer with 0.01 ETH; the
+relayer deployed `ZKNOX_ethfalcon` at `0xa3D150279D708dAc77e059887e6297f04b27888d`, stored keys A
+and B, and deployed `PQWorkAccount` at `0x770c3De3d5df99B791205988439Cc6ab512098dA` under the
+ECDSA credential `0xC0F7587bE0e253daeb4DD07648b3C9953d22f8f9`, each code hash that of the build in
+this repository; the steward admitted the account and declared it under operator 5, from epoch 98.
+Epochs last two hours; epoch 98 began at 07:30:00Z.
+
+| Phase | Epoch; first transaction | The submission's credential | Token; receipt | Refused by `eth_call` |
+| --- | --- | --- | --- | --- |
+| 1 | 98; 07:30:22Z | ECDSA, generation 1 | 23; 13, eligible | - |
+| 2 | 102; 16:43:34Z | key A, generation 2 | 24; 14, eligible | the ECDSA key for generations 2 and 1, block 1123574 |
+| 3 | 103; 17:30:21Z | key B, generation 3 | 25; 15, eligible | key A for generations 3 and 2, block 1124977; key B's signature sent again, block 1124980 |
+
+The account is the fulfiller, the payee and the receipt's worker of all three tenders. Its
+entitlement for epoch 98, 54,931,640,625,000,000 points, read at block 1123570 before the first
+change, was the same at block 1124981, and receipts 13 and 14 were unchanged there. A second
+confirmation of tender 2 in block 1124981 returned receipt 14 and recorded none, the ledger
+holding 15 receipts before and after; a second acceptance of it was refused with `TaskToken: not
+pending`; the account holds three bounties of 0.0001 ETH, one per tender. Key B's signature
+verifies under `ZKNOX_ethfalcon` directly; the account's nonce is 5 and its generation 3.
+
+The costs, each from the transaction's receipt; the gas price was 1,000,251 wei throughout:
+
+| Call | Scheme | Signature bytes | Verification gas | Transaction gas | Calldata bytes | L1 data fee, wei | Fee in all, wei |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| submit, tender 1 | ECDSA | 65 | 7,035 | 209,874 | 612 | 2,307,020 | 209,928,985,394 |
+| change to key A | ECDSA | 65 | 7,015 | 101,819 | 484 | 90,562,767 | 101,935,119,336 |
+| submit, tender 2 | ETHFALCON-512 | 1,064 | 1,350,900 | 1,549,963 | 1,604 | 486,609,003 | 1,550,838,649,716 |
+| change to key B | ETHFALCON-512 | 1,064 | 1,350,384 | 1,414,704 | 1,476 | 199,062,589 | 1,415,258,153,293 |
+| submit, tender 3 | ETHFALCON-512 | 1,064 | 1,350,642 | 1,549,537 | 1,604 | 217,777,877 | 1,550,143,711,664 |
+
+The execution gas makes the cost: the L1 data fee is under 0.1 percent of every call's fee here.
+A submission under ETHFALCON-512 takes about 7.4 times the gas of one under ECDSA, and its
+signature is 16 times the bytes. The verification gas is that of section 6 within 0.04 percent -
+it varies with the signature - and a submission's calldata is 96 bytes longer than there, because
+the run's tenders carry longer labels in their result URIs. The run's 25 transactions cost
+13,016,274,346,613 wei in all: the steward's three, the relayer's nine and the demander's 13.
+
+The phases fell in epochs 98, 102 and 103, not 98, 99 and 100. The first process, started with
+`nohup` alone, finished phase 1 at 07:30:31Z, wrote that it would wait 7,190 s for epoch 99, and
+was no longer running when the owner looked at about 16:40Z; it wrote nothing more, and its state
+held phase 1 done. Started again with `setsid` at about 16:43Z, it found epoch 102 with 46 minutes
+left, ran phase 2 at once and waited for epoch 103. Each of the 25 transactions is in the journal
+once taken and once confirmed: nothing was sent twice. The likeliest cause is the hangup at the
+end of the terminal session, which `nohup` does not keep from a Node.js process (section 8). The
+script required each phase in a later epoch than the one before, never the next one; the record's
+second check reads "in three epochs one after another", the wording of release 0.4.1, and what it
+tested holds. Release 0.4.2 words it as tested (P132). The gap moved the reading of epoch 98's
+entitlement to epoch 102; it was still read before the first change.
+
+What the run does not show: it is one account under one operator, with keys made for the run, on
+a test network whose figures are test points; ETHFALCON is experimental and unaudited upstream.
+Whether a scheme is enabled on the Finchain mainnet follows these results and is for the review
+(`docs/decisions.md` 41.6).

@@ -1,0 +1,51 @@
+nohup: ignoring input
+waiting 552 s for epoch 98 (2026-12-07T07:30:00Z)
+phase 1, epoch 98: a tender under ECDSA
+  tender 1: mint: 0xb6c7ec08bbd29c1d0fa36ef0d9115d8dcef0337a586fc202457c3acdf32b823e in block 1106975, gas 615541
+  tender 1: fund: 0x00bd20944ec13bccc6addacc43d4ddbf573b3f8507b48ac706c54d7fe2f2cbe4 in block 1106976, gas 114557
+  tender 1: submit: 0x2bbfc9cb70a2e39594fff920058b3154456b8cdba52a981f797e9ddb745db965 in block 1106977, gas 209874
+  tender 1: accept: 0x7ffb100d2b3ab1ecee23db5a17bea30b1818dae9857ce5d3d24e766c00a39603 in block 1106978, gas 92894
+  tender 1: confirm: 0x7909567cfcaeaa0be4f423c132706f31cd5e01b733cbee2d389481ed9e244d79 in block 1106979, gas 783656
+  tender 1: token 23, submission 1, receipt 13 in epoch 98 (eligible), paid 100000000000000 wei
+waiting 7190 s for epoch 99 (2026-12-07T09:30:00Z)
+phase 2, epoch 102: the entitlement of epoch 98, the change to key A, a tender under key A
+  change to key A: 0xaac17b0e717b310e1336b0a5fda18a1a0668561b17fdbb01d9c577fa67f293cb in block 1123572, gas 101819
+  tender 2: mint: 0xdd560cd2b90eed41de1fe7d054f3900200212bec1be95c3596ddf7ab9d4ed3f1 in block 1123573, gas 615541
+  tender 2: fund: 0xf5190bbb05aaeb6453baed744ab483f0d4746e280fcea3d3d9d90524599341a0 in block 1123574, gas 114557
+  the old ECDSA key, generation 2: refused (BadSignature) at block 1123574
+  the old ECDSA key, generation 1: refused (BadSignature) at block 1123574
+  tender 2: submit: 0x4aeb8aa07130e3f1e984a2e3d809b9acc7d3a0f1f2ba30b464d01d458a066fe3 in block 1123575, gas 1549963
+  tender 2: accept: 0xf7b62de19920fecb0afc6e7b72c7e3d644d79fd827c63157aeabef4a4313b290 in block 1123576, gas 92894
+  tender 2: confirm: 0x5b8d90f1bf2d97e8c43ad337c9da7cb76230d15c882f05b81386430e55ecd46b in block 1123577, gas 783656
+  tender 2: token 24, submission 1, receipt 14 in epoch 102 (eligible), paid 100000000000000 wei
+waiting 2794 s for epoch 103 (2026-12-07T17:30:00Z)
+phase 3, epoch 103: the change to key B, a tender under key B, the checks
+  change to key B: 0x8f6ea90800fdf263411aa02973f7f43d8a48f3870fad4afc5673c18f39e3038e in block 1124975, gas 1414704
+  tender 3: mint: 0xac32aac7d6a6c37e1a3bb91cf8060e53881ed5edc09990c2aa592b827ffae48e in block 1124976, gas 615541
+  tender 3: fund: 0x34354bf7f4227383eb57b664c5cb9e0a192dc2cf2571a423d50e1ecbde65d67d in block 1124977, gas 114557
+  the old key A, generation 3: refused (BadSignature) at block 1124977
+  the old key A, generation 2: refused (BadSignature) at block 1124977
+  tender 3: submit: 0x0753167087e3a46106c8410558ee1a7be2dd23aca45876422df4aba2723cfad0 in block 1124978, gas 1549537
+  tender 3: accept: 0x1d606b909401b83ee1a1a87da7bd79004f76d40c367db292103407e2f4d281fd in block 1124979, gas 92894
+  tender 3: confirm: 0x6de3368730cbe91078782969be72f532c84a4fa8e52302d10aca5e877dbb2245 in block 1124980, gas 766556
+  tender 3: token 25, submission 1, receipt 15 in epoch 103 (eligible), paid 100000000000000 wei
+  key B's own signature, sent again: refused (BadSignature) at block 1124980
+  tender 2: confirm again: 0x6c875d9854b110b9796e42e3cc5fbd602824e5de037212d0ed8744ea1cd47566 in block 1124981, gas 108411
+checks at block 1124981:
+  holds: the account is the fulfiller, the payee and the receipt's worker of all three tenders
+  holds: the three tenders were done under ECDSA, key A and key B, in three epochs one after another
+  holds: after each change, the old credential's fresh authorizations are refused, for the current generation and the one before
+  holds: a signature used once is refused when sent again
+  holds: the receipts from before each change are unchanged and still the account's
+  holds: the entitlement of epoch 98, read before the first change, is unchanged
+  holds: a second confirmation returns the receipt that exists and records none
+  holds: a second acceptance is refused, and the account holds one bounty per tender
+  holds: key B's signature verifies under ZKNOX_ethfalcon directly
+  holds: the account's nonce counts the five calls it made, and its generation the two changes
+costs:
+  tender 1: submit   ECDSA secp256k1  signature 65 B, verification 7035 gas, transaction 209874 gas, calldata 612 B, L1 data fee 2307020 wei
+  change to key A    ECDSA secp256k1  signature 65 B, verification 7015 gas, transaction 101819 gas, calldata 484 B, L1 data fee 90562767 wei
+  tender 2: submit   ETHFALCON-512    signature 1064 B, verification 1350900 gas, transaction 1549963 gas, calldata 1604 B, L1 data fee 486609003 wei
+  change to key B    ETHFALCON-512    signature 1064 B, verification 1350384 gas, transaction 1414704 gas, calldata 1476 B, L1 data fee 199062589 wei
+  tender 3: submit   ETHFALCON-512    signature 1064 B, verification 1350642 gas, transaction 1549537 gas, calldata 1604 B, L1 data fee 217777877 wei
+written: /home/ec2-user/finchip/finch/finchain-pouw/out/finchain-sepolia-pq3/pq3-record.json

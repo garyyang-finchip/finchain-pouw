@@ -1,0 +1,876 @@
+{
+  "schema": "finchain-pouw.pq3-run/1",
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": 85422,
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "contracts": {
+    "verifier": {
+      "contract": "ZKNOX_ethfalcon",
+      "address": "0xa3D150279D708dAc77e059887e6297f04b27888d",
+      "deployTx": "0xbdf15f14c3facd1193981d5fa09d3d4984a8d5d16d17775c80130a1633961bf2",
+      "block": 1106693,
+      "codeHash": "0xe6afe9bc1bdaed78d4644385f17dc56d38e38f9a2ef3d59c06ebdbb0c9fd1b90"
+    },
+    "account": {
+      "contract": "PQWorkAccount",
+      "address": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+      "deployTx": "0xf683dd5ed51e9557e788bc8ebf87ebdf15885b174f2c8a1e4edce597332ba4d9",
+      "block": 1106696,
+      "codeHash": "0x4e8b071996217e808f97d2f82704612466ed6acc253522b56b10623ae3004fff"
+    }
+  },
+  "falcon": {
+    "a": {
+      "name": "pq3-falcon-a",
+      "publicKey": "0x090aa59dc45adf6092884f7b2640eb4c1c6f53aac189b07a80b6b4a26b766c34ba140ad85a3ed2751aa54b4349d89a1b9212981196229621d341444b9855072c84f93f794bae464f715745ca29f532129c3127841176ce2d82bf1c374b9643b8501064bfb1d5a3fd1cbf4c2aa7b88dddd21aaa272913e8a1aa06eb9233985c8d7e12c6c20b4a7a465e108c8d4043e60fd38a4933694a0794d755a326e90b29fc58e67108f7e3b00d849d32e55a5c05719dddc476d8e2ae76fee683030bf2b3eaa6f5d28d5e5148f075d7cf12a9b61c753466d93fe570a5f60891179897c5b7110970be025768e66654502a27c91c8205d052ea728ebd687015f7bc4b57ba24076a39546b941c04899fc70d78da5275eb1fc734391bf8100ba9135210228d12cdbd78c958c9a9e790248d9a0eeff2722475451d1753376e4aeaa50ce4b25ae245e00871bfaaa88bd787561d519959ad94e31bc94d1785883a1f717404282be7ad1059c427ae9a00017521e029560b42b13b5962995ed61097a901a41b7c4ec4116a9203c0b15ad3a69c4260f66245c5902651ed4aa98d9cb41110d0e2a8c05b616f76b36a32108c65cb021cc6a51dc6b9d62f6135f9b25baa959543b229b533250a04995446cf5cd1723d8e07a1e54db14a8e352087b242e21289e06f6c658d5a532a10204230c463068b8d472e01079b4915278e5b603a90f837826b220c29821b35ea8391e81423b945d7d68457bf9dde0aab48c8073c596bbe95ce95edd6c516c8d34add57f8f02328893608d305223aa3b2d8882b29536cf43bb3d2e6eb5370e0f6ad04b5a3116b200a0e8c11a9c721b2805d1dd90b68b684a5bffee17aa780a46361cdbbb88b912c31e44295434eacd4785257d7d40d80c3b799dd5499b1a7c1dd5e126192b6029107eea226fd5a1f177934b221b46ac34427ed8ef0feda29b760f85bce51a25e10e2d57a4e1695fce51315c2f964f9090515ec333f56dcd9084395264cafe897ea61970a5789b75c5c8ce21989d61df709ea3fe644c6b46b3d29842e02db87798619af822b45a55d818309d9371000e0d954db146afb043a04bd2098d6143d5e65104d291b24547cab72e26a48d4135ad981aabc0928029986a862e0eeb65157193b9c0f6c11d4355a2846644e8ed9b7aebd753cf6e0eb60b9863495b48b02282f805ae91aca589136a6c96a4f863c720504632df55bb1a029b46a4225f8ca6b0d8ac90bac5ce1a9c62eb0fc6e0454def38601bea9c56033",
+      "publicKeyHash": "0xef1a4c4a8ada21eabc002cfc9c35c9f43d1cac956435e04f3169075312d03a34",
+      "pointer": "0xc3F3AB926Fa4ef9571220E2B9eA2B08a163b55eb",
+      "setKeyTx": "0x37698571c3c011804a2bbce687963631114103efb1f8a53a9b4f56f2c7a44c88",
+      "block": 1106694
+    },
+    "b": {
+      "name": "pq3-falcon-b",
+      "publicKey": "0x090906d043ff43800504d48288afa892e473f09490d06db4cff29aa19514e431971c43e50880c6dbf0d3482f82704154a956ab5e331ac2112a1a6093b22a4d1172d01999c89a7a22c60b744bc8781d0e49c3a0cf373979cb13299a219730a1f8950b5169019c9022a1c29265da670490974c8a7f662654865e5c75535312a4a21dc566f32905a305a58badc1cbb08608db689211b7de5b65c20d3f83ddd0864f94b99ce62a68ed4bdc054011f3700949295016f422dde34bb573b472e28c852de5e2df1b86074cec3a28a76373523466ff54322eb973c10e0f51369809b9c3076d254ed5b232e3e887fcb101756c0b102c9fb045e88eb21d9bbb77499d864825d891a1250b358e4628a79e07a29ea2a90556307923779f55f7425db8c15b5fe1a4418ab57da8f592d90977d7e264870d326498266c165e28d373848d409416e041a76e0a7100f8a301c8159616f5cac53164e20745660aef78b86b39a59b4235baa2bbc9430298ca1718acadc462a0bd02231f3b204ed68477564b2179a675f56d9803ccd369c5c2e20ce57a4189a445a68c8d0ac045ea51e1f8e3dd681c9e24367b6a832172b5628ba447687641a988eb872a0744b46b44d939b54cb0d979db12af4828195b15df5250cf8523494b17a607e5468add89815b4678dd3b4798effaeb000d885a0528a166afb78d892338e942284c314a528ffca5968ea9d2436c1906bd497ca5b79389316266dc3b7c393476416ec7a51529d96ddfa5378d72c6815189a265d423a26e1b965065285ea571573d63349a5d173d75fd172d91a026b259cac25860499055c0a614a31da4f5e5d0c081a12039e02ec97826be65d9a65c905d0da2d1b4d621b748f062201d8e305167e1c691067ba0cb7473c42815fa2f79dd11848998d8fa136eb683a879b4626723404037fb71c20a724ac90b5328818746a012b3610d637979182614d146c94f805bea7cb52837f29c1d108541f25041d6c648c2df98dc0a2aa826abf0b10f9b0428a71558c83e8b9daae93fe67fb85e11ab1f6fb9166ec8e4eecab4245105566adb4501ea8aa6075a4457bce994e1e39d45c6b03053217d2dd00d87bc065b66c2aa4a5b10ee4dda0d411221806b503a40e41e7caafa56b8681fb937225345bc26f912e578f50b4c5937ae6c423546117e122a18d249f64c9dc1d6c2a69d33159557ed9fb764a154816e65517d426a84829bf635b091f4c6d87b29343d061fa3c7107ddc4264d86c80b918299e4c0b",
+      "publicKeyHash": "0x31b89224d94b6bd39bd5f3a9a2d303a47d87e091955a7e80d8ee7601ed921539",
+      "pointer": "0x7a5fC0F7aFCF92158f06b34D56a1b84aA3cca330",
+      "setKeyTx": "0x7a54df1e6eab8ab713967c44736ca0d11c051c17aa521d7e368d6377c0eb5928",
+      "block": 1106695
+    }
+  },
+  "txs": {
+    "fund relayer": {
+      "hash": "0x5c70909ee550246961700e0b14485d9d96cca7fabc4fa8fd919e28b3241666cc",
+      "from": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+      "nonce": 33,
+      "value": "10000000000000000",
+      "status": 1,
+      "block": 1106692,
+      "gasUsed": "21000",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "21005271000",
+      "calldataBytes": 0,
+      "l1": {
+        "l1GasPrice": "69902",
+        "l1GasUsed": "1600",
+        "l1Fee": "729602",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7190",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "deploy ZKNOX_ethfalcon": {
+      "hash": "0xbdf15f14c3facd1193981d5fa09d3d4984a8d5d16d17775c80130a1633961bf2",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 0,
+      "status": 1,
+      "block": 1106693,
+      "gasUsed": "1597673",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "1598074015923",
+      "calldataBytes": 7213,
+      "l1": {
+        "l1GasPrice": "69902",
+        "l1GasUsed": "68701",
+        "l1Fee": "31327908",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7190",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "store key A": {
+      "hash": "0x37698571c3c011804a2bbce687963631114103efb1f8a53a9b4f56f2c7a44c88",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 1,
+      "status": 1,
+      "block": 1106694,
+      "gasUsed": "293809",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "293882746059",
+      "calldataBytes": 1156,
+      "l1": {
+        "l1GasPrice": "70148",
+        "l1GasUsed": "15352",
+        "l1Fee": "6882887",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7030",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "store key B": {
+      "hash": "0x7a54df1e6eab8ab713967c44736ca0d11c051c17aa521d7e368d6377c0eb5928",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 2,
+      "status": 1,
+      "block": 1106695,
+      "gasUsed": "293845",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "293918755095",
+      "calldataBytes": 1156,
+      "l1": {
+        "l1GasPrice": "70148",
+        "l1GasUsed": "15366",
+        "l1Fee": "6888887",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7030",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "deploy PQWorkAccount": {
+      "hash": "0xf683dd5ed51e9557e788bc8ebf87ebdf15885b174f2c8a1e4edce597332ba4d9",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 3,
+      "status": 1,
+      "block": 1106696,
+      "gasUsed": "987260",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "987507802260",
+      "calldataBytes": 5149,
+      "l1": {
+        "l1GasPrice": "70148",
+        "l1GasUsed": "48879",
+        "l1Fee": "21913636",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7030",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "admit the account": {
+      "hash": "0xc98a2a879f360db301c76138111b7f3bd12016708fa6bbffd2b9f8e922a87343",
+      "from": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+      "nonce": 34,
+      "party": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+      "status": 1,
+      "block": 1106697,
+      "gasUsed": "49002",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "49014299502",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "70148",
+        "l1GasUsed": "1600",
+        "l1Fee": "717310",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7030",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "declare the account under operator 5": {
+      "hash": "0x3451a504adaef5b0de177e38eb19d8e8567857b8024f85ab84fb9059730a354e",
+      "from": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+      "nonce": 35,
+      "party": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+      "status": 1,
+      "block": 1106698,
+      "gasUsed": "31841",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "31848992091",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "70148",
+        "l1GasUsed": "1600",
+        "l1Fee": "717310",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "7030",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 1: mint": {
+      "hash": "0xb6c7ec08bbd29c1d0fa36ef0d9115d8dcef0337a586fc202457c3acdf32b823e",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 63,
+      "status": 1,
+      "block": 1106975,
+      "gasUsed": "615541",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "615695500791",
+      "calldataBytes": 580,
+      "l1": {
+        "l1GasPrice": "99789",
+        "l1GasUsed": "3976",
+        "l1Fee": "1882482",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "6722",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 1: fund": {
+      "hash": "0x00bd20944ec13bccc6addacc43d4ddbf573b3f8507b48ac706c54d7fe2f2cbe4",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 64,
+      "value": "100000000000000",
+      "status": 1,
+      "block": 1106976,
+      "gasUsed": "114557",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "114585753807",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "99789",
+        "l1GasUsed": "1600",
+        "l1Fee": "757488",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "6722",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 1: submit": {
+      "hash": "0x2bbfc9cb70a2e39594fff920058b3154456b8cdba52a981f797e9ddb745db965",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 4,
+      "authorization": {
+        "generation": "1",
+        "nonce": "0",
+        "deadline": "1796632224",
+        "digest": "0x9a38fe85bd83e115f5fb2f78d9aeaa9d5c56359d916756c8344c639b0231ce7f",
+        "signature": "0x6ae504c6467b16ece5d4280cdae89c6876f847fd07f696128de15854c2a0229b10550ea661205d47b788f85e71bafede7ba02823c87dd2bef67dbe4e57fb4d7e1c",
+        "credential": "ecdsa"
+      },
+      "status": 1,
+      "block": 1106977,
+      "gasUsed": "209874",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "209926678374",
+      "calldataBytes": 612,
+      "l1": {
+        "l1GasPrice": "99789",
+        "l1GasUsed": "4872",
+        "l1Fee": "2307020",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "6722",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 1: accept": {
+      "hash": "0x7ffb100d2b3ab1ecee23db5a17bea30b1818dae9857ce5d3d24e766c00a39603",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 65,
+      "status": 1,
+      "block": 1106978,
+      "gasUsed": "92894",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "92917316394",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "99789",
+        "l1GasUsed": "1600",
+        "l1Fee": "757488",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "6722",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 1: confirm": {
+      "hash": "0x7909567cfcaeaa0be4f423c132706f31cd5e01b733cbee2d389481ed9e244d79",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 66,
+      "status": 1,
+      "block": 1106979,
+      "gasUsed": "783656",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "783852697656",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "99789",
+        "l1GasUsed": "1600",
+        "l1Fee": "757488",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "6722",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "change to key A": {
+      "hash": "0xaac17b0e717b310e1336b0a5fda18a1a0668561b17fdbb01d9c577fa67f293cb",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 5,
+      "authorization": {
+        "generation": "1",
+        "nonce": "1",
+        "deadline": "1796665412",
+        "digest": "0x54c7cf225d7339f1d96cc96a908c630266bac683ac0403462cfa50e75aa500c3",
+        "signature": "0x04defa36afc4f8149f699af2edef7465b589c9a2ee2160b2dd51b8b52327d863054e5e8d476a9b7a0e46ca3aec0b22c6fc29404d576569c3b69779543c905a6b1b",
+        "credential": "ecdsa"
+      },
+      "status": 1,
+      "block": 1123572,
+      "gasUsed": "101819",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "101844556569",
+      "calldataBytes": 484,
+      "l1": {
+        "l1GasPrice": "13192",
+        "l1GasUsed": "3307",
+        "l1Fee": "90562767",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "546002",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 2: mint": {
+      "hash": "0xdd560cd2b90eed41de1fe7d054f3900200212bec1be95c3596ddf7ab9d4ed3f1",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 67,
+      "status": 1,
+      "block": 1123573,
+      "gasUsed": "615541",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "615695500791",
+      "calldataBytes": 580,
+      "l1": {
+        "l1GasPrice": "12857",
+        "l1GasUsed": "3976",
+        "l1Fee": "105285850",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "527934",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 2: fund": {
+      "hash": "0xf5190bbb05aaeb6453baed744ab483f0d4746e280fcea3d3d9d90524599341a0",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 68,
+      "value": "100000000000000",
+      "status": 1,
+      "block": 1123574,
+      "gasUsed": "114557",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "114585753807",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "12857",
+        "l1GasUsed": "1600",
+        "l1Fee": "42365755",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "527934",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 2: submit": {
+      "hash": "0x4aeb8aa07130e3f1e984a2e3d809b9acc7d3a0f1f2ba30b464d01d458a066fe3",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 6,
+      "authorization": {
+        "generation": "2",
+        "nonce": "2",
+        "deadline": "1796665420",
+        "digest": "0x9edd6d6251206965711ceb31e1044048867069bd355f1cb642b48b4774455a9f",
+        "signature": "0xef306ac16561b26ef00dfa5b7450bee5c9039944b26e43f8873bff88aaf5e390f58338ff89bf1db02ff100e1009b003200b52f9c001a2f8600912ff82edc0106004600172f8700222ff62fd8018800dc018c2fd401042fe400802fc90101005c2fdc2f582f87003100a2010700062fc600582fe0013f2fa000f7007b00bb2fc82f012f982ec900dd2f97001301e1007a2f1e2fcb2eab00562ffa00db2ff600722feb000c004d016b2f1d00212f9f00562f3100472fc400692fd42eb12e5f2ed52f3f00182f5100142ff3005200002ed7016e009e2ff62eb12ec500e12f422fe30074013d006700f700522fff2f60009e002a00f52f64002c00e700a72e5d2fd5000900172fde0137007500530012006c00612fbc00e52fef2f312f5f00a92f5200222f1d2f79001701cb00620093010100fb01ae2f242eaf2f6e2fd52f9d009b001a2fd3008e015c004900102fb92ff200182fa2008f2f972f9f2f7400d62f4000422e9800090041000600ce2f6c2fe70011007b2edb2f8200132f6500fd2f29009f0172002f003300082f6f0010003300502f1a2fe82fac2fe02fd9003900290078002d003e2f392fe900212f6a2fd8015f001c2fd22fc5001b2fed00dd02020004015c010700ba2f6c00010195008f010b0011001b2f0f002c006e007800072fdb008501ba008100a62fbd2f422fbd2ef7005c2f952ff100872ed72fd32fb30083002b2f7100402fdb003c2f30009101272fa600792f5b0036008d2f592f7e002000bd007a001b0042002b2fdb2fef003f005d00072f8a2f852f82007a011c00a92f2f2fdf004d2fdc2ffc009b2fe7017c2fec00022fb800d12f8e008e000300c42f672fde2fe12f342f7801952f052f172fb62f592fac2f9f2f822fd72f3f008c2fa72f1f2fe201292f7200d12fbc0003006e001b2f9d2f150076009000520082009e2ff82f7b2f622faa002c2f480088005f002e00132ff62f922fda003f2eec00d2004b2ff02f7500172ec32ea4011c2fe6006e008700322f48002800932ffb2f5c005f001801592f210051000f00380000005b00ca2f420065010900082f7d004a008c2fe00034008b2ff62faa006f00632f802f6c2fc0000c2fa82fc1012b2f8e2fa92f312fbe2f1d2ff3003a00072fce2fa700a600202faa2fa2007d2f28003800fd2f442f6b002f006b01372fce00b02f5b2f892f3d2f672f382ef72fbb2f542fd2000c2fb02f6a2ff500f100672f6200342fb02fcf2ffb2ff200a6004100732ff000702f1f2ffa002900962ff12f7500072f0000252fb4001300052f2c2fb0002900a82eba00762f152fa62e332f8f003900a72e0f01660078003d2eda014f2f332f3f006c2f562fdb2fcf00952fb02f2200162fe62fa62f892fa82fae2fca2ffe2fb22eb32f6d2fb92f462ffa00ac2f952ecd2ed72fbe2fdb2ff12fa300342ff800812faf00572f7f2eb1003100aa003f2f5d2f7d2f582fcb2e752ff12f972f762f9b",
+        "credential": "a"
+      },
+      "status": 1,
+      "block": 1123575,
+      "gasUsed": "1549963",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "1550352040713",
+      "calldataBytes": 1604,
+      "l1": {
+        "l1GasPrice": "12857",
+        "l1GasUsed": "18377",
+        "l1Fee": "486609003",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "527934",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 2: accept": {
+      "hash": "0xf7b62de19920fecb0afc6e7b72c7e3d644d79fd827c63157aeabef4a4313b290",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 69,
+      "status": 1,
+      "block": 1123576,
+      "gasUsed": "92894",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "92917316394",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "12857",
+        "l1GasUsed": "1600",
+        "l1Fee": "42365755",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "527934",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 2: confirm": {
+      "hash": "0x5b8d90f1bf2d97e8c43ad337c9da7cb76230d15c882f05b81386430e55ecd46b",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 70,
+      "status": 1,
+      "block": 1123577,
+      "gasUsed": "783656",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "783852697656",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "12857",
+        "l1GasUsed": "1600",
+        "l1Fee": "42365755",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "527934",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "change to key B": {
+      "hash": "0x8f6ea90800fdf263411aa02973f7f43d8a48f3870fad4afc5673c18f39e3038e",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 7,
+      "authorization": {
+        "generation": "2",
+        "nonce": "3",
+        "deadline": "1796668220",
+        "digest": "0x5ca4d2614e594203d7bbd41d93860c092a5d43b657e98797dc645462417976fb",
+        "signature": "0xcb8054ecb20e33527997257876d50b08f02b4240324bd0a4bcf6164ae732ac878fbfda15510f89db2fc52fe8004c0023005b2ecb2f2b2fd500fc000a2fdb2f152fcd2f9d000a00e00036001800f52fe9007800aa2fc600d500632f9200e82f6d00642f5f0065001e00832fc22f352f840045001500e12fd72ea900242fc900f100090007002100ac001e0150005a00822ee1000900272fea00302fc90074009f004b0037000400522ed82f95001a00e32ebe019f0021006b2fcf2fdd2fc1000800542f8400182f522f4d001d007e2f27004f00242fc900192f562f7a2f3d01490037009d2fdf2fd52f5600e82e6d2fab01042f1c2f0b2f5e003f007a2fbf004f0112007d00562ecc010a2eb92fe42fb82f932fe800ae2fd12fbe2fe92f382f270005007a00f700b02dc62f402f8a00ee000c2fa6005e2fd12f662e882f13001c2faa2f022f930097005100642fc22fa300542edc00160006006e2fbf000a2f45003b0061005f01022ffe2f4b009a2f1b2fa100142f0b2ed000a101642fce2fe42fa3007900dd2fc82ede2fc72f802fcc0025004a2fdd2f7401a1007e001a00af0143000e003e2f7d2fdf2fb900dc000b2f342f522ee50178004e2e8f2f572fa600012ff62f872f632f5a2ef12e5c002300e000072ed400de2fb32ffc2f0600672faa00812f1d2e6401e300a500d62fb400732f4700082f5d008c001f2fb500432ed8000a2f4e2eae0089006b2fc92eb800a4000200e60052001d00ff2f99004e2fbb2f1a2feb00ff2fe32fa500462fb72fd42f16300000ed00d32eb90164008500352f972fe62fba009c003a00c32f1000f72f792fcc02492f22002f2fc1001600f800ba001c2fa92f970031004200872ff02f782f382fb3001c00662f54012f2eab2fe700402fc92ffe0029010f2f592f502f162ff62fcc00ae0152006800532ff302042ec12fe001422fe42ff22fa8005100952f702e522f4c01922fec2fec005d007b005900112fd3004b2fcf2f5b004a00a900702f052fc02f2a2f8300402f6b2fc100cf000f2ef02f982f952fdd009700d22f7f2f310149005f00ab2ff0006a2f9c00a32ffc2f3d00202f682f88001d006e2fa2005a0011000a2f7f2fd9001d2fdf00df00282f032eb701e100b4003e004100e02ee82f52005e00172f9301a300b12fb72f210060001800452fb5003200142fb32fb52faa005f2fc02f8b008800010100001301142fdf2fdd2eea008e2f6f2f9b00390019009f2e892f3f006f2f9701662fbd2fff00ba2fac2f8b00c7001300432ea12fd6011b2f9d000e2f2e00852f6000e32fcc00542fdc2f492f1f00502f2a2fd7002a00cd2fbc009f0038009f0092000b2f5b00202e8100aa0052002900ce008a2fc0006a2f702f462f3101612f292f1300b02fbe0052006c2efc00f52fc52ffc009500bb00772f432f882f762fa900902fac00a0010d2fd32ef82f902f1f2fb92f07014200a12fbe2f4b00dc00202f47",
+        "credential": "a"
+      },
+      "status": 1,
+      "block": 1124975,
+      "gasUsed": "1414704",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "1415059090704",
+      "calldataBytes": 1476,
+      "l1": {
+        "l1GasPrice": "507908",
+        "l1GasUsed": "16798",
+        "l1Fee": "199062589",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "222567",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 3: mint": {
+      "hash": "0xac32aac7d6a6c37e1a3bb91cf8060e53881ed5edc09990c2aa592b827ffae48e",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 71,
+      "status": 1,
+      "block": 1124976,
+      "gasUsed": "615541",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "615695500791",
+      "calldataBytes": 580,
+      "l1": {
+        "l1GasPrice": "507908",
+        "l1GasUsed": "3976",
+        "l1Fee": "47119821",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "222567",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 3: fund": {
+      "hash": "0x34354bf7f4227383eb57b664c5cb9e0a192dc2cf2571a423d50e1ecbde65d67d",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 72,
+      "value": "100000000000000",
+      "status": 1,
+      "block": 1124977,
+      "gasUsed": "114557",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "114585753807",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "507908",
+        "l1GasUsed": "1600",
+        "l1Fee": "18960447",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "222567",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 3: submit": {
+      "hash": "0x0753167087e3a46106c8410558ee1a7be2dd23aca45876422df4aba2723cfad0",
+      "from": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+      "nonce": 8,
+      "authorization": {
+        "generation": "3",
+        "nonce": "4",
+        "deadline": "1796668226",
+        "digest": "0xd0faf5fd3087d8fc9fc08fb3b605e814960c6a6bede6beb637fa639371d07264",
+        "signature": "0xbed917bbd6b5e0547dee3810f9baf1bc77a1a537d41bbb57d830b27119ee58a10f01a89892eb87ad2f742f1f2f182fb82ffe2f0b2ffd2fed2fc8006000450106000700a8005f00b300a42f8500392fad2fd000102fc60041003c2fa800fd00b7000b00bc00702f912f4600a52fc9002d00462ef501402fee2f442f892fc12fd5006400b900f800072f8f00482f33003d2ed12f6e00632ff6001b01632fc000972ed0002b001200732f86008a2f962fc92fb12ee22f052f812ffa2f48003f2efa00950006003600dd00f20056000a2f8c005d004c000400b5010c00bc2faa009d00b500b5007e2fdc2f882fc500412ee92eee2fd52fe30026004500142f75002c2f952fca00a100082fdf2fb300442fe3002d007a0168001a008700332ff800562ee6009100442ffc2fa330002f102fdf2fb200d4005e2fba2fff2ffa01070027006800742fe101362fb7000d2faa2f7d2f11003c2fc22fbf016700c400242fd5001501482f9f0044002e00c2016c2e3b2ffa003900e901222f4400712fd12f1901b000252ee12fce00192f7000c82f3a2f552f2b00242feb2e672f360115001200812f882f812f1e00282faf00ed00ef2f432ffc2f9b00f02fe92f9a013700ae007700112fe1007500822efb2e222fc700c700a300ad00d200f02fa601402fd42ffb013c000f000c0026005d0043005700910048003a2e632f7b005000762f9f00aa2f8a00802f43010f002f2f4500942e700053007000cc2fd200c32f6a00ee2ef52f9b008e001c2fde015b00b32f052fcb008a001b00742f642ea12ec7003c2faa2ff82fa12f942e90005a2f6c00ea00d22fb7005100d200d9018b00d32fd800af006a000f2f472f372fb801192f932fd22e95000d2f342f522e482f9000820063005200642f842f49003b011300d72fc500722fee00e200342f092fdd00c22f322fa60010008900332fbd00602fa400132f3100fe2fd02f6e010d2f8601392f43009b2fd100a62f0d011800a500ba000b00192fc72f77014e00212fb82fc22f642fe62f9e00932f612faf2fb82f922fbf2f9e01aa2ff92f8f2fdf003f2fad2f6f00542f330113002f00bf005d00ca2f7b2ffb002b00db2f6d010b00f72e2200732ff400562ffd2fc72f7c00e0002d2fa3007800902f4901512fae2f880066002f2f742ed32fb72f4f2fce2fc9004b2ffc2f6a2ff72ea72ebf00642ff92fad00a300412ed12fae00642ff700592ed400fd0019000900a12f682fe82f8b2fa8003000ca2ff12eb42fce2f6200620014000a0095005a004e2f8500402f512fc12fe730002eb9007c2f82007e008d0052000c2f97006c0069008b005200052ff70009018c2f212f2300ba2fb4005400042fcb2f952f872ffa005200472f6900792fff2f4b2fa32f112ec000a12f80003b00702ff22f7b006000122f62006400462fcb00510094009e00882ff200502ffa2f522f682fc100322f842f8c00d32fe900a801022ef90066",
+        "credential": "b"
+      },
+      "status": 1,
+      "block": 1124978,
+      "gasUsed": "1549537",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "1549925933787",
+      "calldataBytes": 1604,
+      "l1": {
+        "l1GasPrice": "507908",
+        "l1GasUsed": "18377",
+        "l1Fee": "217777877",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "222567",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 3: accept": {
+      "hash": "0x1d606b909401b83ee1a1a87da7bd79004f76d40c367db292103407e2f4d281fd",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 73,
+      "status": 1,
+      "block": 1124979,
+      "gasUsed": "92894",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "92917316394",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "507908",
+        "l1GasUsed": "1600",
+        "l1Fee": "18960447",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "222567",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 3: confirm": {
+      "hash": "0x6de3368730cbe91078782969be72f532c84a4fa8e52302d10aca5e877dbb2245",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 74,
+      "status": 1,
+      "block": 1124980,
+      "gasUsed": "766556",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "766748405556",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "507908",
+        "l1GasUsed": "1600",
+        "l1Fee": "18960447",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "222567",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    },
+    "tender 2: confirm again": {
+      "hash": "0x6c875d9854b110b9796e42e3cc5fbd602824e5de037212d0ed8744ea1cd47566",
+      "from": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+      "nonce": 75,
+      "status": 1,
+      "block": 1124981,
+      "gasUsed": "108411",
+      "effectiveGasPrice": "1000251",
+      "l2Fee": "108438211161",
+      "calldataBytes": 68,
+      "l1": {
+        "l1GasPrice": "501074",
+        "l1GasUsed": "1600",
+        "l1Fee": "20403512",
+        "l1BaseFeeScalar": "1368",
+        "l1BlobBaseFee": "240748",
+        "l1BlobBaseFeeScalar": "801949"
+      }
+    }
+  },
+  "parties": {
+    "steward": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+    "demander": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+    "relayer": "0xC34F23a136a5757D6BC2dae49C9293359C2262F4",
+    "ecdsaCredential": "0xC0F7587bE0e253daeb4DD07648b3C9953d22f8f9"
+  },
+  "operator": 5,
+  "createdAt": "2026-12-07T07:20:54.867Z",
+  "admission": {
+    "operator": 5,
+    "fromEpoch": 98,
+    "block": 1106697,
+    "startsAt": "2026-12-07T07:30:00Z"
+  },
+  "accountBalanceAtStart": "0",
+  "bountyEth": "0.0001",
+  "phases": {
+    "p1": {
+      "epoch": "98",
+      "done": true
+    },
+    "p2": {
+      "allocationBefore": {
+        "epoch": "98",
+        "block": 1123570,
+        "points": "54931640625000000"
+      },
+      "epoch": "102",
+      "done": true
+    },
+    "p3": {
+      "secondConfirmation": {
+        "transaction": "0x6c875d9854b110b9796e42e3cc5fbd602824e5de037212d0ed8744ea1cd47566",
+        "block": 1124981,
+        "receiptId": "14",
+        "receiptsRecorded": 0,
+        "receiptCountBefore": "15",
+        "receiptCountAfter": "15"
+      },
+      "secondAcceptance": {
+        "block": 1124981,
+        "refused": true,
+        "reason": "TaskToken: not pending"
+      },
+      "epoch": "103",
+      "done": true
+    }
+  },
+  "probes": {
+    "the old ECDSA key, generation 2": {
+      "label": "the old ECDSA key, generation 2",
+      "credential": "ecdsa",
+      "generation": "2",
+      "nonce": "2",
+      "deadline": "1796665420",
+      "digest": "0x9edd6d6251206965711ceb31e1044048867069bd355f1cb642b48b4774455a9f",
+      "signature": "0xd019bb6e845471a1ae1370c83b19a7dd88efd14ed3cda5f9582f883503cc79ab61e7305b5ac8d7a550b8bc9e8fc6432a32ad6ff58c0f828f5eb6a96d1b9ecd901b",
+      "block": 1123574,
+      "refusedWith": "BadSignature"
+    },
+    "the old ECDSA key, generation 1": {
+      "label": "the old ECDSA key, generation 1",
+      "credential": "ecdsa",
+      "generation": "1",
+      "nonce": "2",
+      "deadline": "1796665420",
+      "digest": "0x44addee50a59aadd2414b518e2105a39693ac92ac7bb67c4460b48b68e9d221a",
+      "signature": "0xee4637f84a7871dd28131322c565db122f35d88b539b54da009c05e9a4399cd1035ed193bb448cabcef24b62706bd5747b00bb9550ad8f4c39100e79083051b61c",
+      "block": 1123574,
+      "refusedWith": "BadSignature"
+    },
+    "the old key A, generation 3": {
+      "label": "the old key A, generation 3",
+      "credential": "a",
+      "generation": "3",
+      "nonce": "4",
+      "deadline": "1796668226",
+      "digest": "0xd0faf5fd3087d8fc9fc08fb3b605e814960c6a6bede6beb637fa639371d07264",
+      "signature": "0xc7166732897160556e0ce7b6c83bcd0896ae56471292c56d84524ac314af6c290027a260584a7d7700fd01380051007c01d1000600ef2f8a007601402fca005800132fff00552f4d0032001e2fb80037008f2ec60043005f2f772fb42fcf00c92f782fd32f700023003200fb2fb600452ff82f46019a003e00722fce2f722fa80033002400462e912f5500af0060009f00112f532ff62f3f002900af2fda015800152fdd008d2e972f882f3d2f092faa01072ed2007e001d007f2fc100122efe00562f6c2f04008e2fb32f6e002e2fde00bf003400de00392fff00472ff800fc00612f202f9100df00142f8400f8008b2f8e2fd500572f1800cb01162f282fb52fa6005a015500672f752ff62fe92e4600492fdd01342f69004000e02fd9001e00be2fd6009300b3013400642f93004300262ef72e7d00ce00d7007b00d900422f822ffb2f042fa900502f8b001900cc2f672fc001602e7f2fd0003600942fef2fd02f882f502f0c2f3d2fcf2fe700ae2fe82ff62fbe010c00e62f36008c2ec500dd2fb12f7d0058011a00f42efc00522f8400a700782f90013300d500da017c00dd2f85000201702ff100d12f642f9d00890055006c01952ee12feb2f9c2fda00672f6a2f822fde003b010b2f9d0091003f2fee2f5d2ff12f3e0017007b0095001a00192fd82f542f3c2ffb2fef2f3c00822f5a008c2f5f007d2fff009b2f0b00b62fea007d00922fc42f032fb32ffa003f2fd7007b2f752f452ff600e12fa300dd2fef00802eee2fa500cc00752f8c004c2fed00db00be00472f5200de2fad2f2900512f8d004a2f7800c12fbe2fb1009901112f112f222fb32fb400002f7b00b22f882f800018001c2f592fd000332f022eaf002e010c2fe62f8800cf2f612f59000f009400142fd000ab010a00072fb72ed12e4900d3001700342ed32fbc004d2f910038003a003c006800992fe52ef500982ff12f622fc12fcf2f912ff22fe500162f3500612f602fad00610054007c00c300b601262f7f2ede2f6000a72f912f6c018800f3010400f100a000b92fbd2f1700412efa2f152fee0010008e2fc72ff52fbe004b2f0e2f8a00da00ec016000552ff72f8600252fa600fc2f4000642fb0003500e82f5d007900c5001b008700fb00a4005f2fdf2ff300582fc32fa22fd92f662f9e00032fa72f9100ec00622f792f8d00802fcc2f9d2fa600170020006b2f0f0061008400dc2fe90050009f2ff12f812f8300232fc000772f9b003500a02f1e2fe22e732fdd012e00052f9b2f540058008a2fcd00762f2a00742f0800c9007f00d22ffa005f00462f252fd300412f1f2fda0100011c00602f242f7f2fc82f6a2f91001e004e003900e72f2b00112fc62fd62fe400032eef00a001342fb4002a00412f522f8800342f902fca2eb8014e005b2f7c018700be00562fda2f9e00872f272f82008c00a6008e0066014a2fc3015b00982f1f2fc000252f9c2fe1008c0039",
+      "block": 1124977,
+      "refusedWith": "BadSignature"
+    },
+    "the old key A, generation 2": {
+      "label": "the old key A, generation 2",
+      "credential": "a",
+      "generation": "2",
+      "nonce": "4",
+      "deadline": "1796668226",
+      "digest": "0x92c297b9a0c98f6670422ffaace10f56789b2ec0ea4727f4582bffb72a035d23",
+      "signature": "0xc036ae8edec2e0dcb3232f15f1e32942a194647fba5c44c3f6aa1822363f0891c1cc37bb3e2646ad2fe82ff72f112fd800a82ef82f700055004c00aa2f4b2fc32f372f4f000a00212fca2ff300e42f55009f007a2fc52f78002d00122fd02e8e2e4c0052007e2f6a2ee3005b2f6c005200cd00c62f6300062fbe2f972f322fd500dd00032fff000e00690028013f2fce003800ed001f00492f2c2fed00942fdc00772f282f340064009700642f752fb92fe700e7004100682f5f005500502fe22eb52f9d003a00fa2f7a2edb000400282f7e004700e800042f8b009d2f8f2f242ea92fb22f6400a6004b00fc2f9a00432f692f282f7d006500432f162ed300a32fe42f9600172fc3009a2ffd00d72faa2f8b2f452fb2006e2f5b2fcd0029008a2f7500b0006100912f85003d00392fc82fc801752fec015500a02f22012f00a200050058008c2f5500f0000b00022ed22f7f2f7d00bf000b009e2f352fd02f6100e92ed52f3d2f4700ef2f5a007a2f7c00770070006900e8008a002e2f4a2fc92fe22f6a2fcc00e12fa82f480041006b2f812fa72fb1017d0132004800cc0066012b0050004b2fdf2fa50030001a00b1000a2f5800bb2fa900182f60006c001c2f872f5d000100c72f602f942f9800ad002600c32f692eb800412f8b2f8f000b008a2fe401ba00a22f5901d8004a2f01005600822f072e2f00aa000500232fed00bf012d00320015009700c32ef62fd92f8b2f2900942fb10076001400a02fe82f2a2ed52fab2f062ff92f1e2fb30056012b30002f032fb8007600a42fe92fa700892eb6009d2e2e2f922fe72f872f892fda006f2f85004f007f0045014d01b2001f015a2f02002000272e8a2feb0079004b2feb2f4701472fcf2fa02fae2f6a006c006600d02f2a002c2f592f972fca2f4e00ad2f7d001d00052fe82fb000bc2fe60034003f00182ffe2fb50147007c00292fb5002b00c12fdd2f7d01892eaf0036005700382ef22efa2eb32f210027007600b7010c2e8e2e6f2fa32f4b2ebc2fe62f252f272fc12f692ec400562faf2ffb003301542fc1007600202fd62f8e2f372f9d007f2f7f2fd52fc32f5b2fdf00c42fa0014d2fab2f4f2fad2f8701b72fe32fde003e010d00d52f8b0023001600c5003e00aa004d2ffc2ecd00442fa42fac007b2fa02ff0000600150005004800252fba006e2f9f2fcd2fac2ff22f3f003e0049003f00c22f3f00a900ae2f6a2f7500262fb8006d004600992fed2f710101008d0032005700c20111017a2f6200072e902fa72f3b002c2fd22ff3005f007d2f54002001412e7f2f7a00132f692fa22f8f2f6b00212ff700842faf00402f9a002300b300572f692f742fa42ec62f6500dd2f472ec600442ffb2fae2f7b2ffe004d2f472fe32f60003e00770073004400bc2ffa009b2f84004b00782fb02fc82f452f72005e00030039007600de2f782f0f00262eeb2fa12fc2000000352fac2fc0003d2f37",
+      "block": 1124977,
+      "refusedWith": "BadSignature"
+    },
+    "key B's own signature, sent again": {
+      "label": "key B's own signature, sent again",
+      "credential": "b",
+      "generation": "3",
+      "nonce": "4",
+      "deadline": "1796668226",
+      "digest": "0xd0faf5fd3087d8fc9fc08fb3b605e814960c6a6bede6beb637fa639371d07264",
+      "signature": "0xbed917bbd6b5e0547dee3810f9baf1bc77a1a537d41bbb57d830b27119ee58a10f01a89892eb87ad2f742f1f2f182fb82ffe2f0b2ffd2fed2fc8006000450106000700a8005f00b300a42f8500392fad2fd000102fc60041003c2fa800fd00b7000b00bc00702f912f4600a52fc9002d00462ef501402fee2f442f892fc12fd5006400b900f800072f8f00482f33003d2ed12f6e00632ff6001b01632fc000972ed0002b001200732f86008a2f962fc92fb12ee22f052f812ffa2f48003f2efa00950006003600dd00f20056000a2f8c005d004c000400b5010c00bc2faa009d00b500b5007e2fdc2f882fc500412ee92eee2fd52fe30026004500142f75002c2f952fca00a100082fdf2fb300442fe3002d007a0168001a008700332ff800562ee6009100442ffc2fa330002f102fdf2fb200d4005e2fba2fff2ffa01070027006800742fe101362fb7000d2faa2f7d2f11003c2fc22fbf016700c400242fd5001501482f9f0044002e00c2016c2e3b2ffa003900e901222f4400712fd12f1901b000252ee12fce00192f7000c82f3a2f552f2b00242feb2e672f360115001200812f882f812f1e00282faf00ed00ef2f432ffc2f9b00f02fe92f9a013700ae007700112fe1007500822efb2e222fc700c700a300ad00d200f02fa601402fd42ffb013c000f000c0026005d0043005700910048003a2e632f7b005000762f9f00aa2f8a00802f43010f002f2f4500942e700053007000cc2fd200c32f6a00ee2ef52f9b008e001c2fde015b00b32f052fcb008a001b00742f642ea12ec7003c2faa2ff82fa12f942e90005a2f6c00ea00d22fb7005100d200d9018b00d32fd800af006a000f2f472f372fb801192f932fd22e95000d2f342f522e482f9000820063005200642f842f49003b011300d72fc500722fee00e200342f092fdd00c22f322fa60010008900332fbd00602fa400132f3100fe2fd02f6e010d2f8601392f43009b2fd100a62f0d011800a500ba000b00192fc72f77014e00212fb82fc22f642fe62f9e00932f612faf2fb82f922fbf2f9e01aa2ff92f8f2fdf003f2fad2f6f00542f330113002f00bf005d00ca2f7b2ffb002b00db2f6d010b00f72e2200732ff400562ffd2fc72f7c00e0002d2fa3007800902f4901512fae2f880066002f2f742ed32fb72f4f2fce2fc9004b2ffc2f6a2ff72ea72ebf00642ff92fad00a300412ed12fae00642ff700592ed400fd0019000900a12f682fe82f8b2fa8003000ca2ff12eb42fce2f6200620014000a0095005a004e2f8500402f512fc12fe730002eb9007c2f82007e008d0052000c2f97006c0069008b005200052ff70009018c2f212f2300ba2fb4005400042fcb2f952f872ffa005200472f6900792fff2f4b2fa32f112ec000a12f80003b00702ff22f7b006000122f62006400462fcb00510094009e00882ff200502ffa2f522f682fc100322f842f8c00d32fe900a801022ef90066",
+      "block": 1124980,
+      "refusedWith": "BadSignature"
+    }
+  },
+  "costs": {
+    "tender 1: submit": {
+      "step": "tender 1: submit",
+      "scheme": "ECDSA secp256k1",
+      "credential": "ecdsa",
+      "signatureBytes": 65,
+      "verificationGas": "7035",
+      "transactionGas": "209874",
+      "calldataBytes": 612,
+      "l2FeeWei": "209926678374",
+      "l1FeeWei": "2307020",
+      "l1GasUsed": "4872",
+      "transaction": "0x2bbfc9cb70a2e39594fff920058b3154456b8cdba52a981f797e9ddb745db965",
+      "block": 1106977
+    },
+    "change to key A": {
+      "step": "change to key A",
+      "scheme": "ECDSA secp256k1",
+      "credential": "ecdsa",
+      "signatureBytes": 65,
+      "verificationGas": "7015",
+      "transactionGas": "101819",
+      "calldataBytes": 484,
+      "l2FeeWei": "101844556569",
+      "l1FeeWei": "90562767",
+      "l1GasUsed": "3307",
+      "transaction": "0xaac17b0e717b310e1336b0a5fda18a1a0668561b17fdbb01d9c577fa67f293cb",
+      "block": 1123572
+    },
+    "tender 2: submit": {
+      "step": "tender 2: submit",
+      "scheme": "ETHFALCON-512",
+      "credential": "a",
+      "signatureBytes": 1064,
+      "verificationGas": "1350900",
+      "transactionGas": "1549963",
+      "calldataBytes": 1604,
+      "l2FeeWei": "1550352040713",
+      "l1FeeWei": "486609003",
+      "l1GasUsed": "18377",
+      "transaction": "0x4aeb8aa07130e3f1e984a2e3d809b9acc7d3a0f1f2ba30b464d01d458a066fe3",
+      "block": 1123575
+    },
+    "change to key B": {
+      "step": "change to key B",
+      "scheme": "ETHFALCON-512",
+      "credential": "a",
+      "signatureBytes": 1064,
+      "verificationGas": "1350384",
+      "transactionGas": "1414704",
+      "calldataBytes": 1476,
+      "l2FeeWei": "1415059090704",
+      "l1FeeWei": "199062589",
+      "l1GasUsed": "16798",
+      "transaction": "0x8f6ea90800fdf263411aa02973f7f43d8a48f3870fad4afc5673c18f39e3038e",
+      "block": 1124975
+    },
+    "tender 3: submit": {
+      "step": "tender 3: submit",
+      "scheme": "ETHFALCON-512",
+      "credential": "b",
+      "signatureBytes": 1064,
+      "verificationGas": "1350642",
+      "transactionGas": "1549537",
+      "calldataBytes": 1604,
+      "l2FeeWei": "1549925933787",
+      "l1FeeWei": "217777877",
+      "l1GasUsed": "18377",
+      "transaction": "0x0753167087e3a46106c8410558ee1a7be2dd23aca45876422df4aba2723cfad0",
+      "block": 1124978
+    }
+  },
+  "tenders": {
+    "1": {
+      "tokenId": "23",
+      "label": "pq3 finchain-sepolia-r2b 0x770c3De3d5df99B791205988439Cc6ab512098dA tender 1",
+      "submissionId": "1",
+      "fulfiller": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+      "credited": false,
+      "paid": "100000000000000",
+      "receiptId": "13",
+      "receipt": {
+        "epoch": "98",
+        "pool": 1,
+        "profileId": "0x9fe1ab779f758fde434b94747fa1ca31c82516cf17460b6046c988c188e2b3b2",
+        "worker": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+        "counterparty": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "sender": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 0,
+        "unit": 0,
+        "workId": "0xbb738271a54668d6b43cea3f27c391a5a12155907f049dbced1656f0d9c37b56",
+        "parent": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "envelopeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "contentKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "inputHash": "0xce40011318b357e92ff2aeb5a5a69da599989210323352d7780b9e14551f86d4",
+        "outputHash": "0xbc8bea51515cbba8933119ee996bc5df916087367d0f85b1463c9cd100e93942",
+        "contributionId": "0xa64c4af22566621120c9453b502be1f9fdf3b9836a64d68570005246433a4622",
+        "recordedAt": "1796628630"
+      },
+      "status": {
+        "verdict": 1,
+        "ineligible": 0,
+        "relation": 0,
+        "gmuMeasured": "50",
+        "gmuSubsidized": "50",
+        "verifier": "0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A",
+        "duplicateOf": "0"
+      },
+      "statusName": "eligible",
+      "submission": {
+        "fulfiller": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+        "resultHash": "0xbc8bea51515cbba8933119ee996bc5df916087367d0f85b1463c9cd100e93942",
+        "status": 1
+      }
+    },
+    "2": {
+      "tokenId": "24",
+      "label": "pq3 finchain-sepolia-r2b 0x770c3De3d5df99B791205988439Cc6ab512098dA tender 2",
+      "submissionId": "1",
+      "fulfiller": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+      "credited": false,
+      "paid": "100000000000000",
+      "receiptId": "14",
+      "receipt": {
+        "epoch": "102",
+        "pool": 1,
+        "profileId": "0x9fe1ab779f758fde434b94747fa1ca31c82516cf17460b6046c988c188e2b3b2",
+        "worker": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+        "counterparty": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "sender": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 0,
+        "unit": 0,
+        "workId": "0x2b7a1db58baa0f195c35418ab276b5c68a36331a70c6a9126d1596aefb1f1b93",
+        "parent": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "envelopeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "contentKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "inputHash": "0xd3c0551886727d0eeb775dc55677617b63015ef97189c346ea477116d50ee369",
+        "outputHash": "0x93d360d5d8c87610d172634f714fa0927d0d08e8f9db41481101ca41cdffd306",
+        "contributionId": "0x8d1776e4975de7d3f78183d6affa3af48c7155d3b227ab2a71413452c7d20996",
+        "recordedAt": "1796661826"
+      },
+      "status": {
+        "verdict": 1,
+        "ineligible": 0,
+        "relation": 0,
+        "gmuMeasured": "50",
+        "gmuSubsidized": "50",
+        "verifier": "0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A",
+        "duplicateOf": "0"
+      },
+      "statusName": "eligible",
+      "submission": {
+        "fulfiller": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+        "resultHash": "0x93d360d5d8c87610d172634f714fa0927d0d08e8f9db41481101ca41cdffd306",
+        "status": 1
+      }
+    },
+    "3": {
+      "tokenId": "25",
+      "label": "pq3 finchain-sepolia-r2b 0x770c3De3d5df99B791205988439Cc6ab512098dA tender 3",
+      "submissionId": "1",
+      "fulfiller": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+      "credited": false,
+      "paid": "100000000000000",
+      "receiptId": "15",
+      "receipt": {
+        "epoch": "103",
+        "pool": 1,
+        "profileId": "0x9fe1ab779f758fde434b94747fa1ca31c82516cf17460b6046c988c188e2b3b2",
+        "worker": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+        "counterparty": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "sender": "0x84dD36abf7C8bDC0D43f05986522205A479dE58f",
+        "authorization": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 0,
+        "unit": 0,
+        "workId": "0x826e9d09980398d1a4f4565edddf58ff10f95e6ea84667e13d5583c0c853a8a3",
+        "parent": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "envelopeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "contentKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "inputHash": "0x1c331c5655e3859c461bd04cddc2c2a48a91f24234ac484ccbea49bc584f5e08",
+        "outputHash": "0x92bd9dbe0a8293211cefa42cc61280cdd2adc6ea44f7fe1753b2f727269a443b",
+        "contributionId": "0xa6e291740df56a9f919b8a4a4313753912898f73887205648db4a527a73dc3bb",
+        "recordedAt": "1796664632"
+      },
+      "status": {
+        "verdict": 1,
+        "ineligible": 0,
+        "relation": 0,
+        "gmuMeasured": "50",
+        "gmuSubsidized": "50",
+        "verifier": "0xAe082F57FFcd34D2B6516Ed38b8205f5e22c567A",
+        "duplicateOf": "0"
+      },
+      "statusName": "eligible",
+      "submission": {
+        "fulfiller": "0x770c3De3d5df99B791205988439Cc6ab512098dA",
+        "resultHash": "0x92bd9dbe0a8293211cefa42cc61280cdd2adc6ea44f7fe1753b2f727269a443b",
+        "status": 1
+      }
+    }
+  },
+  "progress": {
+    "generation": "3",
+    "credential": "b"
+  },
+  "done": true
+}

@@ -3398,3 +3398,49 @@ receipt.
 | The run, end to end | twice on a development node, from an empty state to the record, every condition holding; the second time with an eligible bounty, so that the entitlement read before the first change was not zero; a further `run` after the record sent nothing |
 | The tests | 228 pass |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261207T040541Z.json`) |
+
+### 41.6 The run on Finchain Sepolia: the records (release 0.4.2)
+
+The owner ran PQ-3 on E05 on 2026-12-07 with release 0.4.1 and returned its four files by `cat`;
+they are `evidence/pq3/`, byte for byte, with an index (`docs/pq3.md` 9). Every condition of the
+acceptance of 41.1 holds on them, read at block 1124981. Recorded for the advisor's review; under
+A66 the executor records no acceptance.
+
+| The condition (41.1) | What the records show |
+| --- | --- |
+| After a rotation, the old key signs a fresh authorization, never used, and is refused | after the change to key A, the ECDSA key for generations 2 and 1; after the change to key B, key A for generations 3 and 2; each at the nonce the account was at, refused with `BadSignature` by `eth_call` at blocks 1123574 and 1124977; each signature recovers to the old ECDSA key or verifies under the old Falcon key, and not under the new one |
+| The new key does valid work | tender 2 under key A in epoch 102 and tender 3 under key B in epoch 103, submitted, accepted and confirmed; receipts 14 and 15 eligible, the account their worker |
+| The same address holds the receipts from before the rotation | receipts 13 and 14 read again at block 1124981, unchanged, the account their worker; the entitlement of epoch 98 read before the first change, unchanged |
+| A second confirmation of the same work returns the original receipt | tender 2 confirmed again in block 1124981: receipt 14 returned, none recorded, 15 receipts before and after |
+| The bounty is paid once | a second acceptance refused with `TaskToken: not pending`; the account's balance up by three bounties, one per tender |
+| The cost table, four columns | `docs/pq3.md` 9: verification gas, transaction gas, calldata bytes and the L1 data fee of each receipt, in columns of their own |
+
+Beyond them, key B's signature was refused when sent again, it verifies under `ZKNOX_ethfalcon`
+directly, and the account's nonce counts its five calls and its generation the two changes. One
+difference from the plan: the phases fell in epochs 98, 102 and 103, not in three consecutive
+epochs. The first process ended while it waited for epoch 99 and was started again in epoch 102;
+it resumed from its state, and the journal holds each of the 25 transactions once. The script had
+required each phase in a later epoch than the one before, not the next one, and the record's
+check, worded "one after another" in release 0.4.1, tested that. No condition of 41.1 asks for
+consecutive epochs.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P132 | PQ-3's three phases fall in three epochs from the admission on, each later than the one before and each begun with at least 20 minutes left, as `scripts/pq3-run.js` always required; P131's "one after another" reads so. A script that waits for epochs or deadlines ignores a hangup itself and in the Node.js processes it starts, and its operation starts it with `setsid` | `scripts/lib/common.js`, `scripts/lib/hangup.js`, `scripts/pq3-run.js`, `scripts/inference-round.js`, `test/hangup.test.js`, `docs/pq3.md` 8 |
+
+For the review:
+
+| Item | Status |
+| --- | --- |
+| PQ-3 on Finchain Sepolia: every condition of 41.1 holds on the records of `evidence/pq3/` | advisor review pending; owner adoption pending (A66) |
+| Whether a scheme is enabled on the Finchain mainnet, which 41.1 makes follow the results | open. What the results give it: a submission under ETHFALCON-512 takes about 7.4 times the gas of one under ECDSA, its verification about 1,350,000 gas; the L1 data fee is under 0.1 percent of a call's fee on this chain; the verification fits the direct path only, the delegated path giving a signature 200,000 gas; the source is experimental and unaudited upstream; ML-DSA is the next round's (41.1) |
+
+### 41.7 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The records | the archive put back together from the pasted parts, SHA-256 `c989ab2b199120fe7d4fcaf6c562b70ea47a0162645aff49dc882f57293da6f9`, gzip intact; its four files are those of `evidence/pq3/`; no key, no key file's content, no API key; `run.log` names the host's path of the record in its last line, as a transcript does, and the record names none |
+| The records, recomputed | `test/pq3.evidence.test.js`: the code hashes of the account and the verifier those of the builds here; every executed and refused authorization's digest recomputed from the call it names, its signer recovered or verified; the cost table complete with the L1 data fee of each receipt |
+| The hangup | `test/hangup.test.js`: with `ignoreHangup` a run and the Node.js step it runs both finish after a hangup to their process group; without it, the run ends. On this machine a Node.js process started with `nohup` alone ended on a hangup, its mask of ignored signals holding SIGPIPE and SIGXFSZ only |
+| The tests | 235 pass |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261207T180328Z.json`) |

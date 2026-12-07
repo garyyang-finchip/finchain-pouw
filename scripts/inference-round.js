@@ -4,8 +4,9 @@
 // clock allows it, the reveals, the decisions by the reference and the demander's confirmations.
 // Every step is the command a person would type - `pouw inference ...` and `scripts/model-answer.js`
 // - run as a process of its own with the same records; this script only keeps the order and waits
-// for the deadlines the verifier enforces, read from the chain. Started under nohup, a round needs
-// nobody at the terminal between its first transaction and its last.
+// for the deadlines the verifier enforces, read from the chain. Started in the background, a round
+// needs nobody at the terminal between its first transaction and its last: since release 0.4.2 it
+// ignores a hangup itself, and so do the steps it runs (scripts/lib/common.js ignoreHangup).
 "use strict";
 
 const fs = require("fs");
@@ -186,4 +187,5 @@ async function round(opts) {
   return ids.every(done) ? 0 : 2;
 }
 
+c.ignoreHangup();
 main().then((code) => { process.exitCode = code; }, (e) => { console.error(`inference-round: ${e.message}`); process.exitCode = 1; });

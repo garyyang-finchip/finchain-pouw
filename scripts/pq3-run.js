@@ -25,12 +25,13 @@ Steps, in order:
            from build/pq, stores keys A and B, and deploys PQWorkAccount from build/v2 under the
            ECDSA credential pq3-ecdsa; the steward admits the account and declares it under
            --operator, both in force from the next epoch. Sends only with --yes
-  run      the rehearsal, in three epochs from the admission on: a tender under ECDSA; in the next
-           epoch the entitlement of the first read, the change to key A, the old key refused, a
-           tender under key A; in the next, the change to key B, key A refused, a tender under key
-           B, its signature refused when sent again, a second confirmation that returns the receipt
-           that exists, a second acceptance refused; then the checks and the record. Sends only
-           with --yes. Without --wait it stops with exit status 3 where the next epoch is due
+  run      the rehearsal, in three epochs from the admission on, each later than the one before
+           and begun with at least 20 minutes left: a tender under ECDSA; then the entitlement of
+           the first read, the change to key A, the old key refused, a tender under key A; then
+           the change to key B, key A refused, a tender under key B, its signature refused when
+           sent again, a second confirmation that returns the receipt that exists, a second
+           acceptance refused; then the checks and the record. Sends only with --yes. Without
+           --wait it stops with exit status 3 where the next epoch is due. A hangup is ignored
 
 Options:
   --manifest <file>        the deployment manifest (finchain-pouw.deployment/2)
@@ -534,7 +535,7 @@ async function report(ctx, account, verifier) {
   const checks = [
     ["the account is the fulfiller, the payee and the receipt's worker of all three tenders",
       [1, 2, 3].every((i) => st.tenders[i].submission.fulfiller === addr && st.tenders[i].fulfiller === addr && receipts[i].worker === addr && BigInt(st.tenders[i].paid) === bounty)],
-    ["the three tenders were done under ECDSA, key A and key B, in three epochs one after another",
+    ["the three tenders were done under ECDSA, key A and key B, each in a later epoch than the one before",
       st.costs["tender 1: submit"].credential === "ecdsa" && st.costs["tender 2: submit"].credential === "a" && st.costs["tender 3: submit"].credential === "b"
         && BigInt(st.phases.p2.epoch) > BigInt(st.phases.p1.epoch) && BigInt(st.phases.p3.epoch) > BigInt(st.phases.p2.epoch)],
     ["after each change, the old credential's fresh authorizations are refused, for the current generation and the one before",
@@ -595,6 +596,6 @@ async function main() {
   throw new Error(`unknown step ${step}\n\n${USAGE}`);
 }
 
-if (require.main === module) c.run(main, "pq3-run");
+if (require.main === module) { c.ignoreHangup(); c.run(main, "pq3-run"); }
 
 module.exports = { SCHEMA, NAMES, refusalOf };
