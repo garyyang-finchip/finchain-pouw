@@ -378,3 +378,45 @@ node client/pouw.js audit E --require-sealed --manifest $M2 --out $O2/round-2/au
 
 The acceptance table of section 10 applies to the second attempt. The first attempt's five
 tenders are recorded as committed and never revealed, and recovered.
+
+## 12. Withholding the provider, the model and the endpoint (release 0.4.0)
+
+A worker's records name, by default, the provider, the model and the host of the endpoint that
+answered. A provider configuration can withhold them from every record meant for publication
+(`docs/decisions.md` 41.3). In the configuration, beside its other members:
+
+```
+"disclosure": "withheld",
+"commitmentSalt": "0x<64 lower-case hex digits>"
+```
+
+The salt is made once on the host and stays in the configuration, which never leaves it:
+
+```
+node -e "console.log('0x' + require('crypto').randomBytes(32).toString('hex'))"
+```
+
+With that configuration, `scripts/model-answer.js`, `scripts/inference-round.js` and
+`scripts/model-run.js` write `withheld` for the provider's name, the endpoint's host and the model,
+and the configuration's commitment beside them: the SHA-256 of the canonical form of
+`{"endpointHost", "model", "name", "salt", "schema": "finchain-pouw.provider-commitment/1"}`. The
+envelope states that a hosted model service produced the output, as before. Each answer's supply
+with everything named, and the opening of the commitment, go to `private/supply-<fixture>.json`
+in the output directory, mode 0600. An archive of the records leaves that directory out:
+
+```
+tar -C $O --exclude=private -czf records.tar.gz .
+```
+
+The model's ERC-8506 Grade names the configuration by the same commitment, which the round's own
+record carries as `provider.commitment`:
+
+```
+cat > $O/execution.json <<'EOT'
+{"kind": "service-version", "identity": {"disclosure": "withheld", "commitment": "0x<commitment>"}, "config": "undeclared"}
+EOT
+```
+
+Whoever the owner shows an opening to recomputes the commitment from it and checks it against
+the records; nobody else learns what it hides. The records published before release 0.4.0 stay
+as they are, each with its hash.

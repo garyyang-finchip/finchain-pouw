@@ -249,6 +249,29 @@
       "runtimeCodeSha256": "41521f165e83a2c2c3bc062815c5d66b2f62e8e9d7e9cbad460020a54ba105dd",
       "buildFile": "build/v2/InferenceModuleV1.json",
       "buildFileSha256": "a7736b795dec714052d83fc6f7b592bfc1bfff7d07770f70c7864985f5faac75"
+    },
+    "PQWorkAccount": {
+      "sourceName": "contracts/v2/pq/PQWorkAccount.sol",
+      "compiler": {
+        "version": "0.8.39+commit.ce47f2c8",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "evmVersion": "cancun",
+        "viaIR": false
+      },
+      "sources": [
+        "contracts/v2/pq/PQWorkAccount.sol"
+      ],
+      "creationCodeBytes": 5053,
+      "runtimeCodeBytes": 4022,
+      "underTheCodeSizeLimitBy": 20554,
+      "immutableValues": 0,
+      "creationCodeSha256": "88e2ec5e1b46b7e18a1847d25442c8864fba184b50110e2e8da0afcf40e1fb5d",
+      "runtimeCodeSha256": "07e4d79c174564367d94408bec4731c0d7d08696b7bae0885af1e826e5e0a87f",
+      "buildFile": "build/v2/PQWorkAccount.json",
+      "buildFileSha256": "c644c1c15b30dc0f48501f0251282c44e6e6ebf6123bb7c1c3c0e03b4fefe664"
     }
   }
 }

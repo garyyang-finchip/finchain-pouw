@@ -3225,7 +3225,11 @@ and every role of each chain's deployment intent covered, which meets PQ-2's con
 acceptance is the owner's. It found that three
 roles can move to a contract account, and so to another scheme, by this project alone - the owner,
 the challenger and the PoUW steward - and three cannot: the proposer, checked as the transaction's
-origin, the batcher and the unsafe-block signer. PQ-1 and PQ-3 are not built. The receipts of
+origin, the batcher and the unsafe-block signer. On 2026-12-07 the advisor's review found PQ-2's
+condition met - eleven holders of eleven on the mainnet and fourteen of fourteen on Finchain
+Sepolia, seven roles of seven on each - and recommends its adoption (41.1): advisor recommendation
+recorded; owner adoption pending. Release 0.4.0 builds PQ-3 and runs it on the in-process network
+(41.2); PQ-1 is not built. The receipts of
 phase 1 on 8454 stay as recorded. Whether a scheme is enabled on 8454, and when, follows the
 rehearsal and the upstream releases that can be tested, not a year announced in advance.
 
@@ -3273,9 +3277,9 @@ was written on E05 for the run, with the provider and the model of round I2.
 
 The executor records that the conditions of the acceptance table (`mainnet-operation.md` 7) are
 met by these records, with the two differences of 40.2 (`evidence/p1/README.md` 9). The
-acceptance of phase 1 is the advisor's and the owner's: advisor review and owner adoption pending
-(A66). Once phase 1 is accepted, the order of 39.5 leaves PQ-3 waiting on finchain's second
-operations package alone.
+acceptance of phase 1 is the advisor's and the owner's. The advisor's review of 2026-12-07 passed
+it and recommends its adoption (41.1): advisor recommendation recorded; owner adoption pending
+(A66). Finchain's second operations package is done; PQ-3's run on 85422 follows the adoption.
 
 ### 40.4 The `ws` pin
 
@@ -3300,3 +3304,75 @@ development tools' own `ws` 7.5.14 is untouched, and `npm audit --omit=dev` find
 | The tests | 219 pass with the pin |
 | The rehearsal | 98 of 98 from a clean copy with the pin, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261206T105749Z.json`) |
 | The documents | no line over the width; no Chinese; no attribution |
+
+## 41. PQ-3 built, and a provider that can be withheld (release 0.4.0)
+
+### 41.1 The advisor's review of 2026-12-07
+
+The owner relayed it on 2026-12-07 with the instruction to begin. Recorded as A66 has it.
+
+| Item | The advisor's finding | Status |
+| --- | --- | --- |
+| Phase 1 on the mainnet (40) | technically accepted: the 65 hashes of the evidence agree; `pouw verify` 58 of 58; five settled in epoch 2; the G0 recomputation of epoch 3 agrees; both epochs sealed and audited at finalized block 763051; the shift to epochs 2 and 3 and the smaller fundings recorded as they are | recommends adoption; owner adoption pending |
+| PQ-2, the key inventory (39.5) | accepted: 11 of 11 holders on the mainnet, 14 of 14 on Finchain Sepolia, 7 of 7 roles on each | recommends adoption; owner adoption pending |
+
+Four rulings for PQ-3, which the owner's instruction puts in force for the work:
+
+| Ruling | What it says |
+| --- | --- |
+| The scheme | ETHFALCON-512, the EVM variant, as the primary; Falcon-512 as NIST submitted it for local correctness and the comparison of gas; ML-DSA in the next round. The source fixed at one commit, its licence notices kept; the exact variant and the gas measured are reported, upstream being experimental, unaudited, and its hash construction changed |
+| The role | a worker: a test contract account of a fixed address acts, an outer wallet only relays; the ERC-8414 fulfiller, the worker of the PoUW receipt and the payee of the bounty are all the contract's address |
+| The deployment | the PoUW deployment on 85422, used again, with the test account, the verifier and the party's registration added; the direct path is used - the ledger's 200,000-gas cap on a signature and the permit's guard belong to the delegated path; a new question that no receipt has measured |
+| The timing | coding and local tests at once; the run on 85422 after the owner adopts phase 1; whether 8454 enables a scheme follows the results |
+
+The acceptance the advisor asks for: after a rotation, the old key signs a fresh authorization,
+never used, and is refused; the new key does valid work; the same address still holds the receipts
+from before the rotation; a second confirmation of the same work returns the original receipt; the
+bounty is paid once; the cost table gives the verification gas, the transaction's gas, the
+calldata bytes and the L1 data fee in columns of their own. The advisor also asked that public
+templates and manuals be able to withhold the provider, the model and the endpoint (41.3).
+
+### 41.2 PQ-3 on the in-process network
+
+`docs/pq3.md` is the whole of it: the two verifiers vendored under `third_party/ethfalcon` and
+built into `build/pq`, the signer `tools/pqsign`, the codec `client/lib/falcon.js`, the account
+`contracts/v2/pq/PQWorkAccount.sol` with its build in `build/v2`, and `test/pq3.test.js`. Every
+condition of the acceptance above holds on the in-process network: the account works under ECDSA,
+moves to ETHFALCON key A while ECDSA is trusted, then to key B; the old key's fresh
+authorizations are refused at each step, for the current generation and for the one before; the
+receipts of epochs 0 and 1 and the entitlement of epoch 0 are unchanged; a second confirmation
+returns the receipt that exists and a second acceptance is refused. An ETHFALCON verification
+costs about 1,350,000 gas inside the account and a submission about 1,547,000, against 7,035 and
+207,635 under ECDSA; a signature is 1,064 bytes against 65 (`docs/pq3.md` 6). The L1 data fee is
+the run on 85422's to measure.
+
+### 41.3 The provider withheld
+
+The records of phase 1 name the provider, the model and the endpoint's host, as every round's
+did. Under the principle that a node's intelligence is its own, a provider configuration now says
+whether records meant for publication name them: `"disclosure": "withheld"`, with a salt of 32
+bytes in `commitmentSalt`. Withheld, each reads `withheld` in the supply file of
+`scripts/model-answer.js` (and so in the envelope), in the round's record of
+`scripts/inference-round.js` and in the record of `scripts/model-run.js`, which carry instead a
+commitment: the SHA-256 of the canonical form of the name, the endpoint's host, the model and the
+salt. The supply with everything named, and the commitment's opening, are written to `private/`
+beside the records, mode 0600, and stay on the host; an archive of the records leaves `private/`
+out (`docs/inference-operation.md` 12). What produced the output - a hosted service - is stated
+either way, and a configuration that says nothing writes what every earlier release wrote. The
+evidence already published stays as it is, each record byte for byte with its hash.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P129 | Code of a third party is copied byte for byte under `third_party/<name>`, with its licences, a `NOTICE` naming its repository, commit and licence, and `SHA256SUMS`; a script compiles what is deployed into a build directory of its own with a build record; no contract of the protocol imports it; the tests hold the hashes and the builds | `third_party/ethfalcon`, `scripts/build-ethfalcon.js`, `build/pq`, `test/pq3.test.js` |
+| P130 | A record meant for publication names no provider, endpoint or model that the provider configuration withholds; it states the kind of supply and carries a salted commitment to what it withholds, and the named record stays on the host | `client/lib/inference/provider.js`, `scripts/model-answer.js`, `scripts/inference-round.js`, `scripts/model-run.js`, `test/disclosure.test.js` |
+
+### 41.4 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 227 pass; the PQ-3 tests also from the recorded vectors with no signer present |
+| The vendored files | each as `SHA256SUMS` pins it, each the file of the ETHFALCON commit |
+| The builds | `node scripts/build-ethfalcon.js --check` and `npm run export-abi` reproduce what is committed |
+| The signer | the reference compiled with ETHFALCON defined reproduces the repository's `ethfalcon512-KAT.rsp` byte for byte; `pqsign` accepts its four ETHFALCON vectors and refuses the four NIST ones |
+| The disclosure | a withheld supply file holds no name, host or model; the named one stays in `private/`; a public one is what earlier releases wrote |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261206T191246Z.json`) |

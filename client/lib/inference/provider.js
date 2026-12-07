@@ -8,15 +8,30 @@
 // shape is added as a kind of its own, beside these, when a provider needs one.
 // API keys are read from the environment variable the configuration names, never from a file
 // in the repository, and never written into a record.
+//
+// Disclosure (release 0.4.0). A configuration says whether the records meant for publication name
+// its provider, its endpoint's host and its model: "public", the default and what every earlier
+// release wrote, or "withheld". Withheld, each of them reads "withheld" in a public record, which
+// carries instead a commitment: the SHA-256 of the canonical form (RFC 8785) of the name, the
+// endpoint's host, the model and a salt of 32 bytes that the configuration holds. The configuration
+// stays on the host; showing it to someone lets them recompute the commitment, and nobody else
+// learns what it hides. What produced the output - a hosted service, an operated model, a stand-in -
+// is stated either way.
 "use strict";
 
+const crypto = require("crypto");
+const { canonicalize } = require("../canonical");
 const measure = require("./measure");
 
 const KINDS = ["chat-completions", "stand-in"];
 const SCHEMA = "finchain-pouw.provider/1";
+const DISCLOSURES = ["public", "withheld"];
+const COMMITMENT_SCHEMA = "finchain-pouw.provider-commitment/1";
+const WITHHELD = "withheld";
 
 /// Check a provider configuration: { schema, name, kind, endpoint?, model?, apiKeyEnv?,
-/// maxOutputTokens?, temperature?, requestExtras?, price? { inputPerMillion, outputPerMillion, currency } }.
+/// maxOutputTokens?, temperature?, requestExtras?, price? { inputPerMillion, outputPerMillion, currency },
+/// disclosure? ("public" or "withheld"), commitmentSalt? (32 bytes of hex, with "withheld") }.
 /// `requestExtras` is an object of further request members a provider takes (a field for where its
 /// reasoning goes, another name for the output limit); they are sent as given, and may not replace
 /// the model, the messages or the stream setting.
@@ -36,6 +51,11 @@ function check(config) {
     else for (const k of RESERVED) if (k in config.requestExtras) problems.push(`requestExtras may not set ${k}`);
   }
   if (config?.apiKey !== undefined) problems.push("a key is never written in a configuration: name its environment variable in apiKeyEnv");
+  if (config?.disclosure !== undefined && !DISCLOSURES.includes(config.disclosure)) problems.push(`disclosure is one of ${DISCLOSURES.join(", ")}`);
+  if (config?.disclosure === WITHHELD) {
+    if (config.kind === "stand-in") problems.push("a stand-in has nothing to withhold");
+    if (!/^0x[0-9a-f]{64}$/.test(config.commitmentSalt ?? "")) problems.push("commitmentSalt is 32 bytes as 0x and 64 lower-case hex digits (node -e \"console.log('0x'+require('crypto').randomBytes(32).toString('hex'))\"), kept with the configuration");
+  } else if (config?.commitmentSalt !== undefined) problems.push("commitmentSalt goes with disclosure withheld");
   if (problems.length) throw new Error(`provider ${config?.name ?? "?"}: ${problems.join("; ")}`);
   return config;
 }
@@ -83,4 +103,27 @@ function costOf(config, usage) {
   return { amount, currency: p.currency ?? "USD", basis: "the configuration's stated price, not an invoice" };
 }
 
-module.exports = { KINDS, SCHEMA, check, infer, costOf };
+const hostOf = (endpoint) => { try { return new URL(endpoint).host; } catch { return "unknown"; } };
+const withheld = (config) => check(config).disclosure === WITHHELD;
+
+/// What the commitment of a withheld configuration is over, salt included: the opening a holder of
+/// the configuration can show, from which anyone recomputes the commitment.
+function opening(config) {
+  check(config);
+  if (config.disclosure !== WITHHELD) throw new Error(`provider ${config.name}: its configuration withholds nothing`);
+  return { schema: COMMITMENT_SCHEMA, name: config.name, endpointHost: hostOf(config.endpoint), model: config.model, salt: config.commitmentSalt };
+}
+
+/// The commitment of an opening: 0x and the SHA-256 of its canonical form.
+const commitmentOf = (o) => `0x${crypto.createHash("sha256").update(canonicalize(o)).digest("hex")}`;
+
+/// What a public record says of the provider: its name, its endpoint's host and its model - the one
+/// it was asked for and the one its reply names - or, withheld, "withheld" for each and the commitment.
+function publicView(config, reportedModel = null) {
+  if (!withheld(config)) {
+    return { disclosure: "public", name: config.name, endpointHost: config.endpoint ? hostOf(config.endpoint) : null, model: config.model ?? null, reportedModel };
+  }
+  return { disclosure: WITHHELD, name: WITHHELD, endpointHost: WITHHELD, model: WITHHELD, reportedModel: reportedModel === null ? null : WITHHELD, commitment: commitmentOf(opening(config)) };
+}
+
+module.exports = { KINDS, SCHEMA, DISCLOSURES, WITHHELD, COMMITMENT_SCHEMA, check, infer, costOf, opening, commitmentOf, publicView };

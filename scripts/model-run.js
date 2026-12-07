@@ -32,6 +32,10 @@ async function main() {
   const set = task.loadFixtureSet(setFile, spec);
   const runs = [];
   for (const cfg of configs) {
+    // a configuration that withholds its provider is recorded under "withheld" and its commitment
+    // (client/lib/inference/provider.js); the console of this host still names it
+    const view = provider.publicView(cfg);
+    const hidden = view.disclosure === provider.WITHHELD;
     const deliveries = [];
     for (const f of set.fixtures) {
       if (f.reference === undefined || f.reference === null) throw new Error(`fixture ${f.id} has no reference: a run is judged against references`);
@@ -39,16 +43,17 @@ async function main() {
       try { out = await provider.infer(cfg, spec, f.document, { standInAnswer: JSON.stringify(f.reference) }); } catch (e) { error = e.message; }
       const verdict = out ? evaluate(spec, { delivered: out.text, document: f.document, reference: f.reference }) : null;
       deliveries.push({
-        fixture: f.id, contentKey: f.contentKey, error,
+        fixture: f.id, contentKey: f.contentKey, error: error && hidden ? "the provider did not deliver; the reason is in this host's console" : error,
         verdict: verdict ? verdict.verdict : "not-delivered", reason: verdict?.reason ?? null, checks: verdict?.checks ?? null,
-        usage: out ? { ...out.usage, origin: out.standIn ? "none: a stand-in" : `reported by ${cfg.name}` } : null,
+        usage: out ? { ...out.usage, origin: out.standIn ? "none: a stand-in" : `reported by ${view.name}` } : null,
         finishReason: out?.finishReason ?? null, delivered: out?.text ?? null,
-        latencyMs: out?.latencyMs ?? null, cost: out ? provider.costOf(cfg, out.usage) : null, model: out?.model ?? null,
+        latencyMs: out?.latencyMs ?? null, cost: out ? provider.costOf(cfg, out.usage) : null, model: out?.model && hidden ? provider.WITHHELD : out?.model ?? null,
       });
       console.error(`${cfg.name} ${f.id}: ${deliveries.at(-1).verdict}${error ? ` (${error})` : ""}`);
     }
     const accepted = deliveries.filter((d) => d.verdict === "accepted").length;
-    runs.push({ provider: { name: cfg.name, kind: cfg.kind, model: cfg.model ?? null, endpointHost: cfg.endpoint ? new URL(cfg.endpoint).host : null, price: cfg.price ?? null }, standIn: cfg.kind === "stand-in", accepted, of: deliveries.length, deliveries });
+    const named = { name: view.name, kind: cfg.kind, model: view.model, endpointHost: view.endpointHost, price: hidden && cfg.price ? provider.WITHHELD : cfg.price ?? null };
+    runs.push({ provider: hidden ? { ...named, disclosure: provider.WITHHELD, commitment: view.commitment } : named, standIn: cfg.kind === "stand-in", accepted, of: deliveries.length, deliveries });
   }
   const record = {
     schema: "finchain-pouw.model-run/2", recordedAt: new Date().toISOString(), profile: "g1.inference", profileVersion: 1,

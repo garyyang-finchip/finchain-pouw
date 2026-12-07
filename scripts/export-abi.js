@@ -34,6 +34,9 @@ const sources = {
   // the frozen contracts and changing none of them
   InferenceVerifierV1: "contracts/v2/inference/InferenceVerifierV1.sol/InferenceVerifierV1.json",
   InferenceModuleV1: "contracts/v2/inference/InferenceModuleV1.sol/InferenceModuleV1.json",
+  // the work account of the PQ-3 rehearsal (release 0.4.0, docs/pq3.md): a party's own contract,
+  // beside the frozen contracts and changing none of them
+  PQWorkAccount: "contracts/v2/pq/PQWorkAccount.sol/PQWorkAccount.json",
 };
 // the contracts of a deployment of the kernel; nothing under contracts/testing or contracts/vendor
 // is ever one. These six builds are those of release 0.1.3 and are not made again.
@@ -62,6 +65,9 @@ const deployableV2 = {
   // ledger v2 deployment; the seven builds above are not made again
   InferenceVerifierV1: "contracts/v2/inference/InferenceVerifierV1.sol/InferenceVerifierV1.json",
   InferenceModuleV1: "contracts/v2/inference/InferenceModuleV1.sol/InferenceModuleV1.json",
+  // the work account of the PQ-3 rehearsal (release 0.4.0): a party deploys it for itself; it is not
+  // part of a ledger deployment
+  PQWorkAccount: "contracts/v2/pq/PQWorkAccount.sol/PQWorkAccount.json",
 };
 // the package the v2 compiler comes from, as hardhat.config.js names it
 const V2_COMPILER_PACKAGE = "solc-0.8.39";

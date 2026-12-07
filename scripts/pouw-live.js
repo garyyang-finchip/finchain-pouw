@@ -69,7 +69,7 @@ async function once(opts) {
   if (opts.round) {
     const r = c.readJson(c.expand(opts.round));
     lines.push("");
-    lines.push(`last round (${path.basename(opts.round)}, finished ${String(r.finishedAt).replace("T", " ").replace("Z", " UTC")}): ${r.fixtures.length} tenders, answered by ${r.provider.name} (${r.provider.model ?? "no model"})`);
+    lines.push(`last round (${path.basename(opts.round)}, finished ${String(r.finishedAt).replace("T", " ").replace("Z", " UTC")}): ${r.fixtures.length} tenders, answered by ${r.provider.disclosure === "withheld" ? "a provider the round withholds" : `${r.provider.name} (${r.provider.model ?? "no model"})`}`);
     for (const f of r.fixtures) {
       const end = f.outcome === "settled" ? `settled, receipt ${f.receiptId ?? "-"}${f.epoch !== undefined ? ` in epoch ${f.epoch}` : ""}` : f.outcome === "refused" ? `refused (${f.reason ?? "on the record"})` : `stopped after ${Object.keys(f.steps).pop() ?? "nothing"}`;
       lines.push(`  ${f.fixture.padEnd(8)} tender ${String(f.tokenId ?? "-").padStart(3)}  ${end}`);

@@ -1,0 +1,35 @@
+ETHFALCON: Falcon-512 signature verification on the EVM, and its C reference signer
+
+Repository  https://github.com/ZKNoxHQ/ETHFALCON
+Commit      5d60fa17f98fc1ca5f1791d9145c5d81a18b6152
+Licence     MIT (LICENSE.txt, Copyright (c) 2025 ZKNOX)
+
+The files below are copies, byte for byte, of the files under the same paths in that repository
+at that commit; SHA256SUMS holds the hash of each. Nothing here is modified, and nothing here is
+part of the PoUW protocol: no contract under contracts/ imports these files.
+
+  src/                    the Solidity verifiers: ZKNOX_ethfalcon (Falcon-512 with the Keccak-256
+                          hash-to-point, "ETHFALCON") and ZKNOX_falcon (Falcon-512 as NIST
+                          submitted it, SHAKE256 hash-to-point), and the libraries they use
+  lib/InterfaceVerifier/  the ERC-7913 verifier interface the verifiers implement: a copy of
+                          https://github.com/ZKNOXHQ/InterfaceVerifier at commit
+                          5ec0596c7fad2fcdde8bdb2dd50565858c84007c, the commit the ETHFALCON
+                          commit pins as its submodule (MIT, lib/InterfaceVerifier/LICENSE)
+  lib/sstore2/            SSTORE2, which keeps a public key in the code of a data contract (MIT,
+                          lib/sstore2/LICENSE.md)
+  falcon/nistfalcon/src/  the C reference implementation of Falcon-512 (Falcon Project, MIT, in
+                          each file's header) with ZKNOX's Keccak-256 hash-to-point (keccak256.c,
+                          keccak_prng.c) and the operating system's random source
+                          (randombytes_os.c). Compiled with ETHFALCON defined, nist.c signs for
+                          ZKNOX_ethfalcon; so compiled, with the repository's NIST test
+                          generator, it reproduces the repository's test/ethfalcon512-KAT.rsp
+                          byte for byte.
+
+Upstream marks the verifiers experimental and unaudited ("@custom:experimental This library is
+not audited yet, do not use in production"). ETHFALCON is not the Falcon of the NIST submission:
+its hash-to-point is a Keccak-256 counter mode where Falcon uses SHAKE256, so its signatures
+verify under ZKNOX_ethfalcon only. FIPS 206 (FN-DSA), the standard that will follow Falcon, is not
+yet published.
+
+How this repository uses them: docs/pq3.md. scripts/build-ethfalcon.js compiles the two verifiers
+into build/pq; tools/pqsign builds the signer from falcon/nistfalcon/src.

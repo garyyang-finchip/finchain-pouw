@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.3.9 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.0 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -34,7 +34,10 @@ ERC-8414 contract of its own from a build whose code is the Sepolia World's, led
 profile beside it, one round and a G0 job. The owner ran it on 2026-12-05 and 2026-12-06: five
 tenders answered by MiniMax-M3.1-Flash settled by the reference and confirmed, the worker's G0
 job, epochs 2 and 3 sealed and audited at a finalized block, each `ok` (`evidence/p1/`,
-`docs/decisions.md` 40); advisor review and owner adoption pending.**
+`docs/decisions.md` 40); the advisor's review of 2026-12-07 passed it and recommends adoption, owner
+adoption pending. Release 0.4.0 builds item PQ-3 of the post-quantum round - a work account that
+moves from ECDSA to ETHFALCON-512 and rotates its key under one address - and runs it on the
+in-process network (`docs/pq3.md`); its run on Finchain Sepolia follows the adoption.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -197,6 +200,15 @@ settled and confirmed in epoch 2, the G0 job in epoch 3, both epochs audited at 
 (`docs/decisions.md` 40). It pins the `ws` package that `ethers` brings to 8.23.1, outside a
 published advisory (P128); no file of the repository changed otherwise. 219 tests; the rehearsal
 98 checks with the pin.
+
+Release 0.4.0 (2026-12-07) builds PQ-3 (`docs/pq3.md`, `docs/decisions.md` 41): the ETHFALCON
+verifiers copied byte for byte under `third_party/ethfalcon` and built into `build/pq`, a signer
+built from the reference C sources (`tools/pqsign`), the work account `PQWorkAccount` beside the
+frozen contracts, and its run on the in-process network - work under ECDSA, under ETHFALCON key A
+and under key B, the old credentials refused, the receipts and the rewards once, the gas of each
+step. A provider configuration can withhold the provider, the model and the endpoint from every
+record meant for publication, which then carries a salted commitment (P130,
+`docs/inference-operation.md` 12). 227 tests. Nothing is sent on a public chain.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -430,6 +442,8 @@ contracts/             the kernel
     GenesisLedgerV2.sol      permits checked at each use, operator aggregation, facts and receipts
     TenderAdapter8414V2.sol  a fact by anyone; a confirmation by the owner or its delegate
     guards/FogaCellGuard.sol an optional guard for FOGA cells; nothing of the kernel names it
+    pq/PQWorkAccount.sol     release 0.4.0, beside the frozen set: the work account of PQ-3, one
+                             address under an ECDSA or ERC-7913 credential that it can rotate
     inference/               release 0.2.9, beside the frozen set: InferenceVerifierV1 (the profile's
                              acceptance authority: commit, reveal, the reference) and InferenceModuleV1
                              (its receipts to the ledger), with MerkleV1 and the interfaces they read
@@ -440,6 +454,11 @@ build/                 the deployable contracts of the kernel as compiled: what 
                          known-bugs-check.json
   erc8414/               release 0.3.8: the ERC-8414 reference contract as the standard's repository
                          compiles it, its runtime code the Sepolia World's, with build-record.json
+  pq/                    release 0.4.0: the two Falcon-512 verifiers of PQ-3, from
+                         third_party/ethfalcon, with build-record.json
+third_party/ethfalcon/ the ETHFALCON verifiers and the C reference signer, byte for byte at
+                       one commit, with NOTICE, licences and SHA256SUMS; the protocol imports none
+tools/pqsign/          the PQ-3 signer: keys and ETHFALCON-512 signatures; build.sh makes out/pqsign
 client/                the reference client: pouw.js, lib/, abi/
   lib/canonical.js       the one byte form of a record, and its two hashes
   lib/permit.js          the three signed statements of ledger v2 as typed data
@@ -454,6 +473,7 @@ client/                the reference client: pouw.js, lib/, abi/
                          commitments and proofs (commit.js), the reference parties' steps on chain
                          (chain.js, cli.js) and the ERC-8506 mapping (erc8506.js)
   lib/jsonschema.js      the validator of the published schemas: every keyword enforced or refused
+  lib/falcon.js          Falcon-512 keys and signatures, from the NIST encodings to the verifiers'
 test/                  the test suite; v2.*.test.js for ledger v2, vectors/ for the typed statements
 scripts/               the tooling of a deployment and a round
   sign-permit.js         one statement of ledger v2, signed off line from a key file; no network;
@@ -621,6 +641,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/r2b-operation.md` | Round R2b on Finchain Sepolia: the operation package, its steps and their waits, the funds check, the expected figures and the acceptance table B1 to B8 |
 | `docs/mainnet-operation.md` | Phase 1 of PoUW on the Finchain mainnet: the ERC-8414 contract from its build, ledger v2 and the profile beside it, a round and a G0 job, two epochs audited; the endpoint, the roles, the cost, the steps and the acceptance table |
 | `docs/inference-operation.md` | Round I1 on Finchain Sepolia: the g1.inference profile beside the R2b deployment, worked for one epoch with the stand-in; roles, transactions and gas, steps, acceptance table (release 0.3.1, for the owner's ruling) |
+| `docs/pq3.md` | PQ-3 of the post-quantum round: the scheme and its source, the work account, the path the work takes, the signer, the run on the in-process network, the costs measured, the run on Finchain Sepolia |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
 | `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the commitments of the on-chain path (`commitments.md`), the development fixtures, measurement rule version 1 with its stand-in counter, and the ERC-8506 records written for the stand-in (`erc-8506/`) |

@@ -1,0 +1,112 @@
+{
+  "schema": "finchain-pouw.build-record/1",
+  "what": "The builds of the two Falcon-512 verifiers of the PQ-3 rehearsal (docs/pq3.md): ZKNOX_ethfalcon, the verifier of the work account's post-quantum credential, and ZKNOX_falcon, for correctness against the NIST test vectors and the comparison of gas. Upstream marks both experimental and unaudited. Nothing of the PoUW protocol is in them, and no contract of the protocol imports them.",
+  "boundary": "third_party/ethfalcon",
+  "source": {
+    "repository": "https://github.com/ZKNoxHQ/ETHFALCON",
+    "commit": "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152",
+    "licence": "MIT",
+    "files": {
+      "src/ZKNOX_ethfalcon.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_ethfalcon.sol",
+        "sha256": "ab7c2b5adb93ad9e48bb55701befdd573dbc736a926feee7c472407dddd7c913"
+      },
+      "src/ZKNOX_falcon.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_falcon.sol",
+        "sha256": "f1acb0c96fc77c6f79535d7a88ddeb5f9e64890ebee5e839d428618dda0b2ef0"
+      },
+      "src/ZKNOX_common.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_common.sol",
+        "sha256": "b5dd7df872d1be53c8762410553208f036895bb103f980bc32f5b0648f77ee28"
+      },
+      "src/ZKNOX_falcon_utils.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_falcon_utils.sol",
+        "sha256": "b1fdf647044b132d64bf8deae59c8770e659ec73183e5c4b545d7cddabddbcf9"
+      },
+      "src/ZKNOX_falcon_core.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_falcon_core.sol",
+        "sha256": "53b7a482f5ff01c84726b0d82c004687e56657c772cd29f0d8b4286bec05bb46"
+      },
+      "src/ZKNOX_NTT_falcon.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_NTT_falcon.sol",
+        "sha256": "1d5193f1d114fd9e05b5517d9c586c221f65c583fd041c72c3f5bc1763b5d506"
+      },
+      "src/ZKNOX_HashToPoint.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_HashToPoint.sol",
+        "sha256": "ff1245a7588ba45a390bb6eec7bd140127dfb5e674829a43673d5097ad73430f"
+      },
+      "src/ZKNOX_shake.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_shake.sol",
+        "sha256": "f132cd30cafd67104c459939972666440d0574cf54bcebc2568ae089a2eeb097"
+      },
+      "src/ZKNOX_falcon_encodings.sol": {
+        "copy": "third_party/ethfalcon/src/ZKNOX_falcon_encodings.sol",
+        "sha256": "7edd3262497a147e97acaf461b0f510b20f770507b57f23e2e51205857329ca9"
+      },
+      "lib/InterfaceVerifier/src/IVerifier.sol": {
+        "copy": "third_party/ethfalcon/lib/InterfaceVerifier/src/IVerifier.sol",
+        "sha256": "478e4c4339f756d38ee7117c5148dd289255ffe88e6ea6b2e4bd36eeffdb7b8f"
+      },
+      "lib/sstore2/contracts/SSTORE2.sol": {
+        "copy": "third_party/ethfalcon/lib/sstore2/contracts/SSTORE2.sol",
+        "sha256": "a4a058c2248528c28ab4cf2089915c8fa0486384c478090357fafe860277530f"
+      },
+      "lib/sstore2/contracts/utils/Bytecode.sol": {
+        "copy": "third_party/ethfalcon/lib/sstore2/contracts/utils/Bytecode.sol",
+        "sha256": "de238f0eeb156f81293e0c5a7bd348ee9e0bcc8ce7497613bff9706c152ab1b3"
+      }
+    },
+    "profile": "foundry.toml of that commit: solc_version 0.8.25, optimizer true, optimizer_runs 10000, evm_version cancun",
+    "compilerNote": "compiled by solc 0.8.39, the compiler of ledger v2, not by the 0.8.25 the profile names; the sources' pragma is ^0.8.25"
+  },
+  "compiler": {
+    "package": "solc-0.8.39 (solc@0.8.39)",
+    "resolved": "https://registry.npmjs.org/solc/-/solc-0.8.39.tgz",
+    "integrity": "sha512-DZgQzDMLd0U+DhaIi9o+W1Kb1GxySJgQRVRHMhbSzfQ5sp6a8sA8ePiAc9ZbgzUxGclUJtjFGcuiGF5X0pt4YA==",
+    "version": "0.8.39",
+    "fullVersion": "0.8.39+commit.ce47f2c8.Emscripten.clang",
+    "soljsonSha256": "90e9187293b8beac835a1e4809dd1d0b4d504965f3a6a84402d71ca7aed2b8c3"
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 10000
+    },
+    "evmVersion": "cancun",
+    "metadata": {
+      "bytecodeHash": "ipfs"
+    },
+    "remappings": [
+      "InterfaceVerifier/=lib/InterfaceVerifier/src/",
+      "sstore2/=lib/sstore2/contracts/"
+    ]
+  },
+  "standardInputSha256": "fcfa22a75eec8c2bc0116ac5d03f70a4c1ed6d26ec543771daa5cf0b7f75f7ed",
+  "codeSizeLimit": 24576,
+  "contracts": {
+    "ZKNOX_ethfalcon": {
+      "sourceName": "src/ZKNOX_ethfalcon.sol",
+      "constructor": "()",
+      "creationCodeBytes": 7213,
+      "runtimeCodeBytes": 7185,
+      "underTheCodeSizeLimitBy": 17391,
+      "creationCodeSha256": "42c1abd7fa03834ccdd9f640f64f496b03e82717498d49f44b16646971fac845",
+      "runtimeCodeSha256": "3bda68b8369941f9c7b53de3fa080390f213c957c9842cb754d2d5340456f8f2",
+      "runtimeCodeHash": "0xe6afe9bc1bdaed78d4644385f17dc56d38e38f9a2ef3d59c06ebdbb0c9fd1b90",
+      "buildFile": "build/pq/ZKNOX_ethfalcon.json",
+      "buildFileSha256": "52c61e9a7926323c41acd2a245e80da72ddd5d17b4f5347867738d5514331b96"
+    },
+    "ZKNOX_falcon": {
+      "sourceName": "src/ZKNOX_falcon.sol",
+      "constructor": "()",
+      "creationCodeBytes": 10758,
+      "runtimeCodeBytes": 10730,
+      "underTheCodeSizeLimitBy": 13846,
+      "creationCodeSha256": "c3604485eecbbb50708e564b3ce44c2c8ce20fb20d353c23dc1392d36ecb6be9",
+      "runtimeCodeSha256": "ee9dc24a132ab7746cb30f9641ca50a107494817a0afc3f00a4236fb61b3df59",
+      "runtimeCodeHash": "0x221d1a87f1023e1ed1ee39fb46673526b58b88c13d2cbe89c66566855fbf5750",
+      "buildFile": "build/pq/ZKNOX_falcon.json",
+      "buildFileSha256": "b1e764c62ca66c845ac36802147703419d3f8b169c7de18cde404e9ddaae37a3"
+    }
+  }
+}

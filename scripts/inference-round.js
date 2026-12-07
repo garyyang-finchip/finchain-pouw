@@ -116,7 +116,8 @@ async function round(opts) {
   };
   const rec = (name) => path.join(out, name);
   const readRec = (name) => { try { return c.readJson(rec(name)); } catch { return null; } };
-  say(`round: ${ids.length} fixture(s) of ${set.name} on ${manifest.name}, chain ${network.chainId}; provider ${cfg.name} (${cfg.model}); records in ${path.basename(out)}`);
+  const shownProvider = provider.publicView(cfg);
+  say(`round: ${ids.length} fixture(s) of ${set.name} on ${manifest.name}, chain ${network.chainId}; provider ${shownProvider.disclosure === provider.WITHHELD ? "withheld" : `${cfg.name} (${cfg.model})`}; records in ${path.basename(out)}`);
   note({ step: "start", fixtures: ids, deployment: manifest.name, chainId: String(network.chainId) });
 
   for (const id of ids) {
@@ -169,7 +170,7 @@ async function round(opts) {
   const summary = {
     schema: SCHEMA, deployment: manifest.name, chainId: String(network.chainId), endpointHost: c.endpointHost(rpc), client: { name: "finchain-pouw", version: c.version() }, host: c.hostInfo(),
     manifest: { name: path.basename(manifestFile), sha256: sha(manifestFile) }, publishedSet: { name: path.basename(publishedFile), sha256: sha(publishedFile), root: published.root },
-    set: { name: set.name, root: set.root }, provider: { name: cfg.name, kind: cfg.kind, model: cfg.model ?? null, endpointHost: cfg.endpoint ? c.endpointHost(cfg.endpoint) : null },
+    set: { name: set.name, root: set.root }, provider: (({ name, model, endpointHost, commitment }) => ({ name, kind: cfg.kind, model, endpointHost, ...(commitment ? { disclosure: provider.WITHHELD, commitment } : {}) }))(shownProvider),
     terms: { bountyEth: bounty, commitAfter, revealAfter, operator: Number(operator), demanderOperator: Number(demanderOperator) },
     fixtures: ids.map((id) => fx[id]), finishedAt: now(),
     reading: [
