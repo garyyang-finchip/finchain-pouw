@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.2 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.3 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -40,8 +40,11 @@ post-quantum round - a work account that moves from ECDSA to ETHFALCON-512 and r
 under one address - and runs it on the in-process network (`docs/pq3.md`); release 0.4.1 adds its
 run on Finchain Sepolia (`docs/pq3.md` 7, 8). The owner ran it on 2026-12-07: three tenders worked
 by the account under ECDSA, key A and key B, the old credentials refused, every condition holding,
-the costs with each receipt's L1 data fee (`evidence/pq3/`, `docs/pq3.md` 9); advisor review and
-owner adoption are pending (`docs/decisions.md` 41.6).**
+the costs with each receipt's L1 data fee (`evidence/pq3/`, `docs/pq3.md` 9); the advisor's review
+of 2026-12-08 recommends its closure, and the owner's adoption is pending (`docs/decisions.md`
+42.1). Release 0.4.3 drafts the Tokenomics version 0.1 with PQ-1 as its first chapter
+(`docs/tokenomics.md`) and writes round R3's operation package for its worker, an employee of the
+project (`docs/r3-operation.md`, A94).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -226,6 +229,15 @@ Release 0.4.2 (2026-12-08) records PQ-3's run on Finchain Sepolia of 2026-12-07 
 that wait for epochs or deadlines, `pq3-run.js` and `inference-round.js`, ignore a hangup
 themselves and in the Node.js processes they start, which `nohup` does not achieve (P132). 235
 tests.
+
+Release 0.4.3 (2026-12-08) records the advisor's review of PQ-3 and the owner's adoption of the
+order of the next work (`docs/decisions.md` 42, A94). It drafts the Tokenomics version 0.1 for
+review (`docs/tokenomics.md`, P133 to P141): first PQ-1 - an entitlement belongs to an address and
+carries over a change of credential or a recorded succession, and is claimed once - then the
+units, roles, flows and work types kept apart, a budget fixed before it is split, FCT's functions
+and governance's boundaries, packages and financing apart from protocol rewards, and stress tests
+with example numbers. It writes round R3's operation package for its worker (`docs/r3-operation.md`)
+with the steward's part as a script (`scripts/r3-steward.js`, P142). 238 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -526,6 +538,9 @@ scripts/               the tooling of a deployment and a round
   pq3-run.js             PQ-3 on a v2 deployment: the run's keys, the verifier, the account and its
                          admission, then three epochs of work under ECDSA, key A and key B, and the
                          record with the checks and the costs (resumable, ignores a hangup)
+  r3-steward.js          the steward's part of round R3: the round's demander and worker admitted
+                         and declared for its first epoch, each funded once, every transaction
+                         journaled and listed (resumable)
   pouw-live.js           where a PoUW deployment stands, from the chain now: the current epoch,
                          the profiles in force, every epoch's receipts, GMU and seal, the last round
   chain-watch.js         blocks as they are made on one or more chains, with the safe and

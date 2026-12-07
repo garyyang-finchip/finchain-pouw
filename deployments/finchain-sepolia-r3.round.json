@@ -2,11 +2,11 @@
   "schema": "finchain-pouw.round/1",
   "name": "finchain-sepolia-r3",
   "round": "R3",
-  "status": "draft: the operation package fills in the parties, the epochs and the tender before the round",
+  "status": "draft: the operation package (docs/r3-operation.md) binds the parties' addresses and the epochs, then the tender, before the round",
   "environment": "public-testnet",
   "labels": [
-    "third-party-pilot",
-    "third-party-integration"
+    "second-operator-pilot",
+    "internal-participant"
   ],
   "deployment": {
     "name": "finchain-sepolia-r2b",
@@ -50,8 +50,8 @@
       "address": null,
       "operator": 2,
       "kind": "wallet",
-      "thirdParty": true,
-      "note": "the third party's own account; it runs no node, installs no FOGA and writes no client (A89)"
+      "thirdParty": false,
+      "note": "Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she made and keeps there; an employee, so the round is recorded as internal operational verification and the evidence of a participant from outside the project is kept for a later round (A94). She runs no node for the round, installs no FOGA and writes no client (A89)"
     },
     "steward": {
       "address": "0xdC4f433282f00170610d80703b952A250B4cdF50",

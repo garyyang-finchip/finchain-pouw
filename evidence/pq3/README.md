@@ -11,8 +11,8 @@ account were deployed; three tenders were worked by the account in epochs 98, 10
 ECDSA, key A and key B, each settled and confirmed; after each change the old credential's fresh
 authorizations were refused; every check holds at block 1124981. The phases did not fall in
 three consecutive epochs, because the first process ended while it waited (section 5). The
-records are for the advisor's review; no acceptance is recorded (`docs/decisions.md` 41.6,
-A66).**
+advisor's review of 2026-12-08 found the run technically accepted, as recorded, and recommended
+PQ-3's closure; the owner's adoption is pending (`docs/decisions.md` 42.1, A66).**
 
 The records were made on E05 in `out/finchain-sepolia-pq3/` by release 0.4.1 and left the host as
 one archive pasted from the terminal in two parts; put back together, its SHA-256 is

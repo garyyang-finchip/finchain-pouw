@@ -6,7 +6,9 @@ run, deployed, signed or sent.** The direction is the owner's, adopted on 2026-1
 advisor's recommendations (`decisions.md` A89); the choices of form that the direction leaves open
 are this repository's, marked P85 to P91 and P98, each in force once ruled. The operation package
 of the round is written when its third party is known, from this design and the tools of release
-0.2.6, and is reviewed before any of its steps is taken.
+0.2.6, and is reviewed before any of its steps is taken. Release 0.4.3 writes it,
+`r3-operation.md`, for the worker the owner named on 2026-12-08 - an employee of the project, so
+that the round is recorded as internal operational verification (`decisions.md` A94).
 
 ## 1. What the round shows, and what it does not
 

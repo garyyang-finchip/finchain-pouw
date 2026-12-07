@@ -271,6 +271,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A91 | The owner's choices of 2026-12-03 (UTC+8) for phase 1 of PoUW on the mainnet, given as answers to three questions: (1) the mainnet has no ERC-8414 contract, and one is deployed with PoUW, from this repository's copy of the standard's reference source with a build record of its own, the existing builds unchanged; (2) phase 1 is a deployment followed by one round worked for real - the ledger and the profile deployed once, a round of five inference tasks answered by MiniMax through the round runner, one G0 audit job, then the close records and the audits; (3) a bounty of 0.0001 ETH a tender, the least the parameters allow. The package that carries them out is `mainnet-operation.md` (38) | owner, 2026-12-03 |
 | A92 | The owner's adoption on 2026-12-05 (UTC+8) of three recommendations of his advisor, which opens the post-quantum round (39): (1) before the Tokenomics is final, its design constraints say who keeps which entitlements after a change of key - a holder can migrate, earned entitlements and work records carry over and are paid once, an old authorization can be retired, and a migration happens while the old credential is still trusted or against a recovery credential registered beforehand; (2) the high-privilege keys of both chains are inventoried, with their rotation and revocation, before ordinary worker wallets; (3) one small, complete migration is rehearsed on Finchain Sepolia 85422, beside the work on 8454. No signature scheme and no mainnet date is chosen: both follow the rehearsal's results | owner, 2026-12-05 |
 | A93 | The owner's adoption on 2026-12-07 (UTC+8) of his advisor's two recommendations of the same day (41.1), in his words "formally adopted, closing P1 (phase 1 on the mainnet) and PQ-2 (the key inventory)": phase 1 of PoUW on the Finchain mainnet is accepted as its records show it, with the shift to epochs 2 and 3 and the smaller fundings (40.2), and PQ-2 is accepted as finchain's `docs/key-inventory.md` and its read-back of 2026-12-05 record it. Both items are closed. PQ-3's run on Finchain Sepolia, which the order of 39.5 put after phase 1, is free to follow | owner, 2026-12-07 |
+| A94 | The owner's adoption on 2026-12-08 (UTC+8) of his advisor's answers A to D of the same day (42.1), in his words "basically right; only A: Claire, explicitly": (A) the worker of round R3 is Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she makes and keeps there; as an employee she is recorded as internal operational verification, and the evidence of a participant from outside the project is kept for a later round; the hosted runner's recomputation counts as the second (C8), and the worker's own audit is evidence beside it; (B) the first acceptance of M6 is Node-C as one AI node completing one checkable piece of work: its chain node QUALIFIED, caught up after a restart and agreeing with another node on a finalized block's hash and state root; a FOGA test cell on it, its account, agentId and health checkable, its model and provider kept private; one PoUW work by an authorized path that ties the cell's identity, the actual worker and the receipt together - first, if need be, as the node operator's own work wallet, recorded as such; (C) the Tokenomics version 0.1 written now on three anchors: structure before numbers, with example figures only in stress tests; FCT first a capped start-up incentive and the boundaries of parameter and budget governance, bonds second, payment optional, gas staying ETH, each work type accounted apart, PQ-1 as its first chapter covering the same address and a new address; packages, financing and protocol rewards apart, no FCT with an early seat, no conversion promised for test points; (D) in parallel: PQ-1 and the Tokenomics version 0.1 the executor's next delivery, round R3's package prepared now and bound when the worker confirms, M6 carried by Node-C's operator, the ML-DSA comparison the next cryptographic test on 85422; none a condition of another | owner, 2026-12-08 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -3444,3 +3445,81 @@ For the review:
 | The hangup | `test/hangup.test.js`: with `ignoreHangup` a run and the Node.js step it runs both finish after a hangup to their process group; without it, the run ends. On this machine a Node.js process started with `nohup` alone ended on a hangup, its mask of ignored signals holding SIGPIPE and SIGXFSZ only |
 | The tests | 235 pass |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261207T180328Z.json`) |
+
+## 42. The advisor's review of 2026-12-08; PQ-1, the Tokenomics and round R3 (release 0.4.3)
+
+### 42.1 The advisor's review of 2026-12-08
+
+The owner relayed it on 2026-12-08. The advisor read the records of `evidence/pq3/` against the
+chain: the 25 transactions' receipts and L1 data fees, the four files' hashes, the account's
+entitlement for epoch 98 at blocks 1123570 and 1124981 through the public endpoint - 0.054931640625
+test points both times - and reran `test/pq3.evidence.test.js` (4 of 4) and `test/hangup.test.js`
+(3 of 3), with the finalized block at 1126134. He corrected a statement of his previous review:
+the budget of round R2b does not reach zero at epoch 81, since the deployment keeps a test point as
+10^18 of its smallest unit before it halves it. Recorded as A66 has it.
+
+| Item | The advisor's finding | Status |
+| --- | --- | --- |
+| 1a, the epochs 98, 102 and 103 | accepted as recorded, no rerun: each of the six conditions is verified in its phase; the interruption fell after phase 1 and before the first change; after it the old entitlement was read, then the key changed, then the new key worked; each of the 25 transactions sent once | advisor recommendation recorded; owner adoption pending |
+| 1b, the words "one after another" | the record and its hashes kept with the explanation of `evidence/pq3/README.md` 5; later records say that each phase's epoch is strictly later than the one before | advisor recommendation recorded; owner adoption pending |
+| 1c, P132 | both points adopted: a phase begins with at least 20 minutes of its epoch left; a long task on E05 across epochs starts under `setsid`, and the script and its Node.js children handle the hangup; the exit of the old process stays recorded as a likely cause | advisor recommendation recorded; owner adoption pending |
+| 1d, PQ-3 | technical acceptance passed; closure recommended under A66. One operator's worker contract account moved ECDSA to ETHFALCON A to ETHFALCON B on the direct path; receipts 13 to 15 stayed with one address; three bounties paid once each; a second confirmation returned receipt 14; the refusals verified by `eth_call` at named blocks. Test points showed that an entitlement carries over, the tender that a payment is made once. The scheme's audit, the delegated path, FOGA's cell succession and the mainnet stay apart | advisor recommendation recorded; owner adoption pending |
+| 2a, the mainnet 8454 | option A: no scheme enabled and no date set in this round; the account and the verifier stay on 85422; the L1 data fee's share holds for the test network's rates of the run only | advisor recommendation recorded; owner adoption pending |
+| 2b, the direct path | kept as one supported path; compatibility with delegation is a later design, by a new ledger or an activated precompile if a third party acting for a worker is ever needed, the deployed v2 kept | advisor recommendation recorded; owner adoption pending |
+| 2c, ML-DSA | on 85422 by the same flow and the same six conditions: ML-DSA-44 of FIPS 204, one fixed implementation, the standard test vectors, the same worker role, tender shape, two changes and ECDSA baseline; the cost table with the signature bytes, the calldata, the verification gas, the transaction gas and the L1 data fee; the carry-over asserted as before > 0 and after = before | advisor recommendation recorded; owner adoption pending; scheduled by A94 (D) |
+| 2d, the bar for 8454 | first the comparison of both schemes on the same terms; before workers on 8454 may use one, an independent audit of the verifier and of the account's authorization and key change, its important findings fixed and tested again; cost and capacity measured under the mainnet's transaction and block limits; how a holder migrates on a lost key, a flaw or a retired algorithm written down. A precompile only where a promised cost or delegation depends on it; FOGA's succession only where FOGA cells are claimed to be supported | advisor recommendation recorded; owner adoption pending |
+| 2e, FOGA | in the post-quantum route as FOGA's own test on E06: a test cell's predecessor retired, the same agentId taken up by a new account, the old authorization void, one controlled work by the successor; assets, permissions and open tasks checked; beside the ML-DSA comparison; the OG keeps running | advisor recommendation recorded; owner adoption pending |
+| A to D, the order of work | answered; adopted by the owner with A amended (A94) | adopted (A94) |
+
+### 42.2 PQ-1 and the Tokenomics version 0.1
+
+`tokenomics.md` is the whole of it. PQ-1 is its first chapter: an entitlement belongs to an
+address; the same address keeps everything across a change of credential, as PQ-3 showed; a new
+address takes over by a succession record, authorized while the old credential is trusted or by a
+recovery credential registered before, with each kind of entitlement's fate stated; an old
+authorization stops counting from the block of the change or of the succession; a claim is made
+once; and what a contract of value provides before it is deployed. The rest follows the anchors of
+A94 (C): the units kept apart, the roles and flows, the work types accounted apart with customer
+payment, internal transfer, production cost and project subsidy distinguished, a budget fixed
+before it is split, FCT's functions in the adopted order with governance's boundaries, packages,
+financing and protocol rewards apart, losses and abuse, and stress tests with example numbers.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P133 | An entitlement belongs to an address, an account without code or a contract account, and never to a key or a signature scheme; a contract of value keys every record by address | `tokenomics.md` 1.1 |
+| P134 | A move to a new address is a succession recorded once, authorized by the predecessor's trusted credential or its earlier recovery credential: unclaimed entitlements claimable by the successor once; history kept under the predecessor; locks and bonds moved with their terms; delegations ended; one participant for the caps | `tokenomics.md` 1.3 |
+| P135 | An old authorization stops counting from the block of the change of credential or of the succession, used or not; signed statements are bound to a generation or read against the succession | `tokenomics.md` 1.4 |
+| P136 | A migration is honored while the old credential is trusted or by a recovery credential registered before; after a scheme is declared broken with a date, not by that scheme alone; a recovery takes effect after a delay the current credential can use to cancel it | `tokenomics.md` 1.6 |
+| P137 | A customer's payment is split into lines with named payees - supply, execution, verification, base service, protocol fee - and counted once; no protocol fee in the pilots | `tokenomics.md` 3.3 |
+| P138 | Each period's budget, per work type, is fixed before it is split; remainders are kept, eligibility is not loosened to spend them, and an earned entitlement is never diluted | `tokenomics.md` 5.2 |
+| P139 | Governance sets later budgets, caps, eligibility and parameter versions within a charter, and cannot change a recorded figure, reduce an earned entitlement, judge an AI result, spend escrow or raise the total cap outside the charter | `tokenomics.md` 6.2 |
+| P140 | A node package is a service and carries no FCT; financing, if any, is an arrangement of its own; an early seat carries no FCT allocation by default | `tokenomics.md` 7 |
+| P141 | Version 0.2's numbers are tested at least against the scenarios of section 10: demand short, subsidy down, concentration, FCT falling 80%, model cost doubled, nodes five times with flat demand, verification above margin, three parties as one | `tokenomics.md` 10 |
+
+### 42.3 Round R3's operation package
+
+`r3-operation.md` writes the package of `r3-plan.md` for the worker of A94: who does what, the
+values bound into the round file when they are known - the two addresses and two consecutive
+epochs first, the tender's id after the mint - and fourteen steps from the worker's key to the
+records. The round file now carries the labels `second-operator-pilot` and
+`internal-participant`, and its worker is marked as no third party, in place of the labels of a
+round with a participant from outside (P86 is kept in form). `scripts/r3-steward.js` is the
+steward's part, which no command of the client made: the two admissions and declarations, timed so
+that they are in force for the round's first epoch, and one funding of each party, each
+transaction journaled and never sent twice, and a record listing each with its hash, for C9 of
+`r3-plan.md` 10. It
+refuses, with nothing sent, a round file without the parties or the epochs, a first epoch an
+admission sent now cannot reach, and a key that is not the steward.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P142 | The steward's part of round R3 is `scripts/r3-steward.js`: admissions and declarations in force for the round's first epoch, each party funded once, every transaction journaled and listed; the round file bound with the parties and the epochs before it, the tender after the mint and before the first epoch | `scripts/r3-steward.js`, `test/r3-steward.test.js` (L105, L106), `r3-operation.md` 3, 4 |
+
+### 42.4 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 238 pass |
+| The steward's script | on the in-process network and at the command line through an endpoint: both parties admitted and declared for the round's first epoch, each funded once, nothing sent the second time, the ready check holding afterwards; the refusals with nothing sent |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261207T185542Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

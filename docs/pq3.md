@@ -263,4 +263,7 @@ entitlement to epoch 102; it was still read before the first change.
 What the run does not show: it is one account under one operator, with keys made for the run, on
 a test network whose figures are test points; ETHFALCON is experimental and unaudited upstream.
 Whether a scheme is enabled on the Finchain mainnet follows these results and is for the review
-(`docs/decisions.md` 41.6).
+(`docs/decisions.md` 41.6). The advisor's review of 2026-12-08 found PQ-3 technically accepted,
+recommended its closure and recommended that the mainnet enable no scheme in this round, with
+ML-DSA-44 compared next on 85422 by the same flow; the owner's adoption of these is pending
+(`docs/decisions.md` 42.1).
