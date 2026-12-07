@@ -34,10 +34,11 @@ ERC-8414 contract of its own from a build whose code is the Sepolia World's, led
 profile beside it, one round and a G0 job. The owner ran it on 2026-12-05 and 2026-12-06: five
 tenders answered by MiniMax-M3.1-Flash settled by the reference and confirmed, the worker's G0
 job, epochs 2 and 3 sealed and audited at a finalized block, each `ok` (`evidence/p1/`,
-`docs/decisions.md` 40); the advisor's review of 2026-12-07 passed it and recommends adoption, owner
-adoption pending. Release 0.4.0 builds item PQ-3 of the post-quantum round - a work account that
-moves from ECDSA to ETHFALCON-512 and rotates its key under one address - and runs it on the
-in-process network (`docs/pq3.md`); its run on Finchain Sepolia follows the adoption.**
+`docs/decisions.md` 40); adopted by the owner on 2026-12-07 on his advisor's recommendation,
+closing phase 1, with item PQ-2, the key inventory (A93). Release 0.4.0 builds item PQ-3 of the
+post-quantum round - a work account that moves from ECDSA to ETHFALCON-512 and rotates its key
+under one address - and runs it on the in-process network (`docs/pq3.md`); its run on Finchain
+Sepolia is next.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed

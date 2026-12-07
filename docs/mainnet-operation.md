@@ -3,7 +3,7 @@
 Status: **prepared with release 0.3.8 and rehearsed on a development network (the rehearsal's
 part 6, rows L103 and L104); run by the owner with release 0.3.8 on 2026-12-05 and 2026-12-06,
 the round and the G0 job in epochs 2 and 3, the fundings smaller than section 4's; its records
-are in `evidence/p1/` (`docs/decisions.md` 40); advisor review and owner adoption pending.** The
+are in `evidence/p1/` (`docs/decisions.md` 40); adopted by the owner on 2026-12-07 (A93).** The
 owner ruled on 2026-12-02 that PoUW goes to the mainnet once the tests on Finchain Sepolia are
 done, first with the mainnet's two nodes (A90), and on 2026-12-03 chose how (A91): the ERC-8414
 contract deployed with PoUW, a deployment followed by one round worked for real, a bounty of

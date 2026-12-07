@@ -15,8 +15,8 @@ worker's G0 job in epoch 3 recomputed epoch 2 and agreed; epochs 2 and 3 were se
 audits at finalized block 763051 are each `ok`, agreeing and complete. The round ran in epochs 2
 and 3, not in epochs 0 and 1 as the package planned, and the fundings were smaller than planned
 (section 7). The conditions of the acceptance table (`docs/mainnet-operation.md` 7) are met by the
-records, with those two differences (section 8). Phase 1's acceptance is the advisor's and the
-owner's: advisor review and owner adoption pending.**
+records, with those two differences (section 8). The advisor's review of 2026-12-07 recommended
+its adoption, and the owner adopted it the same day, closing phase 1 (`docs/decisions.md` A93).**
 
 The records were made on E05 in `out/finchain-mainnet-p1/` by release 0.3.8 and left the host as
 one archive pasted from the terminal in three parts; its SHA-256,

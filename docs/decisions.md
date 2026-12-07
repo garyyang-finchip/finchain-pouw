@@ -270,6 +270,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A90 | The owner's ruling of 2026-12-02 (UTC+8), amending A15: the third-party round R3 widens verification and runs in parallel; it is not a condition of the mainnet. PoUW goes to the Finchain mainnet once the tests on Finchain Sepolia are done, first with the mainnet's two nodes, parallel to the testnet's on the same hosts (the Mac mini and E05). A15's text stands as recorded; this row supersedes its condition of third-party acceptance. | owner, 2026-12-02 |
 | A91 | The owner's choices of 2026-12-03 (UTC+8) for phase 1 of PoUW on the mainnet, given as answers to three questions: (1) the mainnet has no ERC-8414 contract, and one is deployed with PoUW, from this repository's copy of the standard's reference source with a build record of its own, the existing builds unchanged; (2) phase 1 is a deployment followed by one round worked for real - the ledger and the profile deployed once, a round of five inference tasks answered by MiniMax through the round runner, one G0 audit job, then the close records and the audits; (3) a bounty of 0.0001 ETH a tender, the least the parameters allow. The package that carries them out is `mainnet-operation.md` (38) | owner, 2026-12-03 |
 | A92 | The owner's adoption on 2026-12-05 (UTC+8) of three recommendations of his advisor, which opens the post-quantum round (39): (1) before the Tokenomics is final, its design constraints say who keeps which entitlements after a change of key - a holder can migrate, earned entitlements and work records carry over and are paid once, an old authorization can be retired, and a migration happens while the old credential is still trusted or against a recovery credential registered beforehand; (2) the high-privilege keys of both chains are inventoried, with their rotation and revocation, before ordinary worker wallets; (3) one small, complete migration is rehearsed on Finchain Sepolia 85422, beside the work on 8454. No signature scheme and no mainnet date is chosen: both follow the rehearsal's results | owner, 2026-12-05 |
+| A93 | The owner's adoption on 2026-12-07 (UTC+8) of his advisor's two recommendations of the same day (41.1), in his words "formally adopted, closing P1 (phase 1 on the mainnet) and PQ-2 (the key inventory)": phase 1 of PoUW on the Finchain mainnet is accepted as its records show it, with the shift to epochs 2 and 3 and the smaller fundings (40.2), and PQ-2 is accepted as finchain's `docs/key-inventory.md` and its read-back of 2026-12-05 record it. Both items are closed. PQ-3's run on Finchain Sepolia, which the order of 39.5 put after phase 1, is free to follow | owner, 2026-12-07 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -3227,8 +3228,8 @@ roles can move to a contract account, and so to another scheme, by this project 
 the challenger and the PoUW steward - and three cannot: the proposer, checked as the transaction's
 origin, the batcher and the unsafe-block signer. On 2026-12-07 the advisor's review found PQ-2's
 condition met - eleven holders of eleven on the mainnet and fourteen of fourteen on Finchain
-Sepolia, seven roles of seven on each - and recommends its adoption (41.1): advisor recommendation
-recorded; owner adoption pending. Release 0.4.0 builds PQ-3 and runs it on the in-process network
+Sepolia, seven roles of seven on each - and recommended its adoption (41.1); the owner adopted it
+the same day, closing PQ-2 (A93). Release 0.4.0 builds PQ-3 and runs it on the in-process network
 (41.2); PQ-1 is not built. The receipts of
 phase 1 on 8454 stay as recorded. Whether a scheme is enabled on 8454, and when, follows the
 rehearsal and the upstream releases that can be tested, not a year announced in advance.
@@ -3278,8 +3279,8 @@ was written on E05 for the run, with the provider and the model of round I2.
 The executor records that the conditions of the acceptance table (`mainnet-operation.md` 7) are
 met by these records, with the two differences of 40.2 (`evidence/p1/README.md` 9). The
 acceptance of phase 1 is the advisor's and the owner's. The advisor's review of 2026-12-07 passed
-it and recommends its adoption (41.1): advisor recommendation recorded; owner adoption pending
-(A66). Finchain's second operations package is done; PQ-3's run on 85422 follows the adoption.
+it and recommended its adoption (41.1); the owner adopted it the same day, closing phase 1 (A93).
+With finchain's second operations package done, PQ-3's run on 85422 is free to follow.
 
 ### 40.4 The `ws` pin
 
@@ -3313,8 +3314,8 @@ The owner relayed it on 2026-12-07 with the instruction to begin. Recorded as A6
 
 | Item | The advisor's finding | Status |
 | --- | --- | --- |
-| Phase 1 on the mainnet (40) | technically accepted: the 65 hashes of the evidence agree; `pouw verify` 58 of 58; five settled in epoch 2; the G0 recomputation of epoch 3 agrees; both epochs sealed and audited at finalized block 763051; the shift to epochs 2 and 3 and the smaller fundings recorded as they are | recommends adoption; owner adoption pending |
-| PQ-2, the key inventory (39.5) | accepted: 11 of 11 holders on the mainnet, 14 of 14 on Finchain Sepolia, 7 of 7 roles on each | recommends adoption; owner adoption pending |
+| Phase 1 on the mainnet (40) | technically accepted: the 65 hashes of the evidence agree; `pouw verify` 58 of 58; five settled in epoch 2; the G0 recomputation of epoch 3 agrees; both epochs sealed and audited at finalized block 763051; the shift to epochs 2 and 3 and the smaller fundings recorded as they are | recommended adoption; adopted by the owner on 2026-12-07 (A93) |
+| PQ-2, the key inventory (39.5) | accepted: 11 of 11 holders on the mainnet, 14 of 14 on Finchain Sepolia, 7 of 7 roles on each | recommended adoption; adopted by the owner on 2026-12-07 (A93) |
 
 Four rulings for PQ-3, which the owner's instruction puts in force for the work:
 

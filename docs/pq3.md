@@ -4,9 +4,9 @@ Item PQ-3 of the post-quantum round (`docs/decisions.md` 39.4): one test party m
 candidate scheme, does real PoUW work, and rotates its credential; it is accepted when the new
 authorization does the work, the old one is refused, the party's receipts and entitlements carry
 over and are claimed once, and the verification gas and the L1 data cost are measured. Release
-0.4.0 builds it and runs it on the in-process network. The run on Finchain Sepolia (85422) follows
-the owner's adoption of phase 1 (`docs/decisions.md` 40.3), with the advisor's rulings of
-2026-12-07 (41.1).
+0.4.0 builds it and runs it on the in-process network. The run on Finchain Sepolia (85422), which
+the order of the round put after phase 1, is free to follow since the owner adopted phase 1 on
+2026-12-07 (`docs/decisions.md` A93); it keeps the advisor's rulings of that day (41.1).
 
 ## 1. The scheme
 
@@ -124,5 +124,5 @@ contract of the protocol deployed again: the two verifiers from `build/pq`, the 
 by `setKey`, the account from `build/v2/PQWorkAccount.json` under an ECDSA test key made for it,
 the steward's admission of the account and its operator's declaration - both in force from the
 next epoch - and tenders new to the deployment, so that no receipt of them exists before. The flow
-is that of section 5; the records add each transaction's L1 data fee. The operation package comes
-with the owner's adoption of phase 1. Whether a scheme is enabled on 8454 follows the results.
+is that of section 5; the records add each transaction's L1 data fee. The operation package is the
+next delivery. Whether a scheme is enabled on 8454 follows the results.
