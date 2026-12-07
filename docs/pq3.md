@@ -4,9 +4,10 @@ Item PQ-3 of the post-quantum round (`docs/decisions.md` 39.4): one test party m
 candidate scheme, does real PoUW work, and rotates its credential; it is accepted when the new
 authorization does the work, the old one is refused, the party's receipts and entitlements carry
 over and are claimed once, and the verification gas and the L1 data cost are measured. Release
-0.4.0 builds it and runs it on the in-process network. The run on Finchain Sepolia (85422), which
-the order of the round put after phase 1, is free to follow since the owner adopted phase 1 on
-2026-12-07 (`docs/decisions.md` A93); it keeps the advisor's rulings of that day (41.1).
+0.4.0 builds it and runs it on the in-process network; release 0.4.1 adds the run on Finchain
+Sepolia (85422), which the order of the round put after phase 1 and which is free since the owner
+adopted phase 1 on 2026-12-07 (`docs/decisions.md` A93). Both keep the advisor's rulings of that
+day (41.1).
 
 ## 1. The scheme
 
@@ -119,10 +120,79 @@ beside the same four columns.
 
 ## 7. The run on Finchain Sepolia
 
-On the R2b deployment (`deployments/finchain-sepolia-r2b.json`, epochs of two hours), with no
-contract of the protocol deployed again: the two verifiers from `build/pq`, the two keys stored
-by `setKey`, the account from `build/v2/PQWorkAccount.json` under an ECDSA test key made for it,
-the steward's admission of the account and its operator's declaration - both in force from the
-next epoch - and tenders new to the deployment, so that no receipt of them exists before. The flow
-is that of section 5; the records add each transaction's L1 data fee. The operation package is the
-next delivery. Whether a scheme is enabled on 8454 follows the results.
+`scripts/pq3-run.js` (release 0.4.1), on the R2b deployment
+(`deployments/finchain-sepolia-r2b.json`, epochs of two hours), with no contract of the protocol
+deployed again. Who does what:
+
+| Key | Where | Does | Never |
+| --- | --- | --- | --- |
+| `steward` of round R2b | `~/pouw-keys/finchain-sepolia-r2b` on E05 | funds the relayer; admits the account and declares it under operator 5, both in force from the next epoch | anything else in this run |
+| `inf-demander` of round I1 | the same directory | mints and funds three tenders new to the deployment, accepts the account's submissions, confirms them to the ledger | anything of the account |
+| `pq3-relayer`, made for the run | the same directory | deploys `ZKNOX_ethfalcon` from `build/pq`, stores keys A and B, deploys the account from `build/v2`; sends every call of the account | authorize anything: it only relays |
+| `pq3-ecdsa`, made for the run | the same directory | the account's first credential: signs digests, holds no funds and sends nothing | - |
+| `pq3-falcon-a`, `pq3-falcon-b`, made for the run | the same directory, read by `out/pqsign` alone | the ETHFALCON credentials | leave E05 |
+
+The run is that of section 5, in three epochs one after another from the one the admission is in
+force in, each phase beginning with at least 20 minutes of its epoch left:
+
+1. A tender under ECDSA.
+2. The entitlement of the first phase's epoch, read; the change to key A; the old ECDSA key signs a
+   fresh authorization of the next submission for the current generation and for the one before,
+   and both are refused; a tender under key A.
+3. The change to key B; key A refused in the same two ways; a tender under key B; its own signature
+   refused when sent again; a second confirmation of the second tender, which returns its receipt
+   and records none; a second acceptance of it, refused.
+
+A refusal is the account's answer to `eth_call` at a block the record names, so that anyone can
+ask again; nothing is spent on a transaction that must fail. The record, `pq3-record.json`, holds
+the checks of the acceptance read at one block, the cost table - the verification gas, the
+transaction's gas, the calldata bytes and the L1 data fee from each receipt, in columns of their
+own - every transaction, digest, signature and public key, and no secret. Whether a scheme is
+enabled on 8454 follows the results.
+
+Before delivery the script ran end to end on a development node, twice, from an empty state to
+the record: every condition held, the costs as in section 6, and a second `run` after the record
+sent nothing.
+
+## 8. The operation, on E05
+
+In the checkout, with round R2b's key directory. A C compiler builds the signer: if
+`command -v cc` finds none, the distribution's `gcc` (`sudo apt-get install -y gcc`, or
+`sudo dnf install -y gcc`).
+
+```
+cd ~/finchip/finch/finchain-pouw && git pull --ff-only
+M=deployments/finchain-sepolia-r2b.json; K=~/pouw-keys/finchain-sepolia-r2b; O=out/finchain-sepolia-pq3
+A="--manifest $M --keys $K --out $O"
+node scripts/pq3-run.js plan $A
+```
+
+`plan` reads only: it names the steward as the policy has it and as the key file has it, the
+demander's admission and operator, the balances, the epoch and the time left in it, and the next
+step. Then the keys, which sends nothing, and the deployment, planned and then sent:
+
+```
+node scripts/pq3-run.js keys $A
+node scripts/pq3-run.js deploy $A
+node scripts/pq3-run.js deploy $A --yes
+```
+
+`deploy` prints the account's address and the epoch from which it is admitted. The run, which
+waits for its epochs by itself, up to six hours:
+
+```
+nohup node scripts/pq3-run.js run $A --yes --wait > $O/run.log 2>&1 &
+tail -f $O/run.log
+```
+
+`Ctrl-C` ends the `tail`, not the run. If the run stops - a reboot, a lost endpoint - the same
+`nohup` line carries on where it stopped; a transaction it has sent is never sent again. It ends
+with the checks, each `holds`, the cost table and exit status 0. The records come back by `cat`:
+
+```
+cd $O && tar czf /tmp/pq3.tgz pq3-record.json pq3-state.json pq3-journal.jsonl run.log
+base64 -w 76 /tmp/pq3.tgz | split -l 400 -d - /tmp/pq3.part. && ls /tmp/pq3.part.*
+cat /tmp/pq3.part.00
+```
+
+and each further part the same way.

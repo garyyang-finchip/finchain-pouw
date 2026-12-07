@@ -264,6 +264,21 @@ describe("PQ-3: the vendored Falcon-512 verifiers", () => {
   });
 });
 
+describe("PQ-3: the run on a public chain reads refusals as the chain gives them", () => {
+  it("names the account's error through CallFailed, and an ERC-8414 revert string", async () => {
+    const { refusalOf } = require("../scripts/pq3-run");
+    const account = await ethers.getContractFactory("PQWorkAccount");
+    const i = account.interface;
+    const inner = i.encodeErrorResult("BadSigner", []);
+    expect(refusalOf({ data: i.encodeErrorResult("BadSignature", []) }, [i]).name).to.equal("BadSignature");
+    expect(refusalOf({ data: i.encodeErrorResult("CallFailed", [inner]) }, [i]).name).to.equal("BadSigner");
+    const reason = ethers.concat(["0x08c379a0", ethers.AbiCoder.defaultAbiCoder().encode(["string"], ["TaskToken: not pending"])]);
+    expect(refusalOf({ info: { error: { data: reason } } }, [i])).to.deep.equal({ name: "Error", reason: "TaskToken: not pending" });
+    expect(refusalOf({ data: i.encodeErrorResult("CallFailed", [reason]) }, [i]).reason).to.equal("TaskToken: not pending");
+    expect(refusalOf({ message: "timeout" }, [i]).name).to.equal("unknown");
+  });
+});
+
 describe("PQ-3: a work account moves to ETHFALCON and rotates its key under one address", () => {
   it("does PoUW work under ECDSA, under ETHFALCON key A and under key B: one address throughout, old credentials refused, receipts and rewards once", async () => {
     const { d, demander, account, w, keyA, keyB } = await setup();

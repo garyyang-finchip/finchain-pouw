@@ -3377,3 +3377,24 @@ evidence already published stays as it is, each record byte for byte with its ha
 | The signer | the reference compiled with ETHFALCON defined reproduces the repository's `ethfalcon512-KAT.rsp` byte for byte; `pqsign` accepts its four ETHFALCON vectors and refuses the four NIST ones |
 | The disclosure | a withheld supply file holds no name, host or model; the named one stays in `private/`; a public one is what earlier releases wrote |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261206T191246Z.json`) |
+
+### 41.5 The run on Finchain Sepolia (release 0.4.1)
+
+With phase 1 adopted (A93), release 0.4.1 adds `scripts/pq3-run.js`, the operation of PQ-3 on the
+R2b deployment (`docs/pq3.md` 7, 8): four steps - `plan`, `keys`, `deploy`, `run` - on E05, the
+steward sending three transactions (the relayer's funding, the account's admission and its
+operator's declaration), the demander of round I1 three tenders, and a relayer made for the run
+everything else. The run takes three epochs one after another and stops, or waits with `--wait`,
+where the next one is due; every transaction is journaled when the endpoint takes it and is never
+sent twice. Its record holds the checks of 41.1 and the cost table with the L1 data fee of each
+receipt.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P131 | PQ-3 runs on the R2b deployment with keys of its own beside the round's: the steward funds, admits and declares and does nothing else; the demander pays and confirms; a relayer made for the run deploys and relays and authorizes nothing; the old credentials' authorizations are refused by `eth_call` at a block the record names, not by transactions sent to fail; the three phases fall in three epochs one after another, each begun with at least 20 minutes left | `scripts/pq3-run.js`, `docs/pq3.md` 7, 8 |
+
+| Check | Result |
+| --- | --- |
+| The run, end to end | twice on a development node, from an empty state to the record, every condition holding; the second time with an eligible bounty, so that the entitlement read before the first change was not zero; a further `run` after the record sent nothing |
+| The tests | 228 pass |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261207T040541Z.json`) |

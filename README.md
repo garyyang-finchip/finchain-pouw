@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.0 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.1 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -37,8 +37,8 @@ job, epochs 2 and 3 sealed and audited at a finalized block, each `ok` (`evidenc
 `docs/decisions.md` 40); adopted by the owner on 2026-12-07 on his advisor's recommendation,
 closing phase 1, with item PQ-2, the key inventory (A93). Release 0.4.0 builds item PQ-3 of the
 post-quantum round - a work account that moves from ECDSA to ETHFALCON-512 and rotates its key
-under one address - and runs it on the in-process network (`docs/pq3.md`); its run on Finchain
-Sepolia is next.**
+under one address - and runs it on the in-process network (`docs/pq3.md`); release 0.4.1 adds its
+run on Finchain Sepolia (`docs/pq3.md` 7, 8).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -210,6 +210,12 @@ and under key B, the old credentials refused, the receipts and the rewards once,
 step. A provider configuration can withhold the provider, the model and the endpoint from every
 record meant for publication, which then carries a salted commitment (P130,
 `docs/inference-operation.md` 12). 227 tests. Nothing is sent on a public chain.
+
+Release 0.4.1 (2026-12-07) adds `scripts/pq3-run.js`, PQ-3's operation on the R2b deployment on
+Finchain Sepolia: the steward funds a relayer made for the run and admits the account, the demander
+of round I1 pays three tenders, and the account works under ECDSA, key A and key B in three epochs
+one after another; the record holds the checks and the costs with each receipt's L1 data fee
+(`docs/pq3.md` 7, 8, P131). 228 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -504,6 +510,11 @@ scripts/               the tooling of a deployment and a round
   inference-round.js     a round of the g1.inference profile in one process: tenders, model
                          answers and commitments, then reveals, decisions and confirmations, each
                          when the verifier's deadline read from the chain has passed (nohup-safe)
+  build-ethfalcon.js     build/pq from the vendored ETHFALCON verifiers; --check compares it with
+                         what is committed
+  pq3-run.js             PQ-3 on a v2 deployment: the run's keys, the verifier, the account and its
+                         admission, then three epochs of work under ECDSA, key A and key B, and the
+                         record with the checks and the costs (resumable, nohup-safe)
   pouw-live.js           where a PoUW deployment stands, from the chain now: the current epoch,
                          the profiles in force, every epoch's receipts, GMU and seal, the last round
   chain-watch.js         blocks as they are made on one or more chains, with the safe and
