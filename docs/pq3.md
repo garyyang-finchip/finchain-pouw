@@ -7,7 +7,8 @@ over and are claimed once, and the verification gas and the L1 data cost are mea
 0.4.0 builds it and runs it on the in-process network; release 0.4.1 adds the run on Finchain
 Sepolia (85422), which the order of the round put after phase 1 and which is free since the owner
 adopted phase 1 on 2026-12-07 (`docs/decisions.md` A93). Both keep the advisor's rulings of that
-day (41.1).
+day (41.1). **PQ-3 is closed: the owner adopted its technical closure on 2026-12-11, with P132 and
+option A for the mainnet (`docs/decisions.md` A95).**
 
 ## 1. The scheme
 
@@ -265,5 +266,6 @@ a test network whose figures are test points; ETHFALCON is experimental and unau
 Whether a scheme is enabled on the Finchain mainnet follows these results and is for the review
 (`docs/decisions.md` 41.6). The advisor's review of 2026-12-08 found PQ-3 technically accepted,
 recommended its closure and recommended that the mainnet enable no scheme in this round, with
-ML-DSA-44 compared next on 85422 by the same flow; the owner's adoption of these is pending
-(`docs/decisions.md` 42.1).
+ML-DSA-44 compared next on 85422 by the same flow (`docs/decisions.md` 42.1). The owner adopted
+PQ-3's closure and option A on 2026-12-11 (A95): no scheme is enabled on the mainnet and no date set
+until the ML-DSA comparison and a security review.

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:infra/2/reveal",
+  "title": "The reveal of an order's reference, version 2",
+  "description": "The purchaser's reference answers of one order and their salts, signed by the purchaser's key after the order's commitBy; each opens the commitment the order published. See docs/infrastructure-services.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "orderId",
+    "orderHash",
+    "revealedAt",
+    "values",
+    "signature"
+  ],
+  "properties": {
+    "schema": {
+      "const": "finchain-pouw.infra.reveal/2"
+    },
+    "orderId": {
+      "type": "string"
+    },
+    "orderHash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "revealedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "salt"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "salt": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{130}$"
+    }
+  }
+}

@@ -1,11 +1,15 @@
-# Finchain PoUW Tokenomics, version 0.1, revision 1
+# Finchain PoUW Tokenomics, version 0.1, revision 2
 
-Status: **draft, revision 1 of release 0.4.6 (ECO-4), for the advisor's review.** Revision 1
-takes in the node-economics round of 2026-12-10 - what PoUW rewards in four classes of value, the
-six principles, the twelve roles of `role-payment-matrix.md`, the three ledgers, public
-procurement with the infrastructure profile of `infrastructure-services.md`, the chain's own
-revenue as ECO-2 measured it and five more stress scenarios; section 14 lists every change and
-section 15 every parameter left open (`decisions.md` 43). Its frame is the owner's: on
+Status: **draft, revision 2 of release 0.4.7 (ECO-4), for the advisor's review.** Revision 1
+(release 0.4.6) took in the node-economics round of 2026-12-10 - what PoUW rewards in four
+classes of value, the six principles, the twelve roles of `role-payment-matrix.md`, the three
+ledgers, public procurement with the infrastructure profile of `infrastructure-services.md`, the
+chain's own revenue as ECO-2 measured it and five more stress scenarios (`decisions.md` 43).
+Revision 2 takes in the advisor's review of 2026-12-11, which passed its direction in principle
+(`decisions.md` 44): public procurement in three views (4.2), the route of three stages and five
+segments against the contributions, the procurement and the costs (4.3), and what version 0.2
+must still simulate (10). Section 14 lists every change and section 15 every parameter left open.
+Its frame is the owner's: on
 2026-12-08 he adopted his advisor's three anchors for this version (`decisions.md` A94, C) -
 structure before numbers, the order of FCT's functions, and packages, financing and protocol
 rewards kept apart. What the frame leaves open is this repository's proposal, P133 to P141, each in
@@ -42,8 +46,9 @@ receipts are contribution records already, and no redeemable reward exists yet.
 
 ### 0.2 Six principles
 
-The advisor's six principles of 2026-12-10 (`decisions.md` 43.1), which this revision follows;
-recorded as his recommendation, the owner's adoption pending:
+The advisor's six principles of 2026-12-10 (`decisions.md` 43.1), adopted by the owner with the
+four classes of value of 0.1 on 2026-12-11 as design principles - not an approval of any FCT
+issuance (A95):
 
 | | Principle |
 | --- | --- |
@@ -245,7 +250,8 @@ be confused (A94, C):
 | Customer payment | money from a customer the entity does not control, for an accepted delivery |
 | Internal transfer | a payment between two addresses of one operator: listed and offset, neither revenue nor cost |
 | Actual production cost | what the inference and execution cost, failures and retries included, with the nature of each figure (estimate, declared, billed, on chain) |
-| Project subsidy | public procurement, start-up incentive or the project's own funding: never revenue, its dependence reported |
+| Public procurement | a payment from a named, funded protocol budget for an accepted service: the provider's service revenue, the treasury's expense, and no external demand in the network's consolidated view (4.2) |
+| Project subsidy | the start-up incentive or the project's own funding of an operation: never revenue, its dependence reported |
 
 Related-party demand is reported on its own line and never as evidence of external demand.
 ERC-8454's unit boundaries are the tool for an entity's boundary and attribution; ERC-8506's
@@ -276,6 +282,42 @@ hold between them (P153):
 | A higher cost earns no higher reward: an operator that delivers the same service at a greater cost bears the difference | rewards that rise with a cost the operator reports |
 | A purchase between related parties is listed apart from independent demand and is never a basis for more incentive | the loop of section 9 |
 | A contribution's metering, a service's market price, an incentive allocation and an asset's exchange price are recorded apart | one figure standing for four relations (section 2) |
+
+### 4.2 Public procurement, in three views
+
+A payment under public procurement is one flow that three readers see differently, and each view
+is reported on its own (P161, amending the reading of P153):
+
+| View | What the payment is | Reported as |
+| --- | --- | --- |
+| The provider, an operator independent of the purchaser that delivered an accepted service | service revenue, earned by contract against acceptance | revenue from public procurement, on its own line beside customer revenue, with the share of the provider's revenue it makes - its dependence on procurement |
+| The treasury | an expense of a named, funded budget | procurement expense per budget and per capability bought, against what was accepted |
+| The network, consolidated | a transfer of the project's own funds to a provider | neither external customer demand nor income the network earned: eliminated from external revenue and listed as project-funded activity |
+
+No view stands in for another. Summing what providers earned from procurement does not show what
+the ecosystem earns from its customers, and the treasury's expense does not mean the provider
+earned nothing. A payment to a provider under the purchaser's own operator is an internal transfer
+in every view, and such a provider is not eligible under an order that excludes it
+(`infrastructure-services.md` 3). The economic records already keep project procurement apart from
+customer revenue, the Holder's capital and start-up subsidies, never netted
+(`specs/economics/1/consolidation.md`).
+
+### 4.3 The route: three stages and five segments
+
+The economic route of A41 - Stage 1 in three segments, then Expansion and Maturity - against the
+contributions that carry each segment, who procures the supply, where the costs come from and
+which income lines are at work (P162). The forms coexist: an earlier form stays usable when a
+later one appears, one deployment can hold several at once, and no segment has a date, an adoption
+share, a revenue threshold or a mandatory move to hardware. A segment describes how funding,
+procurement and supply work; it is not a gate and not reached by finishing an engineering round.
+
+| Segment | Contributions that carry it | Who procures the supply | Where the costs come from | Income lines at work | What the records must show |
+| --- | --- | --- | --- | --- | --- |
+| 1A, Stage 1 early: Startup - people buy model service | AI intelligence production on external models; its verification and recount; infrastructure from the project's own nodes | a person - the operator or a Holder - buys model service with fiat and renews it by hand | the person's model bills, hosts and power; the chain's L1 cost on the owner's capital (3.4) | test points, which redeem nothing; customer payments few and often related; public procurement only for a necessary capability | each cost with its nature (billed, declared); related demand on its own line; the receipts as contribution records |
+| 1B, Stage 1 middle: Development - agents procure | production and its verification, now with the agent's own procurement; routing begins | the agent, within a budget a Holder delegates to its wallet or a funded payment account | the agent's purchases, recorded as it makes them; gas; the Holder's funding is capital, never revenue | customer payments for accepted deliveries; public procurement; the start-up incentive once it exists | the purchase records; the Holder's funding apart; who authorizes and renews purchases (payment autonomy) |
+| 1C, Stage 1 late: Pre-expansion - own GPUs begin | AI compute and resource supply appears as its own class beside production; verification of supply | as 1B; a small group of suppliers sells capacity of its own GPUs and models, most supply still external | for the GPU suppliers, hardware with its depreciation, power and upkeep; for the rest, external model service | buyers of capacity pay per usage or for committed capacity; the incentive under the supply profile | the supply records: what was promised and how it is metered, committed against delivered capacity, hardware cost with its depreciation |
+| Stage 2: Expansion | all four classes at scale; verification and evaluation grow with the work's complexity; infrastructure bought as a public capability where commercial revenue is short | mixed: agents, work routers and suppliers, own GPUs scaling beside external services under one standard | mixed; the cost of verification against the margin becomes a line to watch | customer revenue the main line; public procurement for public capabilities; the growth line set from independent revenue | independent against related demand; verification cost; each operator's result with and without subsidy |
+| Stage 3: Maturity | more complex intelligence production, application value and its evaluation; infrastructure largely commercial | cells, procuring, routing, budgeting, renewing and reconciling within explicit authority | the cells' own operating economy | customer revenue dominant; the start-up line ended and the incentive a bounded supplement; procurement only for public goods | each cell's operating surplus; its authority and limits; how a replica's costs and revenue are kept apart |
 
 ## 5. The incentive budget
 
@@ -433,7 +475,10 @@ deliveries, a service profit of 150 - 60 - 40 = 50, and receives 5,000 FCT, wort
 
 Every scenario reports, for the operators and for the treasury, the operating profit, the cash
 burned, the funding gap, the dependence on subsidy and whether the budget is sustainable, and none
-presumes that most operators profit.
+presumes that most operators profit. This section is scenarios with example numbers, one at a
+time. The full numerical simulation - cash flow per operator and for the treasury period by
+period, the funding gap and the budget's sustainability with the scenarios combined, on the
+numbers of section 12 - is version 0.2's work, and not done here.
 
 ## 11. Parameters and who sets them
 
@@ -474,8 +519,10 @@ issued, and the ML-DSA comparison where section 1.7 depends on a scheme's cost.
 | P153 | 4.1: the three ledgers and the five rules between them |
 | P154 | 6.1: every class of value is eligible for the incentive under its profile, none merely by existing |
 | P155 | 10: the stress tests of version 0.2 include the five scenarios added in revision 1, and report profit, cash, funding gap, subsidy dependence and budget sustainability |
+| P161 | 4.2: a public procurement payment is the provider's service revenue, the treasury's expense and no external demand in the network's consolidated view, each reported on its own |
+| P162 | 4.3: the route of three stages and five segments against the contributions, the procurement, the costs and the income lines |
 
-## 14. What revision 1 changed
+## 14. What revisions 1 and 2 changed
 
 | Where | Change | From |
 | --- | --- | --- |
@@ -491,6 +538,13 @@ issued, and the ML-DSA comparison where section 1.7 depends on a scheme's cost.
 | 6.3 | bonds for duty-bearing roles only; no universal staking | the advisor's recommendation of 2026-12-10 |
 | 10 | five scenarios added and what every scenario reports | the advisor's list of ten |
 | 13 | P152 to P155 | this revision |
+| Status | revision 2 | the advisor's review of 2026-12-11 |
+| 0.2 | G1 to G6, with the four classes of 0.1, adopted by the owner as design principles | A95 |
+| 4 | public procurement on a line of its own; project subsidy narrowed to the start-up incentive and the project's own funding | the advisor's review of 2026-12-11 |
+| 4.2 (new) | public procurement in three views | the same; P161 |
+| 4.3 (new) | the route of three stages and five segments against contributions, procurement, costs and income lines | the same; P162 |
+| 10 | the full numerical simulation named as version 0.2's work | the same |
+| 13 | P161, P162 | revision 2 |
 
 ## 15. Parameters and questions left open
 
@@ -499,7 +553,7 @@ issued, and the ML-DSA comparison where section 1.7 depends on a scheme's cost.
 | The total cap of the incentive, the budget per period and per class, the decreasing schedule, the growth line's coefficient | the owner, on the executor's proposal in version 0.2 | the data of section 12 |
 | The caps per address, operator, demander and pair under FCT | the owner as steward | the same, and the concentration seen in the twenty-node test |
 | The protocol fee | the owner | real customer revenue; zero in pilots |
-| The first infrastructure order: which service, which budget, which window | the owner | a public capability worth buying (`infrastructure-services.md` 6) |
+| The first infrastructure order: which service, which budget, which window | the owner | a public capability worth buying, and the advisor's acceptance of the profile's version 2 (`infrastructure-services.md` 6) |
 | The bonded roles and their terms | the owner | a duty whose breach can be proven, and the dispute procedure that judges it |
 | Weight in governance | the owner | version 0.2 (6.2) |
 | Finchain's fee parameters and batch cadence | the owner | kept as they are; real demand data first (3.4) |

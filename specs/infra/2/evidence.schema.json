@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:infra/2/evidence",
+  "title": "Infrastructure service evidence, version 2",
+  "description": "What one provider brings under one order: the attestations the order's probers signed about it, its commitments with the purchaser's receipts and their openings, and the authorizations of any takeover. The provider declares nothing about itself but its address; its operator, instance and failure domain are the order's admissions. See docs/infrastructure-services.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "orderId",
+    "orderHash",
+    "provider"
+  ],
+  "properties": {
+    "schema": {
+      "const": "finchain-pouw.infra.evidence/2"
+    },
+    "orderId": {
+      "type": "string"
+    },
+    "orderHash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "provider": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{40}$"
+    },
+    "attestations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prober",
+          "observations",
+          "signature"
+        ],
+        "properties": {
+          "prober": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.:_-]{0,63}$"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "at"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "probe",
+                    "checkpoint",
+                    "drill",
+                    "takeover"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "answerHash": {
+                  "type": "string",
+                  "pattern": "^0x[0-9a-f]{64}$"
+                },
+                "latencyMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lagBlocks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "recoverySeconds": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{130}$"
+          }
+        }
+      }
+    },
+    "submissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "commitment",
+          "signature",
+          "receipt",
+          "opening"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commitment": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{130}$"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receivedAt",
+              "signature"
+            ],
+            "properties": {
+              "receivedAt": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+              },
+              "signature": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{130}$"
+              }
+            }
+          },
+          "opening": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "salt"
+            ],
+            "properties": {
+              "computedRoot": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              },
+              "verdict": {
+                "enum": [
+                  "agree",
+                  "disagree"
+                ]
+              },
+              "figuresSha256": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              },
+              "salt": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "authorizations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "authorizer",
+          "target",
+          "action",
+          "notBefore",
+          "notAfter",
+          "signature"
+        ],
+        "properties": {
+          "authorizer": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.:_-]{0,63}$"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "notBefore": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "notAfter": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{130}$"
+          }
+        }
+      }
+    }
+  }
+}

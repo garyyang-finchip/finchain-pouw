@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:infra/2/service-order",
+  "title": "Infrastructure service order, version 2",
+  "description": "One purchase of an infrastructure service for a window: what is bought, by whom, with what budget, which providers are admitted and how their units are counted, whose signatures make an observation or a receipt count, the acceptance terms, and the purchaser's reference - public where it is chain data, a commitment where it is an answer a provider must work out. See docs/infrastructure-services.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "orderId",
+    "service",
+    "chainId",
+    "purchaser",
+    "window",
+    "budget",
+    "caps",
+    "eligibility",
+    "metering",
+    "admissions",
+    "probers",
+    "terms",
+    "reference"
+  ],
+  "$defs": {
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "address"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.:_-]{0,63}$"
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{40}$"
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "finchain-pouw.infra.service-order/2"
+    },
+    "orderId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,63}$"
+    },
+    "service": {
+      "enum": [
+        "rpc",
+        "state-verification",
+        "standby",
+        "audit"
+      ]
+    },
+    "chainId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "purchaser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "operator",
+        "signer"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "customer",
+            "public-procurement"
+          ]
+        },
+        "operator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "budgetRef": {
+          "type": "string"
+        },
+        "signer": {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{40}$",
+          "description": "the purchaser's key: it signs the receipt of each commitment and the reveal of the reference"
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "commitBy": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "the last moment a commitment's receipt may bear; the reference is revealed after it"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perOperatorShare"
+      ],
+      "properties": {
+        "perOperatorShare": {
+          "type": "string",
+          "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+        }
+      }
+    },
+    "eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oneProviderPerFailureDomain",
+        "excludePurchaserOperator"
+      ],
+      "properties": {
+        "oneProviderPerFailureDomain": {
+          "type": "boolean"
+        },
+        "excludePurchaserOperator": {
+          "type": "boolean"
+        }
+      }
+    },
+    "metering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unitBasis",
+        "maxInstancesPerOperator"
+      ],
+      "description": "what one unit is counted on: an operator, or an admitted service instance whose failure domain the purchaser verified; never an address",
+      "properties": {
+        "unitBasis": {
+          "enum": [
+            "operator",
+            "instance"
+          ]
+        },
+        "maxInstancesPerOperator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "admissions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "the providers the purchaser admitted before the window, each address with its operator, its service instance and the instance's failure domain as the purchaser recorded them; a provider's evidence declares none of these",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "address",
+          "operator",
+          "instance",
+          "failureDomain",
+          "domainVerified"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "operator": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "instance": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.:_-]{0,63}$"
+          },
+          "failureDomain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domainVerified": {
+            "type": "boolean"
+          },
+          "domainBasis": {
+            "type": "string",
+            "minLength": 1,
+            "description": "how the purchaser verified the failure domain"
+          }
+        },
+        "if": {
+          "properties": {
+            "domainVerified": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "domainBasis"
+          ]
+        }
+      }
+    },
+    "probers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/signer"
+      },
+      "description": "the purchaser's probers, each with the key that signs its attestation; every one of them attests for every provider of a probed service"
+    },
+    "terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minAvailability": {
+          "type": "string",
+          "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+        },
+        "minCorrectness": {
+          "type": "string",
+          "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+        },
+        "minCheckableSamples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minSampleCoverage": {
+          "type": "string",
+          "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+        },
+        "maxP95LatencyMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "maxLagBlocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minCheckpointShare": {
+          "type": "string",
+          "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+        },
+        "drillsRequired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRecoverySeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the service a standby would take over"
+        },
+        "authorizers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/signer"
+          },
+          "minItems": 1,
+          "description": "the keys whose signed authorization alone makes a takeover authorized"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blockHashes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "description": "height -> block hash, for RPC correctness samples: public chain data"
+        },
+        "claims": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "description": "block -> the state root claimed, which the verifiers are asked to check; some may be wrong on purpose"
+        },
+        "commitments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "description": "key -> the commitment to the purchaser's reference answer (a block's true root, an audit's figures), revealed after commitBy"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "service": {
+            "const": "rpc"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "terms": {
+            "required": [
+              "minAvailability",
+              "minCorrectness",
+              "minCheckableSamples",
+              "minSampleCoverage",
+              "maxP95LatencyMs"
+            ]
+          },
+          "reference": {
+            "required": [
+              "blockHashes"
+            ]
+          },
+          "probers": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "service": {
+            "const": "state-verification"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "terms": {
+            "required": [
+              "blocks"
+            ]
+          },
+          "reference": {
+            "required": [
+              "claims",
+              "commitments"
+            ]
+          },
+          "window": {
+            "required": [
+              "commitBy"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "service": {
+            "const": "standby"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "terms": {
+            "required": [
+              "maxLagBlocks",
+              "minCheckpointShare",
+              "drillsRequired",
+              "maxRecoverySeconds",
+              "target",
+              "authorizers"
+            ]
+          },
+          "probers": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "service": {
+            "const": "audit"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "terms": {
+            "required": [
+              "subject"
+            ]
+          },
+          "reference": {
+            "required": [
+              "commitments"
+            ]
+          },
+          "window": {
+            "required": [
+              "commitBy"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

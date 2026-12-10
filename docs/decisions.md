@@ -272,6 +272,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A92 | The owner's adoption on 2026-12-05 (UTC+8) of three recommendations of his advisor, which opens the post-quantum round (39): (1) before the Tokenomics is final, its design constraints say who keeps which entitlements after a change of key - a holder can migrate, earned entitlements and work records carry over and are paid once, an old authorization can be retired, and a migration happens while the old credential is still trusted or against a recovery credential registered beforehand; (2) the high-privilege keys of both chains are inventoried, with their rotation and revocation, before ordinary worker wallets; (3) one small, complete migration is rehearsed on Finchain Sepolia 85422, beside the work on 8454. No signature scheme and no mainnet date is chosen: both follow the rehearsal's results | owner, 2026-12-05 |
 | A93 | The owner's adoption on 2026-12-07 (UTC+8) of his advisor's two recommendations of the same day (41.1), in his words "formally adopted, closing P1 (phase 1 on the mainnet) and PQ-2 (the key inventory)": phase 1 of PoUW on the Finchain mainnet is accepted as its records show it, with the shift to epochs 2 and 3 and the smaller fundings (40.2), and PQ-2 is accepted as finchain's `docs/key-inventory.md` and its read-back of 2026-12-05 record it. Both items are closed. PQ-3's run on Finchain Sepolia, which the order of 39.5 put after phase 1, is free to follow | owner, 2026-12-07 |
 | A94 | The owner's adoption on 2026-12-08 (UTC+8) of his advisor's answers A to D of the same day (42.1), in his words "basically right; only A: Claire, explicitly": (A) the worker of round R3 is Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she makes and keeps there; as an employee she is recorded as internal operational verification, and the evidence of a participant from outside the project is kept for a later round; the hosted runner's recomputation counts as the second (C8), and the worker's own audit is evidence beside it; (B) the first acceptance of M6 is Node-C as one AI node completing one checkable piece of work: its chain node QUALIFIED, caught up after a restart and agreeing with another node on a finalized block's hash and state root; a FOGA test cell on it, its account, agentId and health checkable, its model and provider kept private; one PoUW work by an authorized path that ties the cell's identity, the actual worker and the receipt together - first, if need be, as the node operator's own work wallet, recorded as such; (C) the Tokenomics version 0.1 written now on three anchors: structure before numbers, with example figures only in stress tests; FCT first a capped start-up incentive and the boundaries of parameter and budget governance, bonds second, payment optional, gas staying ETH, each work type accounted apart, PQ-1 as its first chapter covering the same address and a new address; packages, financing and protocol rewards apart, no FCT with an early seat, no conversion promised for test points; (D) in parallel: PQ-1 and the Tokenomics version 0.1 the executor's next delivery, round R3's package prepared now and bound when the worker confirms, M6 carried by Node-C's operator, the ML-DSA comparison the next cryptographic test on 85422; none a condition of another | owner, 2026-12-08 |
+| A95 | The owner's adoption on 2026-12-11 (UTC+8) of the four items his advisor recommended on 2026-12-10 (43.6), in his words "follow the advisor's opinion: carry it out and adopt": (1) the principles G1 to G6 and the four classes of value of the correction of 2026-12-10, as design principles and not an approval of any FCT issuance (43.1); (2) ECO-1's framework of roles and contributions, `role-payment-matrix.md`, its incentive parameters left to ECO-4 (43.2); (3) PQ-3's technical closure on Finchain Sepolia with P132 (42.1, items 1a to 1d): PQ-3 is closed; (4) option A for the mainnet 8454: no signature scheme enabled and no date set until the ML-DSA comparison and a security review (42.1, item 2a). None changes a mainnet contract, a chain key or a Tokenomics parameter. The same words direct the executor to carry out the advisor's review of release 0.4.6 (44.1), which release 0.4.7 does | owner, 2026-12-11 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -3433,8 +3434,8 @@ For the review:
 
 | Item | Status |
 | --- | --- |
-| PQ-3 on Finchain Sepolia: every condition of 41.1 holds on the records of `evidence/pq3/` | advisor review pending; owner adoption pending (A66) |
-| Whether a scheme is enabled on the Finchain mainnet, which 41.1 makes follow the results | open. What the results give it: a submission under ETHFALCON-512 takes about 7.4 times the gas of one under ECDSA, its verification about 1,350,000 gas; the L1 data fee is under 0.1 percent of a call's fee on this chain; the verification fits the direct path only, the delegated path giving a signature 200,000 gas; the source is experimental and unaudited upstream; ML-DSA is the next round's (41.1) |
+| PQ-3 on Finchain Sepolia: every condition of 41.1 holds on the records of `evidence/pq3/` | reviewed by the advisor on 2026-12-08 (42.1); adopted by the owner on 2026-12-11, PQ-3 closed (A95) |
+| Whether a scheme is enabled on the Finchain mainnet, which 41.1 makes follow the results | open. What the results give it: a submission under ETHFALCON-512 takes about 7.4 times the gas of one under ECDSA, its verification about 1,350,000 gas; the L1 data fee is under 0.1 percent of a call's fee on this chain; the verification fits the direct path only, the delegated path giving a signature 200,000 gas; the source is experimental and unaudited upstream; ML-DSA is the next round's (41.1). Option A adopted by the owner on 2026-12-11 (A95): no scheme enabled on the mainnet and no date set until the ML-DSA comparison and a security review |
 
 ### 41.7 What was checked before delivery
 
@@ -3460,11 +3461,11 @@ the budget of round R2b does not reach zero at epoch 81, since the deployment ke
 
 | Item | The advisor's finding | Status |
 | --- | --- | --- |
-| 1a, the epochs 98, 102 and 103 | accepted as recorded, no rerun: each of the six conditions is verified in its phase; the interruption fell after phase 1 and before the first change; after it the old entitlement was read, then the key changed, then the new key worked; each of the 25 transactions sent once | advisor recommendation recorded; owner adoption pending |
-| 1b, the words "one after another" | the record and its hashes kept with the explanation of `evidence/pq3/README.md` 5; later records say that each phase's epoch is strictly later than the one before | advisor recommendation recorded; owner adoption pending |
-| 1c, P132 | both points adopted: a phase begins with at least 20 minutes of its epoch left; a long task on E05 across epochs starts under `setsid`, and the script and its Node.js children handle the hangup; the exit of the old process stays recorded as a likely cause | advisor recommendation recorded; owner adoption pending |
-| 1d, PQ-3 | technical acceptance passed; closure recommended under A66. One operator's worker contract account moved ECDSA to ETHFALCON A to ETHFALCON B on the direct path; receipts 13 to 15 stayed with one address; three bounties paid once each; a second confirmation returned receipt 14; the refusals verified by `eth_call` at named blocks. Test points showed that an entitlement carries over, the tender that a payment is made once. The scheme's audit, the delegated path, FOGA's cell succession and the mainnet stay apart | advisor recommendation recorded; owner adoption pending |
-| 2a, the mainnet 8454 | option A: no scheme enabled and no date set in this round; the account and the verifier stay on 85422; the L1 data fee's share holds for the test network's rates of the run only | advisor recommendation recorded; owner adoption pending |
+| 1a, the epochs 98, 102 and 103 | accepted as recorded, no rerun: each of the six conditions is verified in its phase; the interruption fell after phase 1 and before the first change; after it the old entitlement was read, then the key changed, then the new key worked; each of the 25 transactions sent once | adopted by the owner on 2026-12-11 (A95) |
+| 1b, the words "one after another" | the record and its hashes kept with the explanation of `evidence/pq3/README.md` 5; later records say that each phase's epoch is strictly later than the one before | adopted by the owner on 2026-12-11 (A95) |
+| 1c, P132 | both points adopted: a phase begins with at least 20 minutes of its epoch left; a long task on E05 across epochs starts under `setsid`, and the script and its Node.js children handle the hangup; the exit of the old process stays recorded as a likely cause | adopted by the owner on 2026-12-11 (A95) |
+| 1d, PQ-3 | technical acceptance passed; closure recommended under A66. One operator's worker contract account moved ECDSA to ETHFALCON A to ETHFALCON B on the direct path; receipts 13 to 15 stayed with one address; three bounties paid once each; a second confirmation returned receipt 14; the refusals verified by `eth_call` at named blocks. Test points showed that an entitlement carries over, the tender that a payment is made once. The scheme's audit, the delegated path, FOGA's cell succession and the mainnet stay apart | adopted by the owner on 2026-12-11 (A95) |
+| 2a, the mainnet 8454 | option A: no scheme enabled and no date set in this round; the account and the verifier stay on 85422; the L1 data fee's share holds for the test network's rates of the run only | adopted by the owner on 2026-12-11 (A95) |
 | 2b, the direct path | kept as one supported path; compatibility with delegation is a later design, by a new ledger or an activated precompile if a third party acting for a worker is ever needed, the deployed v2 kept | advisor recommendation recorded; owner adoption pending |
 | 2c, ML-DSA | on 85422 by the same flow and the same six conditions: ML-DSA-44 of FIPS 204, one fixed implementation, the standard test vectors, the same worker role, tender shape, two changes and ECDSA baseline; the cost table with the signature bytes, the calldata, the verification gas, the transaction gas and the L1 data fee; the carry-over asserted as before > 0 and after = before | advisor recommendation recorded; owner adoption pending; scheduled by A94 (D) |
 | 2d, the bar for 8454 | first the comparison of both schemes on the same terms; before workers on 8454 may use one, an independent audit of the verifier and of the account's authorization and key change, its important findings fixed and tested again; cost and capacity measured under the mainnet's transaction and block limits; how a holder migrates on a lost key, a flaw or a retired algorithm written down. A precompile only where a promised cost or delegation depends on it; FOGA's succession only where FOGA cells are claimed to be supported | advisor recommendation recorded; owner adoption pending |
@@ -3545,10 +3546,10 @@ and ECO-2 at once, and this release carries them as the executor's deliveries fo
 | --- | --- |
 | Finchain's verifier nodes take no part in any proof-of-stake consensus: no staking yield can be copied. On an OP Stack chain the base fee is not burned but collected by the Base Fee Vault, beside the Sequencer and L1 fee vaults and, where active, the Operator Fee Vault; host A bears the batcher's L1 cost and hosts B, C and D receive no fee automatically | advisor recommendation recorded; owner adoption pending |
 | No "chain revenue" enters the Tokenomics before the mainnet's fee vaults are audited read-only: addresses, balances, recipients, withdrawal rights, what was collected; with the batcher's, proposer's and challenger's actual L1 costs, and the distinctions collected/withdrawable, estimated/received, consumed/refundable, capital/revenue, test network/customer | advisor recommendation recorded; owner adoption pending; built as ECO-2 (43.3) |
-| Six principles: G1 capital, infrastructure and useful-work contributions apart; G2 no FCT for being online, synced or holding a wallet; G3 chain verification and AI-work verification are different work types; G4 one PoUW economy, no mandated production method, model identity private by default; G5 the protocol reward a budgeted allocation, not all income; G6 PoUW changes neither sequencing nor finality | advisor recommendation recorded; owner adoption pending |
-| A twelve-role economic matrix with the Operator as the unit of consolidation; infrastructure service procurement as a formal purchasable work class in four services, the verifier paid for the procedure, anti-fake rules, standby services studied, no sequencing right for a verifier by its own act | advisor recommendation recorded; owner adoption pending; drafted as ECO-1 (43.2) |
+| Six principles: G1 capital, infrastructure and useful-work contributions apart; G2 no FCT for being online, synced or holding a wallet; G3 chain verification and AI-work verification are different work types; G4 one PoUW economy, no mandated production method, model identity private by default; G5 the protocol reward a budgeted allocation, not all income; G6 PoUW changes neither sequencing nor finality | adopted by the owner on 2026-12-11 as design principles, not an approval of FCT issuance (A95) |
+| A twelve-role economic matrix with the Operator as the unit of consolidation; infrastructure service procurement as a formal purchasable work class in four services, the verifier paid for the procedure, anti-fake rules, standby services studied, no sequencing right for a verifier by its own act | drafted as ECO-1 (43.2); its framework adopted by the owner on 2026-12-11, the incentive parameters left to ECO-4 (A95) |
 | The three ledgers kept, with cross-ledger rules; Tokenomics v0.1 revised (6.1 to 6.6: real revenue first, a capped decreasing incentive, bonds not universal staking, FCT never mandatory gas, PQ-1 included, ten stress scenarios); a work router studied at the AI-work layer and nothing of PBS, MEV or block rights; economic records for R3, M6 and the twenty-node test; deliverables ECO-1 to ECO-4, ECO-1 and ECO-2 first | advisor recommendation recorded; owner adoption pending |
-| The correction of the same day, which the owner brought as important: PoUW rewards every protocol-conforming, verifiable useful contribution - compute, intelligence production, intelligence verification and evaluation, and qualifying infrastructure - by customer payment and/or a budgeted incentive, and is never a node-operations subsidy scheme alone; a node online earns nothing, but its qualified work takes part in PoUW before any redeemable reward exists; Ethereum lends its division of labour, not its reward rules | advisor recommendation recorded; owner adoption pending; the basis of ECO-1 |
+| The correction of the same day, which the owner brought as important: PoUW rewards every protocol-conforming, verifiable useful contribution - compute, intelligence production, intelligence verification and evaluation, and qualifying infrastructure - by customer payment and/or a budgeted incentive, and is never a node-operations subsidy scheme alone; a node online earns nothing, but its qualified work takes part in PoUW before any redeemable reward exists; Ethereum lends its division of labour, not its reward rules | the basis of ECO-1; its four classes of value adopted by the owner on 2026-12-11 with G1 to G6 (A95) |
 
 ### 43.2 ECO-1: the Role & Payment Matrix and the PoUW Contribution & Reward Matrix
 
@@ -3642,7 +3643,7 @@ classes of value, as design principles and not an approval of FCT issuance (43.1
 framework of roles and contributions, its incentive parameters left to ECO-4 (43.2); PQ-3's
 technical closure on the test network with P132 (42.1); and option A for the mainnet 8454, no
 scheme enabled until the ML-DSA comparison and a security review (42.1). They stay pending until
-the owner adopts them in his words.
+the owner adopts them in his words. The owner adopted all four on 2026-12-11 (A95).
 
 ### 43.7 ECO-3 and ECO-4
 
@@ -3678,4 +3679,101 @@ scenarios (10), the change table (14) and the parameters left open (15).
 | The tests | 243 pass |
 | ECO-3 | five scenarios off chain: each service's acceptance, a provider measuring itself, a node merely online, one operator's five addresses, a shared failure domain, a related party, an unadmitted provider, a rogue takeover, an echoed wrong claim, twenty more providers under the same budget |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261210T064311Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+## 44. The review of release 0.4.6; ECO-3 version 2, the Tokenomics revision 2 (release 0.4.7)
+
+### 44.1 The advisor's review of 2026-12-11
+
+The owner relayed it on 2026-12-11. The advisor opened the package of release 0.4.6 himself and
+read ECO-3's specification, schemas, acceptance code and tests against ECO-4 and 43.6 to 43.8. He
+built counterexamples under the published schemas and ran version 1's acceptance on them in
+isolation, off chain, nothing paid. His ruling: ECO-4's direction passes; ECO-3's four services
+pass as design, but the acceptance of P150 does not yet meet the standard of a real economic
+settlement. Release 0.4.6 may stand as an off-chain experimental prototype, clearly marked, and is
+never to be described as the anti-cheat acceptance a real payment needs. None of it touches the
+closed P1, PQ-2 or ECO-2 or the frozen ledger; all of it is to be fixed before the first real
+infrastructure order. Recorded as A66 has it.
+
+| Item | The advisor's finding | Status |
+| --- | --- | --- |
+| 1, the probers | version 1 counted an observation by its observer's name: evidence naming "prober-sg" with no signature of the purchaser had all of its 100 probes accepted. A probe result must come from a record the purchaser controls, or be signed by an authorized prober and bound to the order's hash, the provider and the time observed | corrected in version 2 (44.2, P156) |
+| 2, copied answers | an auditor could copy the order's reference figures and be accepted without recomputing: the reference is to be committed before and revealed after, the work fixed first, with a challenge that cannot be predicted where needed | corrected (P157) |
+| 3, metering and identity | with a budget of 1,000, one operator spread from one failure domain to two moved its share from 500 to 666.67: how many units an order counts per operator or per independent instance is to be stated, the failure domain verified, never a string trusted | corrected (P159) |
+| 4, the standby's authorization | "arbitrary-unverified-string" passed for an authorization: its source, scope, validity and action are to be verified; the actual takeover of Finchain's sequencer stays under M5's own control | corrected (P160) |
+| The samples | one checkable RPC answer of a hundred gave "correct 1/1", an accuracy of 100 percent: a minimum of valid samples, their coverage and the handling of failed samples are to be stated | corrected (P158) |
+| P149 | passed in principle: the right direction for a versioned off-chain specification | advisor's pass in principle recorded; the new rules await the owner's adoption |
+| P150 | to be accepted after correction: the arithmetic and the cap are sound, the evidence's source, its independence and its resistance to impersonation not yet proven | corrected in version 2; the advisor's acceptance of the correction pending |
+| P151 | passed in principle: a correct standby service has value; a real takeover still needs M5's authorization, and the check of the authorization had to be strengthened | advisor's pass in principle recorded; owner adoption pending; strengthened by P160 |
+| P152 | passed: ECO-2 quoted correctly, keeping that the revenue is not zero and that a cumulative cost is not the present daily cost | advisor's pass recorded; owner adoption pending |
+| P153 | passed in principle, with one correction: public procurement is not "never revenue" in general - for an independent provider a performed procurement payment is service revenue, for the treasury an expense, for the network as a whole no independent external demand; the three views reported apart | corrected (44.3, P161); owner adoption pending |
+| P154 | passed in principle: the core of AI PoUW, and not yet an approval of FCT issuance | advisor's pass in principle recorded; owner adoption pending |
+| P155 | passed as a design requirement: what exists are scenarios and example tables; the full simulation of cash flow, funding gap and budget sustainability is version 0.2's work | written in `tokenomics.md` 10; owner adoption pending |
+| ECO-4's route | a table of the three stages and five segments against each class of contribution, the procurement responsibility and the cost source - 1A people buying, 1B agents procuring, 1C own GPUs, then Expansion and Maturity | written (44.3, P162) |
+| The direction | AI compute supply, intelligence production and intelligence verification and evaluation stay PoUW's body; infrastructure procurement is one source of value among them; what needs strengthening is how to prove that a piece of work was done by an independent party, not whether useful work is rewarded | the frame of 44.2 and 44.3 |
+
+He also stated what stands: no real infrastructure order exists, no new FCT entitlement is issued,
+and 8454's chain needs no change; the correction comes before the first paid order, with the frozen
+contracts, the chains' management keys and the mainnet configuration unchanged.
+
+### 44.2 ECO-3, profile version 2
+
+`infrastructure-services.md` describes version 2; `specs/infra/2/` holds its order, evidence and
+reveal schemas; `client/lib/infra/records.js` the hashes, commitments and EIP-712 signatures that
+bind them; `client/lib/infra/acceptance.js` reads version 2 only. Version 1's schemas stay in
+`specs/infra/1/` as the record of what was reviewed; no order was ever placed under them.
+
+| Finding | Version 1 | Version 2 |
+| --- | --- | --- |
+| 1 | an observation counted when its observer's name was one of the order's probers | an observation counts only in an attestation the order's prober signed over the order's hash, the provider and the observations - each with its time and, for a probe, the height asked; every prober of the order must attest, once, or the probers' record of that provider is incomplete and nothing is accepted |
+| 2 | the order published the reference figures and roots | the order publishes commitments; a provider signs a commitment to its answer, the purchaser's key receives it with the moment, before commitBy and before the reveal; the purchaser reveals after commitBy; the answer counts when it opens the provider's own commitment and agrees with the reveal; claims planted wrong catch a verifier that echoes the claims |
+| The samples | correctness was the share of the sampled answers, however few | an acceptance needs the order's number of checkable samples and their share of the answered probes; a failed probe counts against availability, an answer the reference cannot check against nothing, a wrong answer against correctness |
+| 3 | the evidence declared its operator, admission and failure domain, and units were counted per declared operator and failure domain | the order's admissions name each address's operator, instance and failure domain, and whether and how the purchaser verified the domain; the evidence declares only its address; units are counted on operators, or on the instances whose domain the purchaser verified up to the order's number per operator |
+| 4 | a takeover was authorized by any non-empty string | a takeover is authorized only by a signature of an authorizer the order names, for this provider, the order's target and the action "takeover", the takeover's moment inside its validity; the switch-over of Finchain's sequencer stays with M5 |
+
+`test/infra.test.js` keeps the five scenarios of version 1 (L107 to L111), now under version 2,
+and adds the advisor's counterexamples to the fixed matrix as rows L112 to L116, each built as he
+built it.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P156 | An observation counts only in an attestation the order's prober signed for this order and this provider, and only when every prober of the order attested | `infrastructure-services.md` 2, 3; `client/lib/infra/acceptance.js`; L112 |
+| P157 | The order publishes commitments to its reference answers; an answer counts when committed, signed by the provider, received by the purchaser's key before commitBy and the reveal, opened after the reveal and agreeing with it; claims planted wrong | `infrastructure-services.md` 2, 3; L108, L113 |
+| P158 | An RPC acceptance needs the order's number and share of checkable samples; failed, uncheckable and wrong samples each counted their own way | `infrastructure-services.md` 3; L114 |
+| P159 | Operator, instance and failure domain from the order's admissions; units on operators or verified instances, never on addresses; a limit of instances per operator | `infrastructure-services.md` 2, 3; L110, L115 |
+| P160 | A takeover is authorized only by an authorizer's signature for this provider, target and action, inside its validity; the switch-over itself stays with M5 | `infrastructure-services.md` 1, 3; L109, L116 |
+
+### 44.3 The Tokenomics, revision 2
+
+`tokenomics.md` revision 2: public procurement reported in three views - the provider's service
+revenue, the treasury's expense, no external demand for the network as a whole - with the project
+subsidy narrowed to the start-up incentive and the project's own funding (4, 4.2); the route of
+three stages and five segments against the contributions that carry each segment, who procures,
+where the costs come from, the income lines at work and what the records must show (4.3); section
+10 states that it holds scenarios one at a time and that the full numerical simulation is version
+0.2's; G1 to G6 marked adopted (0.2, A95); the change table and the open parameters updated (14,
+15).
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P161 | A public procurement payment is the provider's service revenue, the treasury's expense and no external demand in the network's consolidated view, each reported on its own; it amends the reading of P153 | `tokenomics.md` 4, 4.2 |
+| P162 | The route of three stages and five segments against the contributions, the procurement, the costs and the income lines | `tokenomics.md` 4.3 |
+
+### 44.4 What the owner's adoption changes, and what stays pending
+
+A95 closes PQ-3 (`pq3.md`) and settles option A for the mainnet; G1 to G6 with the four classes of
+value, and ECO-1's framework, are adopted as design. Still pending in the owner's words, as A66 has
+it: items 2b to 2e of 42.1 - the direct path kept, the ML-DSA comparison's terms, the bar for
+8454 and FOGA's succession test; the first, second and fifth rows of 43.1; the advisor's ruling on
+ECO-2 and its parameters (43.6); and the rules of P149 and P151 to P155, which the advisor passed in
+principle (44.1). The ML-DSA comparison and FOGA's succession test are scheduled by A94 (D) all the
+same.
+
+### 44.5 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 248 pass |
+| ECO-3, version 2 | ten scenarios off chain, L107 to L116: the five of version 1 under version 2 and the advisor's four counterexamples and his statistical gap, each refused, the honest record beside each accepted |
+| The rehearsal | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T172117Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

@@ -12,7 +12,8 @@ ECDSA, key A and key B, each settled and confirmed; after each change the old cr
 authorizations were refused; every check holds at block 1124981. The phases did not fall in
 three consecutive epochs, because the first process ended while it waited (section 5). The
 advisor's review of 2026-12-08 found the run technically accepted, as recorded, and recommended
-PQ-3's closure; the owner's adoption is pending (`docs/decisions.md` 42.1, A66).**
+PQ-3's closure; the owner adopted it on 2026-12-11, closing PQ-3 (`docs/decisions.md` 42.1,
+A95).**
 
 The records were made on E05 in `out/finchain-sepolia-pq3/` by release 0.4.1 and left the host as
 one archive pasted from the terminal in two parts; put back together, its SHA-256 is
