@@ -3587,11 +3587,35 @@ quiet chain's fee revenue is small against a batcher spend of about 0.3 ETH to 2
 first run on 8454 is the owner's, on host B, and the ledger needs the hashes of the transfers the
 records name. ECO-3 and ECO-4 follow.
 
-### 43.4 What was checked before delivery
+### 43.4 ECO-2's first run on the mainnet, 2026-12-10
+
+The owner ran `make chain-revenue` on host B on 2026-12-10; the record is in the finchain
+repository (`manifests/evidence/chain-revenue-8454-20261210T060812Z.json`, its
+`docs/chain-revenue.md` section 7), pinned at L2 block 928345 and L1 block 26597808, 21.5 days
+after the L2's genesis, every figure read and nothing pending. The funding ledger lists ten
+transfers to the three roles, read from a public explorer and each verified on L1.
+
+| Figure | ETH |
+| --- | --- |
+| The chain's fee revenue, collected in its four vaults (sequencer 0.0000304, base 0.0000000076, L1 data 0.0000083, operator 0); none withdrawable, each vault paying the owner on L2 only at 10 ETH | 0.0000387 |
+| The batcher's L1 spend, 9,271 transactions | 0.350660 |
+| The proposer's L1 spend, 23 games, beside 0.88 held in bonds and credit | 0.013266 |
+| The challenger's L1 spend, 66 transactions | 0.007011 |
+| The chain's L1 operating spend | 0.370937 |
+
+What it settles for the Tokenomics: the chain's fee revenue is about 0.01 percent of its L1
+operating spend, and the L1 data fee its users paid covers 0.0024 percent of the batcher's cost.
+Chain base revenue, the first of the three income sources of the advisor's mapping, is zero for
+any budget; the chain runs on the owner's capital, and the revision of `tokenomics.md` (ECO-4)
+enters it as measured, with the cost line beside it. Whether the fee parameters, the batch
+cadence or the vaults' terms change is the owner's, and not this item's. A second run some days
+later measures the daily cost since the batch cadence of 2026-12-03.
+
+### 43.5 What was checked before delivery
 
 | Check | Result |
 | --- | --- |
 | The tests | 238 pass |
 | ECO-2's script | against a canned pair of endpoints: the vault arithmetic exact to the wei, the games and bonds summed by status, the ledger's transfers verified and a wrong one refused with the role's spend left pending, no ledger reported as pending; shellcheck at the repository's severity |
-| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261209T205316Z.json`) |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261209T205316Z.json` for release 0.4.4, `evidence/local-run-20261210T061640Z.json` for release 0.4.5) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

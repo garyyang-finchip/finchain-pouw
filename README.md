@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.4 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.5 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -47,7 +47,8 @@ of 2026-12-08 recommends its closure, and the owner's adoption is pending (`docs
 project (`docs/r3-operation.md`, A94). Release 0.4.4 records the node-economics round of
 2026-12-10 and delivers ECO-1, the roles, payments and PoUW contributions
 (`docs/role-payment-matrix.md`); ECO-2, the chain's revenue and cost reconciliation, is in the
-finchain repository (`docs/decisions.md` 43).**
+finchain repository and ran on the mainnet on 2026-12-10: fee revenue 0.0000387 ETH against an L1
+operating spend of 0.371 ETH in 21.5 days (`docs/decisions.md` 43).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -251,6 +252,11 @@ delivers ECO-1 (`docs/role-payment-matrix.md`, P143 to P148): what PoUW rewards 
 of value, the Role & Payment Matrix, the Contribution & Reward Matrix, the trace test and the
 economic records of R3, M6 and the twenty-node test. ECO-2 is delivered to the finchain
 repository. 238 tests.
+
+Release 0.4.5 (2026-12-10) records ECO-2's first run on the Finchain mainnet (`docs/decisions.md`
+43.4): in 21.5 days the chain's four fee vaults collected 0.0000387 ETH, none withdrawable, while
+the batcher, the proposer and the challenger spent 0.371 ETH on L1 - chain base revenue is zero
+for any budget, and the chain runs on the owner's capital. 238 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
