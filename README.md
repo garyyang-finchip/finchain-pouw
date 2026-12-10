@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.3 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.4 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -44,7 +44,10 @@ the costs with each receipt's L1 data fee (`evidence/pq3/`, `docs/pq3.md` 9); th
 of 2026-12-08 recommends its closure, and the owner's adoption is pending (`docs/decisions.md`
 42.1). Release 0.4.3 drafts the Tokenomics version 0.1 with PQ-1 as its first chapter
 (`docs/tokenomics.md`) and writes round R3's operation package for its worker, an employee of the
-project (`docs/r3-operation.md`, A94).**
+project (`docs/r3-operation.md`, A94). Release 0.4.4 records the node-economics round of
+2026-12-10 and delivers ECO-1, the roles, payments and PoUW contributions
+(`docs/role-payment-matrix.md`); ECO-2, the chain's revenue and cost reconciliation, is in the
+finchain repository (`docs/decisions.md` 43).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -238,6 +241,16 @@ units, roles, flows and work types kept apart, a budget fixed before it is split
 and governance's boundaries, packages and financing apart from protocol rewards, and stress tests
 with example numbers. It writes round R3's operation package for its worker (`docs/r3-operation.md`)
 with the steward's part as a script (`scripts/r3-steward.js`, P142). 238 tests.
+
+Release 0.4.4 (2026-12-10) records the node-economics round the owner brought on 2026-12-10 - the
+comparison with Ethereum under proof of stake, the advisor's six principles, the twelve-role
+matrix, infrastructure procurement, the fee-vault audit and the deliverables ECO-1 to ECO-4, with
+the correction that PoUW rewards every verifiable useful contribution and not infrastructure
+alone (`docs/decisions.md` 43, advisor recommendations pending the owner's adoption) - and
+delivers ECO-1 (`docs/role-payment-matrix.md`, P143 to P148): what PoUW rewards in four classes
+of value, the Role & Payment Matrix, the Contribution & Reward Matrix, the trace test and the
+economic records of R3, M6 and the twenty-node test. ECO-2 is delivered to the finchain
+repository. 238 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -682,12 +695,16 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/pq3.md` | PQ-3 of the post-quantum round: the scheme and its source, the work account, the path the work takes, the signer, the run on the in-process network, the costs measured, the run on Finchain Sepolia |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
+| `docs/r3-operation.md` | Round R3's operation package for its worker, an employee of the project: what the round shows and what it does not, the fixed versions, the parties and the values bound into the round file, the fourteen steps from the worker's key to the records, the worker's computer, the acceptance table, what goes wrong and what the round changes nothing of |
+| `docs/tokenomics.md` | Tokenomics version 0.1, a draft for review: PQ-1 as chapter 1 - entitlements across a change of credential or a succession, claimed once - then units, roles and flows, work types accounted apart, the incentive budget, FCT's functions and governance's boundaries, packages and financing apart from protocol rewards, losses, abuse, stress tests with example numbers, parameters and who sets them; to be revised as ECO-4 |
+| `docs/role-payment-matrix.md` | ECO-1: what PoUW rewards in four classes of value and two mechanisms with separate books; the Role & Payment Matrix of twelve roles with where each work fact is recorded, who pays on what basis, incentive eligibility and cost attribution; the PoUW Contribution & Reward Matrix by class; the trace test; the economic records of R3, M6 and the twenty-node test; what ECO-4 changes in the Tokenomics draft |
 | `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the commitments of the on-chain path (`commitments.md`), the development fixtures, measurement rule version 1 with its stand-in counter, and the ERC-8506 records written for the stand-in (`erc-8506/`) |
 | `specs/erc-8506/2b62b617/` | The four record schemas of ERC-8506 at the pinned commit, byte for byte, with NOTICE and SHA256SUMS (P59, P114) |
 | `specs/economics/1/` | The economic records: the work record and the operating report schemas, and the rules of consolidation (`consolidation.md`) |
 | `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |
 | `evidence/README.md` | The records kept in this repository and what each is |
+| `evidence/pq3/README.md` | The records of PQ-3 on Finchain Sepolia, and their index: the parties, the deployment of the run, the three phases, the ten checks at block 1124981, and the interruption and the resumption |
 | `evidence/p1/README.md` | The records of phase 1 on the Finchain mainnet, and their index: the endpoint and the funds, the ERC-8414 contract, ledger v2, the profile, the round in epoch 2 and the G0 job in epoch 3, where the run differs from the package, the audits, the acceptance table against the records, the gas |
 | `evidence/i2/README.md` | The records of round I2 on Finchain Sepolia, and their index: version 2 of the profile, the first attempt and its recovery, the round in one process answered by a hosted model, the receipts, the audits of epoch 41, the acceptance table against the records |
 | `evidence/i1/README.md` | The records of round I1 on Finchain Sepolia, and their index: the preflight, the deployment of the profile, the three tenders in order, the receipts, the audits of epoch 38, the acceptance table against the records |

@@ -3523,3 +3523,75 @@ admission sent now cannot reach, and a key that is not the steward.
 | The steward's script | on the in-process network and at the command line through an endpoint: both parties admitted and declared for the round's first epoch, each funded once, nothing sent the second time, the ready check holding afterwards; the refusals with nothing sent |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261207T185542Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+## 43. The node-economics round of 2026-12-10; ECO-1 and ECO-2 (release 0.4.4)
+
+### 43.1 The round, as the owner relayed it
+
+On 2026-12-10 (UTC+8) the owner brought a discussion he had held with two advisors, comparing
+Finchain as it runs with Ethereum under proof of stake, and asked that it be absorbed into the
+strategy: the next work is to detail the division of node work and the economic arrangements.
+The ground: on Ethereum a full node earns no protocol reward and runs for its own benefit, for
+the services it sells, for non-financial reasons or on grants; a validator earns issuance,
+priority fees and possibly MEV while the base fee is burned; a block builder optimises blockspace
+under proposer-builder separation; and proof of stake pays capital for security without paying
+infrastructure as such - a public-goods gap the owner named and both advisors accepted. The
+second advisor's mapping to Finchain, and his formal recommendation of the same day, are recorded
+below as A66 has it: advisor recommendation recorded; owner adoption pending. The owner's own
+words of the day adopted nothing of them yet; he relayed the advisor's agreement to start ECO-1
+and ECO-2 at once, and this release carries them as the executor's deliveries for review.
+
+| The advisor's finding or recommendation | Status |
+| --- | --- |
+| Finchain's verifier nodes take no part in any proof-of-stake consensus: no staking yield can be copied. On an OP Stack chain the base fee is not burned but collected by the Base Fee Vault, beside the Sequencer and L1 fee vaults and, where active, the Operator Fee Vault; host A bears the batcher's L1 cost and hosts B, C and D receive no fee automatically | advisor recommendation recorded; owner adoption pending |
+| No "chain revenue" enters the Tokenomics before the mainnet's fee vaults are audited read-only: addresses, balances, recipients, withdrawal rights, what was collected; with the batcher's, proposer's and challenger's actual L1 costs, and the distinctions collected/withdrawable, estimated/received, consumed/refundable, capital/revenue, test network/customer | advisor recommendation recorded; owner adoption pending; built as ECO-2 (43.3) |
+| Six principles: G1 capital, infrastructure and useful-work contributions apart; G2 no FCT for being online, synced or holding a wallet; G3 chain verification and AI-work verification are different work types; G4 one PoUW economy, no mandated production method, model identity private by default; G5 the protocol reward a budgeted allocation, not all income; G6 PoUW changes neither sequencing nor finality | advisor recommendation recorded; owner adoption pending |
+| A twelve-role economic matrix with the Operator as the unit of consolidation; infrastructure service procurement as a formal purchasable work class in four services, the verifier paid for the procedure, anti-fake rules, standby services studied, no sequencing right for a verifier by its own act | advisor recommendation recorded; owner adoption pending; drafted as ECO-1 (43.2) |
+| The three ledgers kept, with cross-ledger rules; Tokenomics v0.1 revised (6.1 to 6.6: real revenue first, a capped decreasing incentive, bonds not universal staking, FCT never mandatory gas, PQ-1 included, ten stress scenarios); a work router studied at the AI-work layer and nothing of PBS, MEV or block rights; economic records for R3, M6 and the twenty-node test; deliverables ECO-1 to ECO-4, ECO-1 and ECO-2 first | advisor recommendation recorded; owner adoption pending |
+| The correction of the same day, which the owner brought as important: PoUW rewards every protocol-conforming, verifiable useful contribution - compute, intelligence production, intelligence verification and evaluation, and qualifying infrastructure - by customer payment and/or a budgeted incentive, and is never a node-operations subsidy scheme alone; a node online earns nothing, but its qualified work takes part in PoUW before any redeemable reward exists; Ethereum lends its division of labour, not its reward rules | advisor recommendation recorded; owner adoption pending; the basis of ECO-1 |
+
+### 43.2 ECO-1: the Role & Payment Matrix and the PoUW Contribution & Reward Matrix
+
+`role-payment-matrix.md`: what PoUW rewards, in four classes of value and two mechanisms with
+separate books; the twelve roles with where each work fact is recorded, who pays on what basis,
+protocol-incentive eligibility, cost attribution and what is not paid for; the contribution
+matrix by class with the contribution fact, the verification standard, the commercial
+remuneration, the eligibility and the cost attribution; the trace test; the economic records of
+R3, M6 and the twenty-node test; and what ECO-4 changes in `tokenomics.md`. The stress scenarios
+ECO-4 adds to `tokenomics.md` 10: public RPC revenue short; host A down and a standby started;
+nodes trading orders to fake demand; gas revenue not covering the L1 cost; how many nodes and
+services survive after the subsidy ends.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P143 | PoUW rewards verified useful contribution in four classes - infrastructure and chain services, AI compute and resource supply, AI intelligence production, AI intelligence verification and evaluation - paid by customer remuneration and/or a budgeted protocol incentive with separate books; a contribution record is neither | `role-payment-matrix.md` 0 |
+| P144 | Raw GPU hours, model tokens and verification counts are never equated unconditionally into one reward; a verifier is paid for the procedure, a "fail" verdict included; no eligibility rises with a reported cost | `role-payment-matrix.md` 2 |
+| P145 | An economic record beside the technical acceptance of R3, M6 and the twenty-node test: the actual operator and control, the costs borne, the remuneration received, who paid, and for the network test the independent operators, roles, completion, failure domains, costs, real payments, results with and without subsidy, capabilities procured | `role-payment-matrix.md` 4 |
+| P146 | The Operator is the unit of consolidation by actual control; one delivery through internal roles is counted once; capital is never a PoUW contribution | `role-payment-matrix.md` 1 |
+| P147 | An independent chain verifier is paid for an accepted service capability or actual work under a profile, never for uptime, synced blocks or a wallet held; a takeover of sequencing is never a verifier's own act | `role-payment-matrix.md` 1 |
+| P148 | The trace test: an income without a payer, a piece of work and evidence is not an income of this system | `role-payment-matrix.md` 3 |
+
+### 43.3 ECO-2: the chain revenue and cost reconciliation, in the finchain repository
+
+Delivered to the finchain repository as `scripts/chain-revenue.sh`, `docs/chain-revenue.md` and
+`chain/funding.example.json`, with `make chain-revenue`: at one finalized block of each layer it
+reads the four fee vaults (collected, held, paid out, recipient, withdrawal network and minimum),
+the fee parameters on L2 and L1, the roles' balances and L1 transaction counts, the dispute games
+with bonds in flight and unclaimed credit, and the roles' funding transfers from a ledger the
+owner fills in by hash, each verified on L1; it computes each role's spend as funding minus
+balance minus what it holds in bonds, the batcher's average per transaction, and the L1 data fee
+collected against the batcher's spend. Read-only; a balance is never income; a figure not read is
+pending audit, never zero. What the deployment files lead one to expect before the first run:
+every vault pays the owner's account on L2 once it holds 10 ETH, the operator fee is zero, and a
+quiet chain's fee revenue is small against a batcher spend of about 0.3 ETH to 2026-11-30. Its
+first run on 8454 is the owner's, on host B, and the ledger needs the hashes of the transfers the
+records name. ECO-3 and ECO-4 follow.
+
+### 43.4 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 238 pass |
+| ECO-2's script | against a canned pair of endpoints: the vault arithmetic exact to the wei, the games and bonds summed by status, the ledger's transfers verified and a wrong one refused with the role's spend left pending, no ledger reported as pending; shellcheck at the repository's severity |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261209T205316Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

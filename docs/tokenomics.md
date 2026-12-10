@@ -1,6 +1,8 @@
 # Finchain PoUW Tokenomics, version 0.1
 
-Status: **draft of release 0.4.3, for the advisor's review.** Its frame is the owner's: on
+Status: **draft of release 0.4.3, for the advisor's review; to be revised as ECO-4 on the basis
+of `role-payment-matrix.md` (release 0.4.4, `decisions.md` 43), which governs where the two
+differ.** Its frame is the owner's: on
 2026-12-08 he adopted his advisor's three anchors for this version (`decisions.md` A94, C) -
 structure before numbers, the order of FCT's functions, and packages, financing and protocol
 rewards kept apart. What the frame leaves open is this repository's proposal, P133 to P141, each in
