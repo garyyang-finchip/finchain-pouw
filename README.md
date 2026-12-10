@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.8 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.9 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -58,7 +58,12 @@ signatures and commitments and counts units on operators or verified instances; 
 revision 2 reports public procurement in three views and maps the route of three stages and five
 segments. Release 0.4.8 corrects ECO-3's counting and latency rule on the advisor's review of
 release 0.4.7 (`docs/decisions.md` 45) and prepares round R3 with two workers, the owner's
-employees under one operator, for the weekend (`docs/r3-operation.md` 4.1).**
+employees under one operator, for the weekend (`docs/r3-operation.md` 4.1). Release 0.4.9 records
+the owner's strategic alignment of 2026-12-11 (`docs/decisions.md` A97, 46): M6, the complete AI
+Node as the PoUW base unit, is the first priority, and its integration design and implementation
+package is `docs/m6-ai-node.md` - the capability and gap matrix, the interfaces and authorization
+paths, the five steps M6-0 to M6-4, the two integration hosts E05 and Node-C, and the first
+end-to-end task on 85422; round R3 goes on as an auxiliary line.**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -304,6 +309,18 @@ L118). Round R3: a second worker, Victor Zhou, under a round file of his own
 operator - the two workers under the project's common control, their nodes no condition of the
 round (A96, L119). The weekend's epochs are bound after the policy is read on E05. It records the
 rehearsal of release 0.4.7 from a clean copy of `main`. 251 tests.
+
+Release 0.4.9 (2026-12-11) is a design release: the owner's strategic alignment with his
+advisor, adopted as the program (`docs/decisions.md` A97, 46) - PoUW as Proof of Useful Work, the
+network in Stage 1A, the order M6, the first independent customer, 1B, Tokenomics v0.2, a capped
+FCT pilot - and the M6 package (`docs/m6-ai-node.md`, P165 to P172): the unit defined as Node +
+FOGA + Agent(Model) + PoUW work interface; two integration units, E05 and Node-C; what exists and
+what is new in each part; the adapter as FOGA's optional `pouw` module against a frozen
+`specs/cell-adapter/1/` this repository will publish, with the authorization path by allow-list
+pairs, configuration, admission and direct entry; the task-URI payload and the served envelope;
+the plan, acceptance checklists and tests of M6-0 to M6-4; the first task on the i2 deployment
+with a wrong-reference fixture. Round R3 is demoted to an auxiliary line, its files unchanged.
+Nothing is built in this release; questions Q34 and Q35 are open for the owner. 251 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -748,6 +765,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/pq3.md` | PQ-3 of the post-quantum round: the scheme and its source, the work account, the path the work takes, the signer, the run on the in-process network, the costs measured, the run on Finchain Sepolia |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
+| `docs/m6-ai-node.md` | M6, the PoUW base unit, the integration design and implementation package of release 0.4.9: what the unit is and is not, the two integration hosts, the capability and gap matrix of Node, FOGA, Agent(Model) and PoUW, the interfaces and authorization paths of the adapter, the plan and acceptance of M6-0 to M6-4, the first end-to-end task on 85422, what waits |
 | `docs/r3-operation.md` | Round R3's operation package for its two workers, employees of the project under its common control: what the round shows and what it does not, the fixed versions, the parties and the values bound into the two round files, the fourteen steps from a worker's key to the records and where the second worker's differ, a worker's computer, the acceptance table, what goes wrong and what the round changes nothing of |
 | `docs/tokenomics.md` | Tokenomics version 0.1, revision 2, a draft for review: what PoUW rewards and the six principles, then PQ-1 as chapter 1 - entitlements across a change of credential or a succession, claimed once - then units, roles and flows, work types accounted apart, the incentive budget, FCT's functions and governance's boundaries, packages and financing apart from protocol rewards, losses, abuse, stress tests with example numbers, parameters and who sets them; the chain's own revenue as measured; the three ledgers; public procurement in three views; the route of three stages and five segments; the change table and the parameters left open |
 | `docs/role-payment-matrix.md` | ECO-1: what PoUW rewards in four classes of value and two mechanisms with separate books; the Role & Payment Matrix of twelve roles with where each work fact is recorded, who pays on what basis, incentive eligibility and cost attribution; the PoUW Contribution & Reward Matrix by class; the trace test; the economic records of R3, M6 and the twenty-node test; what ECO-4 changes in the Tokenomics draft |

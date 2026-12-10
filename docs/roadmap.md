@@ -1,9 +1,10 @@
 # Implementation Roadmap
 
-Design revision v0.1.13, after the reviews of v0.1.4 to v0.1.7, the owner's adoption of the
+Design revision v0.1.14, after the reviews of v0.1.4 to v0.1.7, the owner's adoption of the
 recommendations on Q17 to Q29, the run of round R2a with its review, the owner's rulings of
-2026-11-25 on Q13 to Q16, and the review of the local implementation of ledger v2 with the
-rulings on it (`decisions.md` A55-A86).
+2026-11-25 on Q13 to Q16, the review of the local implementation of ledger v2 with the rulings
+on it (`decisions.md` A55-A86), and the owner's strategic alignment of 2026-12-11 that makes M6
+the first priority (section 10; `decisions.md` A97).
 Engineering milestones are the owner's four: P1 PoUW Kernel, P2 Genesis Network, P3 SIG + IPC, P4
 FCT Economy. This document details P1 and the entry into P2. Rounds are the steps inside P1: R0
 design, R1 the kernel on a local network, R2 Finchain Sepolia, R3 a third party. Round R2 is two
@@ -355,3 +356,25 @@ The order (Q23; adopted, A70):
 Not in any increment yet, by ruling (A51, A53): settlement in stablecoins, richer verification,
 SIG calibration and platform economics. They expand from the evidence the increments produce.
 Platform Tokenomics is a ruling of its own and waits for no economic stage (A62).
+
+## 10. M6, the PoUW base unit: the first priority since 2026-12-11
+
+The owner's strategic alignment of 2026-12-11 (`decisions.md` A97, 46) sets the order of the
+work after the rounds above: **M6** - the complete Finchain AI Node, Node + FOGA + Agent(Model) +
+PoUW work interface, as the PoUW base unit - first; then the first independent customer's real
+payment; then the second production increment, the agent's autonomous procurement (1B, section
+9); then Tokenomics v0.2 with the audit of value-bearing contracts; then a capped FCT pilot and
+the 20-node expansion. M6 is acceptance 2 of section 8 - a FOGA cell takes part - made the whole
+of a unit and carried to a replicable package, in five steps M6-0 to M6-4 (`m6-ai-node.md`), on
+two integration hosts, E05 and Node-C. Round R3 is an auxiliary line beside it: its tools and
+round files stay, its workers' nodes are M6-4's replication machines, and M6 waits for nothing of
+it. The ML-DSA comparison, FOGA's succession test and the mainnet's signature scheme run on their
+own lines and hold M6 up no more than it holds them.
+
+| Step | What | Accepted when |
+| --- | --- | --- |
+| M6-0 | the architecture and account relations locked on both units, each identity and authorization read from the chain or the host | both unit records complete, every relation reviewable, no key copied |
+| M6-1 | the adapter: FOGA's optional `pouw` module against the frozen `specs/cell-adapter/1/` | FOGA controls one work flow on a development network; every refusal with its gate and nothing sent |
+| M6-2 | the first end-to-end real-model task on 85422 | one task from discovery to the on-chain receipt and the sealed epoch's audit, recomputable; a wrong delivery refused; both units |
+| M6-3 | continuous operation and recovery, the ERC-8523 drills | the same cell restores its commitments and continues; automatic restart, program recovery and self-repair told apart |
+| M6-4 | the replication package, M6 Reference AI PoUW Node v1 | a second clean machine completes a new task from the package |

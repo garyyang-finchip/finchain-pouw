@@ -274,6 +274,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A94 | The owner's adoption on 2026-12-08 (UTC+8) of his advisor's answers A to D of the same day (42.1), in his words "basically right; only A: Claire, explicitly": (A) the worker of round R3 is Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she makes and keeps there; as an employee she is recorded as internal operational verification, and the evidence of a participant from outside the project is kept for a later round; the hosted runner's recomputation counts as the second (C8), and the worker's own audit is evidence beside it; (B) the first acceptance of M6 is Node-C as one AI node completing one checkable piece of work: its chain node QUALIFIED, caught up after a restart and agreeing with another node on a finalized block's hash and state root; a FOGA test cell on it, its account, agentId and health checkable, its model and provider kept private; one PoUW work by an authorized path that ties the cell's identity, the actual worker and the receipt together - first, if need be, as the node operator's own work wallet, recorded as such; (C) the Tokenomics version 0.1 written now on three anchors: structure before numbers, with example figures only in stress tests; FCT first a capped start-up incentive and the boundaries of parameter and budget governance, bonds second, payment optional, gas staying ETH, each work type accounted apart, PQ-1 as its first chapter covering the same address and a new address; packages, financing and protocol rewards apart, no FCT with an early seat, no conversion promised for test points; (D) in parallel: PQ-1 and the Tokenomics version 0.1 the executor's next delivery, round R3's package prepared now and bound when the worker confirms, M6 carried by Node-C's operator, the ML-DSA comparison the next cryptographic test on 85422; none a condition of another | owner, 2026-12-08 |
 | A95 | The owner's adoption on 2026-12-11 (UTC+8) of the four items his advisor recommended on 2026-12-10 (43.6), in his words "follow the advisor's opinion: carry it out and adopt": (1) the principles G1 to G6 and the four classes of value of the correction of 2026-12-10, as design principles and not an approval of any FCT issuance (43.1); (2) ECO-1's framework of roles and contributions, `role-payment-matrix.md`, its incentive parameters left to ECO-4 (43.2); (3) PQ-3's technical closure on Finchain Sepolia with P132 (42.1, items 1a to 1d): PQ-3 is closed; (4) option A for the mainnet 8454: no signature scheme enabled and no date set until the ML-DSA comparison and a security review (42.1, item 2a). None changes a mainnet contract, a chain key or a Tokenomics parameter. The same words direct the executor to carry out the advisor's review of release 0.4.6 (44.1), which release 0.4.7 does | owner, 2026-12-11 |
 | A96 | The owner's direction on 2026-12-11 (UTC+8): round R3 is a line of its own, held by none of the other work, and runs at the weekend, two days on; in his words, Claire's and Victor's Node-D and Node-E run together. Read as the advisor read it the same day: Victor Zhou, technical lead of Finchtech.ai, takes part as the round's second worker beside Claire Yang, on his own computer with a key of his own, under a round file of his own (`r3-operation.md` 4.1); both are employees under the project's common control and are declared under one operator, and the state of their Finchain nodes is no condition of the round (45.3) | owner, 2026-12-11 |
+| A97 | The owner's strategic alignment of 2026-12-11 (UTC+8), brought from his discussion with his advisor and adopted in his words as the program, with his one correction: PoUW is Proof of Useful Work, not proof of token consumption; the four classes of value stand, AI intelligence production and verification its body; the complete Finchain AI Node is the reference template and not an entry condition; the three stages and five segments are a maturity of economic relations, not code versions; the network is in Stage 1A, with the mainnet technical path proven and independent revenue not; two thresholds remain - from verified AI work to a cell that keeps operating (M6 and 1B), and from a useful-work economy to a sustainable FCT incentive economy. The order of the work: M6, the complete AI Node as the PoUW base unit, is Finchain's first priority; then the first independent customer's real payment; then the 1B agent procurement loop; then Tokenomics v0.2 with the audit of value-bearing contracts; then a capped FCT pilot and the 20-node expansion. His correction: round R3's two-worker run is not important - Claire and Victor cooperate to replicate the nodes; R3 is an auxiliary line that never blocks M6, its finished work kept. The first delivery is M6's integration design and implementation package (`m6-ai-node.md`). On the same day he chose M6's integration hosts: E05 (Node-B) and Mac Mini II (Node-C) together, each a complete unit | owner, 2026-12-11 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -955,14 +956,17 @@ adopted all thirteen on 2026-11-24, in a statement of his own (A70); they are li
 adopted. What is adopted there is design, and nothing of the production line is built. Q30 and
 Q31, which the implementation of ledger v2 raised, were ruled on 2026-11-25 (A81, A82) and are
 listed in 12.4. Q32 and Q33, which the compile boundary and the audit raised, were ruled on
-2026-11-26 (A87) and are listed in 12.5. No question is open now.
+2026-11-26 (A87) and are listed in 12.5. Q34 and Q35, which the M6 package raised on 2026-12-11
+(46.4), are open in 12.1.
 
 ### 12.1 Open for the owner's ruling
 
-None at this revision. Q32 and Q33 moved to 12.5 with A87.
+Q34 and Q35, of the M6 package (46.4). Q32 and Q33 moved to 12.5 with A87.
 
 | Id | Question | This repository's suggestion | Recorded advice and current status |
 | --- | --- | --- | --- |
+| Q34 | Which FOGA release `cell-b` on E05 moves to before M6-1, and whether the Node-C cell is born now, before the `pouw` module ships, or with it (`m6-ai-node.md` 5.1) | Move `cell-b` to the current FOGA release at M6-0, by FOGA's own migration path where its revision needs it; bear the Node-C cell now, so that M6-0's reads and its admission are done early, and give it the module by configuration when the module's release is there | open |
+| Q35 | Whether both units of M6 stay under operator 1, or the Node-C unit is declared under an operator of its own for the records' sake (`m6-ai-node.md` 8) | Both under operator 1: the control is one, the records say so, and a declared operator that does not match control is what the consolidation rules exist to refuse | open |
 | Q32 | Whether the kernel's six committed builds of release 0.1.3, from which the deployment of round R2a was made, are checked against the known bugs of their compiler, solc 0.8.24 (P67; 15.5, 16.3) | No rebuild and no change of round R2a: its deployment carries test points only, and A82 keeps the kernel's builds as they are. The compiler's list has seven entries for 0.8.24. Three need the IR pipeline, which the kernel does not use; three need a construct that the kernel's sources do not have or cannot reach; one - the bug of the Yul optimizer that A82 answers for v2 - cannot be excluded by reading the sources. A check of that one, if it is wanted, by a method the compiler's maintainers describe, recorded as a check and as nothing more | Ruled 2026-11-26 (A87; 12.5): the advisor's recommendation adopted - an isolated, bounded check; old builds and R2a kept; v2 not held up |
 | Q33 | What a deployment of ledger v2 takes for its G0 function and its seed source (P70; 16.4). Both are contracts of the kernel - `AuditV1`, and `L1BlockSeedSource` or `PrevBlockSeedSource` - and their builds are those of solc 0.8.24 | Give v2 its own copies of the two sources inside `contracts/v2`, compiled by the v2 compiler, so that every contract of a v2 deployment comes from one boundary and one build record. The kernel's files and builds stay as they are. The alternative is to deploy v2 with the kernel's builds of these two contracts, on the record; for round R2b, which carries test points only, either is defensible | Ruled 2026-11-26 (A87; 12.5): the advisor's recommendation adopted - copies of `AuditV1` and the seed source compiled inside the v2 boundary (P70); the deployment tooling proceeds |
 
@@ -3857,4 +3861,85 @@ minutes of it left; the two tenders are minted and their ids bound before epoch 
 | Release 0.4.7 from a clean copy of `main` | 248 tests pass, the advisor's counterexamples L112 to L116 among them; the rehearsal 98 of 98 (`evidence/local-run-20261210T193902Z.json`) |
 | The tests of release 0.4.8 | 251 pass |
 | The rehearsal of release 0.4.8 | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T193500Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+## 46. The strategic alignment of 2026-12-11; M6 as the first priority (release 0.4.9)
+
+### 46.1 The program, and the order of the work
+
+On 2026-12-11 the owner brought his strategic discussion with his advisor and adopted it as the
+program (A97). The advisor's reading of where PoUW stands, which the owner endorsed in full: the
+principles G1 to G6 reduce to useful work earning, not being online; capital, hardware, compute,
+intelligence and verification being different contributions, each verified and metered apart
+before one economy; no production method mandated; service revenue and a budgeted FCT incentive
+side by side; no change to sequencing or finality - and, at the core, PoUW as Proof of Useful
+Work and never Proof of Token Consumption. The complete Finchain AI Node is the reference form and
+the most worth replicating, never a three-piece requirement. The route of three stages and five
+segments is a maturity of economic relations: a later segment retires no earlier one, and no
+on-chain test moves the economy to the next. The network is in Stage 1A: the chain runs, the
+ledger, GMU, epochs, sealing and audit work, and a real-model task was verified and settled on
+8454 (P1) - under one operator, as a self-test. Proven: that AI delivery can be verified, booked
+and settled on Finchain. Not proven: that independent nodes keep earning external revenue and buy
+their next round with it. The real PoUW economy needs no token first: an independent customer, a
+qualified delivery, a reliable verification and a real payment close the loop. FCT has two
+moments kept apart - computing rewards, done; issuing FCT of value, not done, and gated by M6, a
+record of real external demand and payment, Tokenomics v0.2, the audit of the value-bearing
+contracts and a legal assessment; no date is reliable, the gates decide.
+
+The order, with the owner's correction that R3 is not important:
+
+| Order | Milestone | Established when it holds |
+| --- | --- | --- |
+| first | M6, the PoUW base unit: Node + FOGA + Agent(Model) + PoUW, in five steps M6-0 to M6-4 (`m6-ai-node.md`) | the four parts form one work unit that completes a checkable real PoUW work, recovers and is replicated |
+| then | the first independent customer's real payment | a customer with no common control buys a specific AI service, the result and its economics reconciled |
+| then | 1B, the agent's autonomous procurement loop | the agent turns income and capital into its next round within its budget |
+| then | Tokenomics v0.2 and the audit of value-bearing contracts | the basis for discussing an FCT pilot |
+| then | a capped FCT pilot and the 20-node expansion | issuance and the long-term model tested on multi-operator data |
+
+Tokenomics v0.2 research and the development of an independent customer run beside M6. Round R3
+is an auxiliary line: Claire's and Victor's role is replicating nodes, the install kit's
+reproducibility, cross-machine running and recovery; its round files and tools (45.3) stay as
+they are and are bound when the addresses come, and M6 never waits for them. The 0.4.8 package
+stands; nothing completed is withdrawn.
+
+### 46.2 M6 defined
+
+`m6-ai-node.md` 1: Finchain AI PoUW Cell = Node + FOGA + Agent(Model) + PoUW work interface, the
+reference form and not an entry condition; four programs on one computer are not M6 - the work
+loop is. Three levels judged apart: the base production unit (M6), the economic loop (the first
+customer), the autonomous economic unit (1B); then FCT and the multi-node economy.
+
+### 46.3 The hosts
+
+The owner chose both qualified verifier nodes, E05 (Node-B) and Mac Mini II (Node-C), each to
+become a complete unit (A97; `m6-ai-node.md` 2). On E05 the cell is `cell-b`, the agreed
+exception to the E06-only host rule, now carrying a real model and the PoUW flow; the mainnet
+challenger and the public RPC on E05 are not touched. On Node-C a new cell is born through the
+local node. One demander serves both.
+
+### 46.4 What the package proposes
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P165 | The unit's definition, its four parts and their boundaries | `m6-ai-node.md` 1 |
+| P166 | Two integration units, E05 and Node-C, each complete, each through its own node, apart in keys and failure domains; one demander | `m6-ai-node.md` 2 |
+| P167 | The adapter as FOGA's optional `pouw` module by FOGA's own extension seams, built against the frozen `specs/cell-adapter/1/` this repository publishes; the authorization path by the owner's allow-list pairs, the `pouw` configuration block, the steward's admission and the account's direct entry | `m6-ai-node.md` 4 |
+| P168 | The task-URI payload carrying the task document, the fixture and its membership proof; the envelope served by the cell and fetched by hash | `m6-ai-node.md` 4.4 |
+| P169 | The skill `pouw-extract/1`, bound to one profile version by its package hash, C1 checked before the commit | `m6-ai-node.md` 4.3 |
+| P170 | The five steps, each with its acceptance and record; the drills of M6-3 telling automatic restart, program recovery and self-repair apart | `m6-ai-node.md` 5 |
+| P171 | The first task on 85422: the i2 deployment, one demander, two units under common control, a wrong-reference fixture, the data URI; what is shown and withheld | `m6-ai-node.md` 6 |
+| P172 | M6 Reference AI PoUW Node v1 as the replication package; Node-D or Node-E its first clean machine | `m6-ai-node.md` 5.5 |
+
+Questions for the owner: Q34, which FOGA release `cell-b` moves to before M6-1, and whether the
+Node-C cell is born now; Q35, whether both units stay under operator 1 or the Node-C unit is
+declared under an operator of its own for the records (the control is the owner's either way).
+
+### 46.5 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| Release 0.4.8 on `main` | d4cf70d, one commit of the owner's, no attribution; its 601 files byte for byte those of the release |
+| The chain's clock, read by the owner on E05 on 2026-12-11 | genesis 2026-11-29T03:30:00Z, epochs of 7200 s, epoch 140 current and ending 2026-12-10T21:30:00Z: round R3's weekend window is epochs 161 and 162, as 45.3 computed |
+| The tests | 251 pass |
+| The rehearsal | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T200902Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
