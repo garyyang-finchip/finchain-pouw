@@ -5,8 +5,10 @@
 // pay - being online, a provider measuring itself or writing a prober's name on its own record, a prober's record cut
 // short, an answer copied from the order or from another provider or made after the reveal, too few checkable samples,
 // one operator's many addresses or failure domains, a takeover by its own act or on an authorization nobody gave, a
-// related party under public procurement. Rows L107 to L116; L112 to L116 are the advisor's counterexamples of
-// 2026-12-11 (decisions.md 44). Off chain; no funds.
+// related party under public procurement, a place taken in another's failure domain, a probe without a latency.
+// Rows L107 to L118; L112 to L116 are the advisor's counterexamples of 2026-12-11 (decisions.md 44), L117 and L118
+// those of his review of release 0.4.7 with the cases found while correcting them (decisions.md 45). Off chain; no
+// funds.
 
 const { expect } = require("chai");
 const { ethers } = require("ethers");
@@ -310,5 +312,57 @@ describe("ECO-3, profile version 2: infrastructure services, accepted under a fi
     }
     const r = accept(o, [await probed(o, P[121], seen, { authorizations: [await auth(m5, P[121].address)] })]);
     expect([byAddress(r, P[121]).units, byAddress(r, P[121]).violation]).to.deep.equal([1, null]);
+  });
+  it("when the order wants one provider per failure domain, each counted entity holds a domain of its own: one operator's instances in one domain count once, and a place in another's domain takes nothing from it (L117)", async () => {
+    const ok = both(probes());
+    const evs = async (o, ws) => Promise.all(ws.map((w) => probed(o, w, ok)));
+    const caps = { perOperatorShare: "1" };
+    const amounts = (r) => r.operators.map((x) => [x.operator, x.units, x.amount]);
+    // the advisor's case: counted on instances, operator 2's second instance in the same failure domain - 666.666666 under 0.4.7
+    const inst = { caps, metering: { unitBasis: "instance", maxInstancesPerOperator: 2 } };
+    const sameDomain = [adm(P[131], 2, "a", "aws:us-east-2:a"), adm(P[132], 2, "a2", "aws:us-east-2:a"), adm(P[133], 3, "b", "gcp:asia-southeast1:b")];
+    const o1 = order("rpc", sameDomain, inst);
+    const r1 = accept(o1, await evs(o1, [P[131], P[132], P[133]]));
+    expect(amounts(r1)).to.deep.equal([[2, 1, "500"], [3, 1, "500"]]);
+    expect(r1.providers.filter((p) => !p.counted).map((p) => p.notes.join(" "))[0]).to.include("the same work already counted for operator 2's instances in aws:us-east-2:a");
+    // the same instances when the purchaser asks for no independent failure domains: it buys two instances, and counts two
+    const o1b = order("rpc", sameDomain, { ...inst, eligibility: { oneProviderPerFailureDomain: false, excludePurchaserOperator: true } });
+    expect(amounts(accept(o1b, await evs(o1b, [P[131], P[132], P[133]])))).to.deep.equal([[2, 2, "666.666666"], [3, 1, "333.333333"]]);
+    // found while correcting it: operator 2, counted in its own domain, places an address in operator 3's only domain - under 0.4.7 the
+    // tie went to the lower operator and operator 2 took the whole budget
+    const o2 = order("rpc", [adm(P[131], 2, "a", "aws:us-east-2:a"), adm(P[132], 2, "a2", "gcp:asia-southeast1:b"), adm(P[133], 3, "b", "gcp:asia-southeast1:b")], { caps });
+    const r2 = accept(o2, await evs(o2, [P[131], P[132], P[133]]));
+    expect(amounts(r2)).to.deep.equal([[2, 1, "500"], [3, 1, "500"]]);
+    expect(notes(r2, P[132])).to.include("failure domain gcp:asia-southeast1:b counted for operator 3");
+    // the same counted on instances with one instance per operator: operator 2's instance in operator 3's domain would have taken it
+    const o3 = order("rpc", [adm(P[131], 2, "a", "gcp:asia-southeast1:b"), adm(P[132], 2, "a2", "aws:us-east-2:a"), adm(P[133], 3, "b", "gcp:asia-southeast1:b")], { caps, metering: { unitBasis: "instance", maxInstancesPerOperator: 1 } });
+    const r3 = accept(o3, await evs(o3, [P[131], P[132], P[133]]));
+    expect(amounts(r3)).to.deep.equal([[2, 1, "500"], [3, 1, "500"]]);
+    expect(r3.operators[0].instances).to.deep.equal(["a2"]);
+    // where two operators have only one domain between them, one of them counts, as before
+    const o4 = order("rpc", [adm(P[131], 2, "a", "aws:us-east-2:a"), adm(P[133], 3, "b", "aws:us-east-2:a")], { caps });
+    expect(amounts(accept(o4, await evs(o4, [P[131], P[133]])))).to.deep.equal([[2, 1, "1000"]]);
+    // one provider brings one evidence
+    const twice = await evs(o4, [P[131], P[131]]);
+    expect(() => accept(o4, twice)).to.throw(/two evidences of/);
+  });
+
+  it("an answered probe without a latency counts as slower than the bound: one timed probe of a hundred is no p95; the p95 needs 95 percent of the answered probes timed within it (L118)", async () => {
+    const o = order("rpc", [adm(P[135], 2, "a", "aws:us-east-2:a"), adm(P[136], 3, "b", "gcp:asia-southeast1:b"), adm(P[137], 4, "c", "ovh:gra:c")]);
+    const untimed = (list, keep) => list.map((p, i) => (keep(i) ? p : (({ latencyMs, ...rest }) => rest)(p)));
+    // the advisor's case: 100 probes answered, one of them timed at 5 ms - accepted under 0.4.7
+    const one = await probed(o, P[135], both(untimed(probes(50, { latency: 5 }), (i) => i === 0), untimed(probes(50, { hour: 7 }), () => false)));
+    // 96 of 100 timed within the bound, and 94 of 100
+    const ninetySix = await probed(o, P[136], both(untimed(probes(50), (i) => i >= 4), probes(50, { hour: 7 })));
+    const ninetyFour = await probed(o, P[137], both(untimed(probes(50), (i) => i >= 6), probes(50, { hour: 7 })));
+    const r = accept(o, [one, ninetySix, ninetyFour]);
+    expect([P[135], P[136], P[137]].map((w) => byAddress(r, w).units)).to.deep.equal([0, 1, 0]);
+    expect(notes(r, P[135])).to.include("p95 latency not measured (1/100 answered probes timed");
+    expect(notes(r, P[135])).to.include("not accepted: latency");
+    expect(notes(r, P[136])).to.include("p95 latency 200 ms (96/100 answered probes timed");
+    expect(notes(r, P[137])).to.include("(94/100 answered probes timed");
+    // an untimed probe is no failure of availability or of correctness
+    expect(notes(r, P[135])).to.include("availability 100/100, checkable samples 100/100");
+    expect(notes(r, P[135])).to.include("correct 100/100");
   });
 });

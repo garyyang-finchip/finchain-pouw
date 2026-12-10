@@ -51,7 +51,7 @@
       "operator": 2,
       "kind": "wallet",
       "thirdParty": false,
-      "note": "Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she made and keeps there; an employee, so the round is recorded as internal operational verification and the evidence of a participant from outside the project is kept for a later round (A94). She runs no node for the round, installs no FOGA and writes no client (A89)"
+      "note": "Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she made and keeps there; an employee, so the round is recorded as internal operational verification and the evidence of a participant from outside the project is kept for a later round (A94). The round's second worker, in finchain-sepolia-r3-w2.round.json, is an employee too and is declared under this operator: two workers under the project's common control, not two independent operators (decisions.md 45). She runs no node for the round - the state of her Finchain node, Node-D, is no condition of it - installs no FOGA and writes no client (A89)"
     },
     "steward": {
       "address": "0xdC4f433282f00170610d80703b952A250B4cdF50",

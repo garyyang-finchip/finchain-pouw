@@ -146,6 +146,14 @@ describe("Ledger v2: a round on a deployment used again", () => {
       expect(r3.incomplete).to.deep.equal(["parties.demander.address", "parties.worker.address", "epochs.first", "epochs.last"]);
       expect(r3.round.params.values).to.deep.equal({ activeFromEpoch: "1", budgetBase: "1000000000000000000000", halvingInterval: "8", splitG0Bps: "1000", workerCapBps: "2500", operatorCapBps: "5000",
         minBountyWei: "100000000000000", maxSubsidizedPerDemander: "3", maxSubsidizedPerPair: "1", subsidizeDeclaredRelated: false });
+      // the round's second worker has a file of its own: the same deployment, parameters, steward and operators, the
+      // two workers under one operator (decisions.md 45)
+      const w2 = roundLib.readRound(path.join(root, "deployments", "finchain-sepolia-r3-w2.round.json"));
+      roundLib.bindRound(w2, path.join(root, "deployments", "finchain-sepolia-r2b.json"), r2b);
+      expect(w2.incomplete).to.deep.equal(r3.incomplete);
+      expect([w2.round.round, w2.round.environment, w2.round.labels, w2.round.params, w2.round.deployment, w2.round.parties.steward.address])
+        .to.deep.equal([r3.round.round, r3.round.environment, r3.round.labels, r3.round.params, r3.round.deployment, r3.round.parties.steward.address]);
+      expect([w2.round.name, w2.round.parties.demander.operator, w2.round.parties.worker.operator, r3.round.parties.worker.operator]).to.deep.equal(["finchain-sepolia-r3-w2", 1, 2, 2]);
       // at the command line: a round is bound before anything is read, and is for ledger v2 only
       const a = pouw("status", "--manifest", otherManifest, "--round", w.roundPath);
       expect([a.status, a.stderr.includes("this round is not a view of that file")]).to.deep.equal([1, true]);

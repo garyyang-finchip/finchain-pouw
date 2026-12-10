@@ -3,7 +3,8 @@
 // The steward's part of round R3 (scripts/r3-steward.js, docs/r3-operation.md 4): the round's
 // demander and worker admitted and declared under the round's operators in time for its first epoch,
 // each funded once; nothing sent twice; a round that cannot begin as its file says refused before
-// anything is sent; and the round check's ready phase holding afterwards.
+// anything is sent; the round check's ready phase holding afterwards; and a second worker under a
+// round file of its own, beside the first with the same demander (L119).
 
 const fs = require("fs");
 const os = require("os");
@@ -117,6 +118,39 @@ describe("Round R3: the steward's part", () => {
         for (const role of ["demander", "worker"]) {
           expect(check.checks.find((x) => x.id === `R6c-${e}-${role}`).ok, `R6c-${e}-${role}`).to.equal(true);
           expect(check.checks.find((x) => x.id === `R6d-${e}-${role}`).ok, `R6d-${e}-${role}`).to.equal(true);
+        }
+      }
+    } finally { fs.rmSync(w.dir, { recursive: true, force: true }); }
+  });
+
+  it("two workers, two round files, one demander: run under the second file with its own state, the steward admits, declares and funds the second worker only, and the ready check holds for each file (L119)", async () => {
+    const w = await world();
+    try {
+      const s1 = { txs: {} };
+      const ctx = await w.connect(w.r);
+      await steward3.sendSteward(ctx, w.r, w.steward, await steward3.planSteward(ctx, w.r, w.steward, { state: s1 }), { state: s1 });
+      // the second worker's file: the same deployment, demander, epochs and operators, another worker under operator 2
+      const worker2 = ethers.Wallet.createRandom();
+      const path2 = path.join(w.dir, "round-w2.json");
+      fs.writeFileSync(path2, JSON.stringify({ ...w.round, name: "fixture-r3-w2", parties: { ...w.round.parties, worker: { address: worker2.address, operator: 2, kind: "wallet" } } }, null, 2) + "\n");
+      const r2 = steward3.loadRound(path2, w.manifestPath, w.manifest);
+      const ctx2 = await w.connect(r2);
+      const s2 = { txs: {} }; // its own state, as its own --out directory gives it
+      const p2 = await steward3.planSteward(ctx2, r2, w.steward, { state: s2 });
+      expect(p2.steps.map((s) => s.step)).to.deep.equal(["admit the worker", "declare the worker under operator 2", "fund the worker"]);
+      const before = await ethers.provider.getBalance(w.demander.address);
+      const result = await steward3.sendSteward(ctx2, r2, w.steward, p2, { state: s2 });
+      expect(result.ok).to.equal(true);
+      expect(result.after.worker).to.include({ address: worker2.address, admitted: true, operator: 2 });
+      expect(await ethers.provider.getBalance(w.demander.address)).to.equal(before);
+      expect(await ethers.provider.getBalance(worker2.address)).to.equal(ethers.parseEther("0.001"));
+      // each file's parties registered for both of its epochs, the demander and the worker under operators that differ
+      for (const r of [w.r, r2]) {
+        const check = await roundLib.roundCheck(await w.connect(r), r, { phase: "ready", pin: await g.pinBlock(ethers.provider, "latest"), tenderState: t2.tenderState });
+        for (const e of ["1", "2"]) {
+          for (const id of [`R6c-${e}-demander`, `R6c-${e}-worker`, `R6d-${e}-demander`, `R6d-${e}-worker`, `R6e-${e}-demander-worker`]) {
+            expect(check.checks.find((x) => x.id === id).ok, `${r.round.name} ${id}`).to.equal(true);
+          }
         }
       }
     } finally { fs.rmSync(w.dir, { recursive: true, force: true }); }

@@ -273,6 +273,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A93 | The owner's adoption on 2026-12-07 (UTC+8) of his advisor's two recommendations of the same day (41.1), in his words "formally adopted, closing P1 (phase 1 on the mainnet) and PQ-2 (the key inventory)": phase 1 of PoUW on the Finchain mainnet is accepted as its records show it, with the shift to epochs 2 and 3 and the smaller fundings (40.2), and PQ-2 is accepted as finchain's `docs/key-inventory.md` and its read-back of 2026-12-05 record it. Both items are closed. PQ-3's run on Finchain Sepolia, which the order of 39.5 put after phase 1, is free to follow | owner, 2026-12-07 |
 | A94 | The owner's adoption on 2026-12-08 (UTC+8) of his advisor's answers A to D of the same day (42.1), in his words "basically right; only A: Claire, explicitly": (A) the worker of round R3 is Claire Yang, operations director of Finchtech.ai, on her own computer with a work key she makes and keeps there; as an employee she is recorded as internal operational verification, and the evidence of a participant from outside the project is kept for a later round; the hosted runner's recomputation counts as the second (C8), and the worker's own audit is evidence beside it; (B) the first acceptance of M6 is Node-C as one AI node completing one checkable piece of work: its chain node QUALIFIED, caught up after a restart and agreeing with another node on a finalized block's hash and state root; a FOGA test cell on it, its account, agentId and health checkable, its model and provider kept private; one PoUW work by an authorized path that ties the cell's identity, the actual worker and the receipt together - first, if need be, as the node operator's own work wallet, recorded as such; (C) the Tokenomics version 0.1 written now on three anchors: structure before numbers, with example figures only in stress tests; FCT first a capped start-up incentive and the boundaries of parameter and budget governance, bonds second, payment optional, gas staying ETH, each work type accounted apart, PQ-1 as its first chapter covering the same address and a new address; packages, financing and protocol rewards apart, no FCT with an early seat, no conversion promised for test points; (D) in parallel: PQ-1 and the Tokenomics version 0.1 the executor's next delivery, round R3's package prepared now and bound when the worker confirms, M6 carried by Node-C's operator, the ML-DSA comparison the next cryptographic test on 85422; none a condition of another | owner, 2026-12-08 |
 | A95 | The owner's adoption on 2026-12-11 (UTC+8) of the four items his advisor recommended on 2026-12-10 (43.6), in his words "follow the advisor's opinion: carry it out and adopt": (1) the principles G1 to G6 and the four classes of value of the correction of 2026-12-10, as design principles and not an approval of any FCT issuance (43.1); (2) ECO-1's framework of roles and contributions, `role-payment-matrix.md`, its incentive parameters left to ECO-4 (43.2); (3) PQ-3's technical closure on Finchain Sepolia with P132 (42.1, items 1a to 1d): PQ-3 is closed; (4) option A for the mainnet 8454: no signature scheme enabled and no date set until the ML-DSA comparison and a security review (42.1, item 2a). None changes a mainnet contract, a chain key or a Tokenomics parameter. The same words direct the executor to carry out the advisor's review of release 0.4.6 (44.1), which release 0.4.7 does | owner, 2026-12-11 |
+| A96 | The owner's direction on 2026-12-11 (UTC+8): round R3 is a line of its own, held by none of the other work, and runs at the weekend, two days on; in his words, Claire's and Victor's Node-D and Node-E run together. Read as the advisor read it the same day: Victor Zhou, technical lead of Finchtech.ai, takes part as the round's second worker beside Claire Yang, on his own computer with a key of his own, under a round file of his own (`r3-operation.md` 4.1); both are employees under the project's common control and are declared under one operator, and the state of their Finchain nodes is no condition of the round (45.3) | owner, 2026-12-11 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -3776,4 +3777,84 @@ same.
 | The tests | 248 pass |
 | ECO-3, version 2 | ten scenarios off chain, L107 to L116: the five of version 1 under version 2 and the advisor's four counterexamples and his statistical gap, each refused, the honest record beside each accepted |
 | The rehearsal | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T172117Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+## 45. The review of release 0.4.7; ECO-3 counting and latency, R3 with two workers (0.4.8)
+
+### 45.1 The advisor's review of 2026-12-11
+
+The owner relayed it the same day, in two parts: a first reading without the package, and a
+second with the package of release 0.4.7 and its list of SHA-256, which the advisor checked
+himself, reading the acceptance code and running its counting in isolation on orders and evidence
+that pass the published schemas. Recorded as A66 has it.
+
+| Item | The advisor's finding | Status |
+| --- | --- | --- |
+| The package | the archive's SHA-256 as listed; 17 of 17 files, 12 replaced and 5 new, each with its listed SHA-256; the three schemas of `specs/infra/2/`; nothing deleted; no path outside the repository | uploaded by the owner as `main` a307c76 and walked byte for byte (45.4) |
+| ECO-3's five findings of 44.1 | fixed in substance, in code and in tests, not only in the documents | recorded |
+| Counting | counted on instances, one operator's two instances in one failure domain took 666.666666 of 1,000 instead of 500: the rule of one provider per failure domain held only between operators | corrected (45.2, P163) |
+| Latency | with 100 probes answered and one of them timed at 5 ms, the p95 was that one sample and the service was accepted | corrected (P164) |
+| P150 | its final technical closure deferred until both are corrected; P149, P151 and ECO-4 not affected | corrected in release 0.4.8; the advisor's technical acceptance pending |
+| The moment of a receipt | the purchaser's signature shows that it vouches for a moment, not that it signed at that moment: against a purchaser and a provider dating a commitment together, an anchor of time or an independent witness is needed before a real payment; for an off-chain experiment the limit is kept and stated | stated in `infrastructure-services.md` 6; not closed |
+| ECO-4, revision 2 | passed its design review: the three views of public procurement and the route of three stages and five segments are in the text, the full simulation is left to version 0.2; no FCT parameter approved | design review passed |
+| A95 | the owner's words and their date recorded, covering G1 to G6, ECO-1, PQ-3's closure and option A | complete; nothing more asked of the owner |
+| R3's epochs | with R2b's genesis at 2026-11-29 11:30 (UTC+8) and epochs of two hours, Saturday 21:30 to Sunday 01:30 (UTC+8) is epochs 161 and 162, not 162 and 163 as the executor had said; the numbers are to be read again from the deployed policy before anything is sent, and an admission needed from epoch 161 made within epoch 160 at the latest | the executor's count was one too many: it numbered the epochs from 1, and the policy numbers them from 0 at the genesis, as 25.3 and the example of epoch 125 in `r3-operation.md` 2 have it; the binding waits for the policy's own reading (45.3) |
+| R3's workers | two computers and two keys do not make two independent operators: workers the company controls are booked under common control; a run with two workers is a technical exercise, not evidence of R3's external independence; R3 does not need its workers to run Finchain nodes, so the state of Node-D and Node-E is no condition of it | taken into the round files and the operation package (45.3) |
+| R3's line | it does not wait for ECO-3's correction and goes on by the PoUW path accepted before | recorded |
+
+### 45.2 ECO-3: the counting and the latency, corrected
+
+`client/lib/infra/acceptance.js` in release 0.4.8; the schemas of profile version 2 are unchanged.
+Correcting the advisor's counting case showed a second way the rule of one provider per failure
+domain could move a share: a contested domain went to the operator whose provider there had most
+units, then to the lowest operator, so an operator already counted in a domain of its own could
+place an address, or an instance under a limit of one, in another operator's only domain and take
+it. In both forms release 0.4.7 gave the whole budget to the one operator. The rule now counts a
+largest set.
+
+| Finding | Release 0.4.7 | Release 0.4.8 |
+| --- | --- | --- |
+| One provider per failure domain | held between operators only; one operator's instances in one domain each counted on the instance basis; a contested domain to most units, then the lowest operator, whatever other domain the winner had | an operator's instances in one domain count as one; every counted entity holds a domain of its own; the counted set is a largest set of entities each holding a different domain among its providers', no operator past its number, taken in a stated order - verified first, more units, the lower operator, the lower key; a domain no entity holds counts for the counted entity it adds most to |
+| Latency | the p95 of the answered probes that carried a latency, however few | every answered probe is to be timed; an untimed one counts as slower than the bound, so the p95 holds only with 95 percent of the answered probes timed within it |
+| One provider, one evidence | two evidences of one provider were both judged, their work merged | refused |
+
+The fixed test matrix gains L117 - the advisor's counting case, the same instances when the
+purchaser asks for no independent domains, the two forms of a place taken in another's domain, two
+operators with one domain between them, one evidence twice - and L118, the advisor's latency case
+with 96 and 94 of 100 probes timed. Every row of L107 to L116 holds as before.
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P163 | With one provider per failure domain, an operator's instances in one domain count as one, and the counted set is a largest set of entities each holding a domain of its own, no operator past its number, taken in a stated order; a domain no entity holds counts for the entity it adds most to | `infrastructure-services.md` 3; L110, L115, L117 |
+| P164 | An answered probe without a latency counts as slower than the bound; the p95 holds only with 95 percent of the answered probes timed within it | `infrastructure-services.md` 3; L118 |
+
+### 45.3 Round R3 with two workers
+
+The owner set R3 for the weekend with a second worker (A96). The second worker has a round file of
+his own, `deployments/finchain-sepolia-r3-w2.round.json`, beside the first worker's: the same
+deployment, parameter version, steward, demander and epochs, his own address and his own tender.
+Both workers are declared under operator 2, the demander under operator 1: the two workers are
+employees under the project's common control, and the chain books them as one operator, so its
+caps and relations treat them as one. The round shows two workers running the same flow side by
+side, and no independence from the project. Neither worker's Finchain node is a condition of the
+round. The steward's script runs once for each round file, each with its own out directory; the
+second run admits, declares and funds the second worker and has nothing to send for the demander
+(L119). `r3-operation.md` 4.1 says where each step differs; `r3-onboarding.md` names both workers.
+
+The window the owner set, Saturday 2026-12-12 from 21:30 to Sunday 01:30 (UTC+8), 13:30 to 17:30
+UTC, is epochs 161 and 162 when the policy's genesis is 1795923000 and its epochs are 7200 seconds,
+numbered from 0 at the genesis. Before the binding, `pouw status` on E05 reads the genesis time,
+the epoch duration and the current epoch from the policy itself; the round files are bound with
+both workers' addresses and the epochs only after that reading. The steward's step is then due in
+any epoch before 161, and at the latest in epoch 160 (Saturday 19:30 to 21:30, UTC+8) with ten
+minutes of it left; the two tenders are minted and their ids bound before epoch 161 begins.
+
+### 45.4 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| Release 0.4.7 on `main` | a307c76, one commit of the owner's, no attribution; its 598 files byte for byte those of the release |
+| Release 0.4.7 from a clean copy of `main` | 248 tests pass, the advisor's counterexamples L112 to L116 among them; the rehearsal 98 of 98 (`evidence/local-run-20261210T193902Z.json`) |
+| The tests of release 0.4.8 | 251 pass |
+| The rehearsal of release 0.4.8 | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T193500Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

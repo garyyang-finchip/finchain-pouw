@@ -1,9 +1,10 @@
 # ECO-3: infrastructure services as purchasable PoUW work
 
-Status: **profile version 2, release 0.4.7: an off-chain experimental prototype, built and tested
-off chain, for the advisor's review. It is not the acceptance of a real payment**, and nothing in
-it is to be read as an anti-cheat acceptance a real order may rely on until the advisor accepts
-version 2 and the owner decides the first order (`decisions.md` 44). Item ECO-3 of the
+Status: **profile version 2, release 0.4.7, with the counting and the latency rule corrected in
+release 0.4.8: an off-chain experimental prototype, built and tested off chain, for the advisor's
+review. It is not the acceptance of a real payment**, and nothing in it is to be read as an
+anti-cheat acceptance a real order may rely on until the advisor accepts version 2 and the owner
+decides the first order (`decisions.md` 44, 45). Item ECO-3 of the
 node-economics round (`decisions.md` 43): the minimal specification of the infrastructure
 services PoUW can buy - RPC and historical data, independent state verification at fixed blocks, a
 standby with recovery drills, and protocol audit - with their acceptance, the anti-cheat rules and
@@ -69,7 +70,7 @@ signatures (`client/lib/infra/records.js`):
 | --- | --- | --- | --- |
 | Attestation | a prober of the order | the order, the provider, the prober, the observations | a provider writing a prober's name on its own record; a record altered, moved to another provider or another order |
 | Commitment | the provider | the order, the provider, the key, the commitment | another provider's commitment taken over; an answer slipped in under someone's name |
-| Receipt | the purchaser's key | the order, the provider, the key, the commitment, the moment received | a commitment dated before it existed; an answer made after the reveal |
+| Receipt | the purchaser's key | the order, the provider, the key, the commitment, the moment received | a provider dating its commitment before it existed, or making its answer after the reveal - unless the purchaser dates it so with it (6) |
 | Reveal | the purchaser's key | the order, the values, the moment | a reference published early or changed after the commitments |
 | Takeover | an authorizer of the order | the order, the provider, the target, the action, the validity | a takeover on an authorization nobody gave, or given for something else |
 
@@ -106,21 +107,31 @@ budget:
    answer at a height the reference does not hold is no failure of availability and no evidence of
    correctness; a wrong answer counts against correctness. The provider is accepted only with at
    least the order's number of checkable samples and their share of the answered probes: one
-   checkable answer of a hundred is not 100 percent correct, it is too few to judge. For a standby
+   checkable answer of a hundred is not 100 percent correct, it is too few to judge. Every answered
+   probe is to be timed (P164): one without a latency counts as slower than the bound, so the p95
+   holds only when at least 95 percent of the answered probes were timed within it - one timed
+   probe of a hundred is no p95. For a standby
    (P160) each takeover the probers saw must be covered by an authorization in the evidence signed
    by an authorizer of the order for this provider, the order's target and the action "takeover",
    with the takeover's moment inside its validity; any other is a violation.
 5. **Eligibility.** An address the order did not admit, a provider under the purchaser's own
    operator when the order excludes it, and evidence for another order are not eligible; they are
    listed with the reason.
-6. **Counting (P159).** A provider's operator, instance and failure domain are the order's
-   admissions, never its own declaration. One failure domain counts for one operator - the one
-   whose provider there has most units, then the lowest operator: services sharing a host, a
-   region and a network fail together. Units are then counted on the order's basis: on the
-   operator, so that its addresses and failure domains count once and the same work once; or on
-   the instance, when the purchaser buys several instances of one operator - only instances whose
-   failure domain the purchaser verified count as instances, those it did not verify count
-   together as one, and an operator counts at most the order's number of instances.
+6. **Counting (P159, P163).** A provider's operator, instance and failure domain are the order's
+   admissions, never its own declaration. Units are counted on entities, by the order's basis: on
+   the operator, so that its addresses and failure domains count once and the same work once; or
+   on the instance, when the purchaser buys several instances of one operator - only instances
+   whose failure domain the purchaser verified count as instances, those it did not verify count
+   together as one, and an operator counts at most the order's number of instances. When the order
+   wants one provider per failure domain - services sharing a host, a region and a network fail
+   together - an operator's instances in one failure domain count as one, and every counted entity
+   holds a failure domain of its own. The counted set is then a largest set of entities that can
+   each be given a different failure domain among its providers', no operator past its number;
+   among the largest, the one taking entities in order: verified first, then more units, the lower
+   operator, the lower key. So a place in another's failure domain gains nothing: an entity counted
+   in a domain of its own never takes a domain from one that has no other, and where two have only
+   one domain between them, one of them counts. A failure domain no counted entity holds counts
+   for the counted entity whose providers there add most work to it.
 7. **The split.** The budget is split by accepted units among operators, each share capped at the
    order's share per operator; what caps and rounding withhold is kept and never redistributed.
    More providers make each share smaller and never make the budget larger.
@@ -131,9 +142,10 @@ what was paid and what was kept.
 
 ## 4. What the tests show
 
-`test/infra.test.js`, rows L107 to L116 of `ledger-v2.md`. L112 to L116 are the advisor's
-counterexamples of 2026-12-11, each built as he built it against version 1, in the fixed test
-matrix:
+`test/infra.test.js`, rows L107 to L118 of `ledger-v2.md`. L112 to L116 are the advisor's
+counterexamples of 2026-12-11, each built as he built it against version 1; L117 and L118 those
+of his review of release 0.4.7, with the two cases of L117 found while correcting them; all in the
+fixed test matrix:
 
 | Row | Scenario | Result |
 | --- | --- | --- |
@@ -147,6 +159,8 @@ matrix:
 | L114 | RPC with 1 of 100 answers checkable; 30 of 100; 60 of 100; 60 of 100 with one failed probe | the first two refused for too few checkable samples; the last two accepted |
 | L115 | 1,000 split 500 and 500; the first operator spread to a second failure domain (666.67 under version 1); a provider declaring its own operator and failure domain; a purchaser buying instances: three verified instances of one operator under a limit of two, two not verified, two operators on one verified failure domain; one address admitted twice | 500 and 500 still; the declaration refused by the schema; 666.666666 and 333.333333 for two instances against one, the third beyond the limit; the unverified ones one unit; one operator for the shared domain; the order refused |
 | L116 | a takeover authorized by a string; by the standby's own signature; by an expired, misdirected or other-action authorization; by another provider's; by an authorizer the order does not name; by a valid one | the strings refused by the schema; each other a violation; the valid one accepted |
+| L117 | counted on instances, one operator's second instance in the same failure domain (666.666666 under 0.4.7); the same with no independent domains asked; an operator counted in a domain of its own placing an address, or an instance under a limit of one, in another operator's only domain (the whole budget under 0.4.7); two operators with one domain between them; one provider's evidence twice | 500 and 500; 666.666666 and 333.333333, as the purchaser bought; 500 and 500 in both; one of the two counted; refused |
+| L118 | RPC with one of 100 answered probes timed (accepted under 0.4.7); 96 of 100 timed within the bound; 94 of 100 | the first and the last refused for latency; 96 accepted; the untimed probes no failure of availability or correctness |
 
 ## 5. Where it sits in the economy
 
@@ -161,6 +175,13 @@ type, chain-and-public-infrastructure, and the related-party line where the purc
 provider share an operator.
 
 ## 6. What version 2 does not do
+
+A moment the purchaser signs is the purchaser's word. Its signature on a receipt shows that it
+vouches for the moment received, not that it signed at that moment; the same holds for the moment
+of the reveal. A purchaser and a provider acting together could date a commitment made after the
+reveal as made before it. Before a real payment rests on the moment of a commitment, an anchor of
+time the purchaser does not control is needed - the commitment's hash in a block, or the signature
+of an independent witness; this version names the limit and does not close it.
 
 It does not measure anything itself: the probers are the purchaser's, and how they probe - from
 where, how often, with which requests - is the purchaser's to publish with the order; a prober's
@@ -188,3 +209,5 @@ advisor has accepted this version.
 | P158 | 3: an RPC acceptance needs the order's number and share of checkable samples; failed, uncheckable and wrong samples each counted their own way |
 | P159 | 2, 3: operator, instance and failure domain from the order's admissions; units on operators or verified instances, never on addresses; a limit of instances per operator |
 | P160 | 1, 3: a takeover is authorized only by an authorizer's signature for this provider, target and action, inside its validity; the switch-over itself stays with M5 |
+| P163 | 3: with one provider per failure domain, an operator's instances in one domain count as one and the counted set is a largest set of entities each holding a domain of its own, taken in a stated order; a domain no entity holds counts for the one it adds most to |
+| P164 | 3: an answered probe without a latency counts as slower than the bound; the p95 holds only with 95 percent of the answered probes timed within it |

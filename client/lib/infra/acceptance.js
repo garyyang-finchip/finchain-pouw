@@ -8,7 +8,7 @@
 // of one of the order's authorizers, for that provider, target and action, at that time. The accepted units are
 // counted on operators or on verified instances, never on addresses, and the budget is split by them under a cap per
 // operator, the rest kept. Nothing here sends, holds or issues anything; it is not yet the acceptance of a real
-// payment (decisions.md 44).
+// payment (decisions.md 44, 45).
 "use strict";
 
 const fs = require("fs");
@@ -183,12 +183,16 @@ function judge(order, ctx, ev) {
       // failure of availability and no evidence of correctness
       const checkable = ok.filter((p) => p.height !== undefined && p.answerHash !== undefined && ref.blockHashes[String(p.height)] !== undefined);
       const correct = checkable.filter((p) => p.answerHash === ref.blockHashes[String(p.height)]);
-      const latency = p95(ok.filter((p) => typeof p.latencyMs === "number").map((p) => p.latencyMs));
+      // every answered probe is timed: one without a latency counts as slower than any bound, so the p95 holds only
+      // when at least 95 percent of the answered probes were timed within it
+      const times = ok.map((p) => (typeof p.latencyMs === "number" ? p.latencyMs : Infinity));
+      const timed = times.filter((x) => x !== Infinity).length;
+      const latency = p95(times);
       const availability = atLeast(ok.length, probes.length, t.minAvailability);
       const enough = checkable.length >= t.minCheckableSamples && atLeast(checkable.length, ok.length, t.minSampleCoverage);
       const correctness = atLeast(correct.length, checkable.length, t.minCorrectness);
       const fast = latency !== null && latency <= t.maxP95LatencyMs;
-      reasons.push(`availability ${ok.length}/${probes.length}, checkable samples ${checkable.length}/${ok.length} (at least ${t.minCheckableSamples} and a share of ${t.minSampleCoverage} asked), correct ${correct.length}/${checkable.length}, p95 latency ${latency ?? "none"} ms`);
+      reasons.push(`availability ${ok.length}/${probes.length}, checkable samples ${checkable.length}/${ok.length} (at least ${t.minCheckableSamples} and a share of ${t.minSampleCoverage} asked), correct ${correct.length}/${checkable.length}, p95 latency ${latency === null ? "none" : latency === Infinity ? "not measured" : `${latency} ms`} (${timed}/${ok.length} answered probes timed; an untimed one counts as slower than the bound)`);
       if (probes.length === 0) reasons.push("no probe in the probers' record: nothing to accept");
       if (availability && enough && correctness && fast) units.add("service");
       else reasons.push(`not accepted: ${[availability ? null : "availability", enough ? null : "too few checkable samples", correctness ? null : "correctness", fast ? null : "latency"].filter(Boolean).join(", ")}`);
@@ -232,6 +236,160 @@ function judge(order, ctx, ev) {
   return { units, reasons, violation };
 }
 
+/// The entity a provider's units are counted on, under the order's metering: its operator; or, counted on instances, an
+/// instance whose failure domain the purchaser verified - an operator's verified instances in one failure domain together
+/// when the order wants one provider per failure domain - and an operator's instances not verified together as one.
+/// Never an address.
+function entityOf(order, p) {
+  if (order.metering.unitBasis === "operator") return { key: `${p.operator}`, label: `operator ${p.operator}`, verified: true };
+  if (!p.domainVerified) return { key: `${p.operator}|unverified`, label: `operator ${p.operator}'s instances not verified`, verified: false };
+  if (order.eligibility.oneProviderPerFailureDomain) return { key: `${p.operator}|domain|${p.failureDomain}`, label: `operator ${p.operator}'s instances in ${p.failureDomain}`, verified: true };
+  return { key: `${p.operator}|instance|${p.instance}`, label: `operator ${p.operator}'s instance ${p.instance}`, verified: true };
+}
+
+/// One maximum flow through operators (each at most `cap` entities), entities (each once) and failure domains (each
+/// once), with every entity of `forced` carrying flow, none of them ever dropped again; null when they cannot all.
+/// Returns the flow's value and the domain each entity with flow holds.
+function flowWith(entities, cap, forced) {
+  const out = new Map();
+  const link = (u, v, c) => {
+    const a = { to: v, cap: c, flow: 0 };
+    const b = { to: u, cap: 0, flow: 0 };
+    a.rev = b; b.rev = a;
+    if (!out.has(u)) out.set(u, []);
+    if (!out.has(v)) out.set(v, []);
+    out.get(u).push(a); out.get(v).push(b);
+    return a;
+  };
+  const opEdge = new Map();
+  for (const op of [...new Set(entities.map((e) => e.operator))]) link("S", `o:${op}`, cap);
+  const domains = new Set();
+  for (const e of entities) {
+    opEdge.set(e.key, link(`o:${e.operator}`, `e:${e.key}`, 1));
+    for (const d of e.domains) { link(`e:${e.key}`, `d:${d}`, 1); domains.add(d); }
+  }
+  for (const d of domains) link(`d:${d}`, "T", 1);
+  const augment = (allowed) => {
+    const prev = new Map([["S", null]]);
+    const queue = ["S"];
+    while (queue.length > 0 && !prev.has("T")) {
+      const u = queue.shift();
+      for (const x of out.get(u) ?? []) {
+        if (x.cap - x.flow <= 0 || prev.has(x.to) || !allowed(x)) continue;
+        prev.set(x.to, x);
+        queue.push(x.to);
+      }
+    }
+    if (!prev.has("T")) return false;
+    for (let v = "T"; v !== "S";) { const x = prev.get(v); x.flow += 1; x.rev.flow -= 1; v = x.rev.to; }
+    return true;
+  };
+  let value = 0;
+  // first the forced entities alone, then the others, never undoing a forced entity's flow
+  while (augment((x) => !x.to.startsWith("e:") || forced.has(x.to.slice(2)))) value += 1;
+  if (value < forced.size) return null;
+  const locked = new Set([...forced].map((k) => opEdge.get(k).rev));
+  while (augment((x) => !locked.has(x))) value += 1;
+  const holds = new Map();
+  for (const e of entities) {
+    if (opEdge.get(e.key).flow !== 1) continue;
+    const x = out.get(`e:${e.key}`).find((y) => y.to.startsWith("d:") && y.flow === 1);
+    holds.set(e.key, x.to.slice(2));
+  }
+  return { value, holds };
+}
+
+/// The largest set of entities that can each hold a failure domain of its own, no operator past `cap` of them; among
+/// the largest sets, the one that takes the entities in the order given. An entity that has a domain elsewhere never
+/// takes one from an entity that has no other: placing an address or an instance in another's failure domain gains
+/// nothing. Returns entity key -> the domain it holds.
+function holdDomains(entities, cap) {
+  const most = flowWith(entities, cap, new Set()).value;
+  const kept = new Set();
+  for (const e of entities) {
+    const trial = new Set([...kept, e.key]);
+    const f = flowWith(entities, cap, trial);
+    if (f !== null && f.value === most) kept.add(e.key);
+  }
+  return flowWith(entities, cap, kept).holds;
+}
+
+/// The units of each operator, counted on the order's entities: the same work counts once within an entity; when the
+/// order wants one provider per failure domain each counted entity holds a failure domain of its own, and a domain no
+/// entity holds counts for the one whose providers there add most to it; an operator counts at most the order's number
+/// of entities. Marks each provider counted or not, with the reason.
+function count(order, live) {
+  const instanceBasis = order.metering.unitBasis === "instance";
+  const cap = instanceBasis ? order.metering.maxInstancesPerOperator : 1;
+  const entities = new Map();
+  for (const p of live) {
+    const id = entityOf(order, p);
+    if (!entities.has(id.key)) entities.set(id.key, { ...id, operator: p.operator, providers: [], keys: new Set() });
+    const e = entities.get(id.key);
+    e.providers.push(p);
+    for (const u of p.unitKeys) e.keys.add(u);
+  }
+  const keysIn = (e, domains) => new Set(e.providers.filter((p) => domains.has(p.failureDomain)).flatMap((p) => [...p.unitKeys]));
+  // preferred: a verified entity, then more units, the lower operator, the lower key; an entity's domains, the one
+  // where its providers did most first
+  const ranked = [...entities.values()].sort((x, y) => (Number(y.verified) - Number(x.verified)) || (y.keys.size - x.keys.size) || (x.operator - y.operator) || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+  for (const e of ranked) {
+    const ds = [...new Set(e.providers.map((p) => p.failureDomain))];
+    const size = new Map(ds.map((d) => [d, keysIn(e, new Set([d])).size]));
+    e.domains = ds.sort((a, b) => (size.get(b) - size.get(a)) || (a < b ? -1 : 1));
+  }
+  const counted = new Map(); // entity key -> the domains whose providers count for it
+  const holder = new Map(); // domain -> the entity it counts for
+  if (order.eligibility.oneProviderPerFailureDomain) {
+    for (const [k, d] of holdDomains(ranked, cap)) { counted.set(k, new Set([d])); holder.set(d, entities.get(k)); }
+    for (const d of [...new Set(ranked.flatMap((e) => e.domains))].filter((x) => !holder.has(x)).sort()) {
+      let best = null;
+      let gain = 0;
+      for (const e of ranked) {
+        if (!counted.has(e.key) || !e.domains.includes(d)) continue;
+        const have = keysIn(e, counted.get(e.key));
+        const add = [...keysIn(e, new Set([d]))].filter((u) => !have.has(u)).length;
+        if (add > gain) { best = e; gain = add; }
+      }
+      if (best) { counted.get(best.key).add(d); holder.set(d, best); }
+    }
+  } else {
+    const taken = new Map();
+    for (const e of ranked) {
+      if ((taken.get(e.operator) ?? 0) >= cap) continue;
+      taken.set(e.operator, (taken.get(e.operator) ?? 0) + 1);
+      counted.set(e.key, new Set(e.domains));
+    }
+  }
+  const held = new Map();
+  for (const k of counted.keys()) held.set(entities.get(k).operator, (held.get(entities.get(k).operator) ?? 0) + 1);
+  const units = new Map();
+  const instances = new Map();
+  for (const e of ranked) {
+    const domains = counted.get(e.key);
+    const covered = new Set();
+    for (const p of e.providers) {
+      if (!domains) {
+        p.why.push((held.get(e.operator) ?? 0) >= cap && instanceBasis ? `beyond the order's ${cap} instance(s) per operator`
+          : holder.has(p.failureDomain) ? `failure domain ${p.failureDomain} counted for ${holder.get(p.failureDomain).label}` : "no failure domain of its own");
+        continue;
+      }
+      if (!domains.has(p.failureDomain)) {
+        p.why.push(holder.has(p.failureDomain) && holder.get(p.failureDomain) !== e ? `failure domain ${p.failureDomain} counted for ${holder.get(p.failureDomain).label}` : `the same work already counted for ${e.label}`);
+        continue;
+      }
+      const fresh = [...p.unitKeys].filter((u) => !covered.has(u));
+      if (fresh.length === 0) { p.why.push(`the same work already counted for ${e.label}`); continue; }
+      for (const u of fresh) covered.add(u);
+      p.counted = true;
+      if (instanceBasis) instances.set(e.operator, [...new Set([...(instances.get(e.operator) ?? []), p.instance])].sort());
+    }
+    if (covered.size > 0) units.set(e.operator, (units.get(e.operator) ?? 0) + covered.size);
+  }
+  for (const op of units.keys()) if (!instances.has(op)) instances.set(op, []);
+  return { units, instances };
+}
+
 /// The order's acceptance: every provider judged, eligibility applied, a failure domain counted for one operator,
 /// units counted on the order's basis, and the budget split by accepted units under the cap per operator. Returns
 /// the allocation and what was kept. `reveal` is the purchaser's reveal, needed by state verification and audit.
@@ -246,8 +404,11 @@ function accept(order, evidences, { reveal = null } = {}) {
   const budget = toUnits(order.budget.amount, scale);
 
   const providers = [];
+  const seen = new Set();
   for (const ev of evidences) {
     validate(EVIDENCE, ev, `evidence of ${ev?.provider ?? "(unnamed)"}`);
+    if (seen.has(lower(ev.provider))) throw new Error(`two evidences of ${ev.provider}: one provider brings one`);
+    seen.add(lower(ev.provider));
     const a = admission.get(lower(ev.provider)) ?? null;
     const p = {
       address: lower(ev.provider), operator: a?.operator ?? null, instance: a?.instance ?? null, failureDomain: a?.failureDomain ?? null,
@@ -264,54 +425,9 @@ function accept(order, evidences, { reveal = null } = {}) {
   }
 
   const byMost = (x, y) => y.units - x.units || (x.address < y.address ? -1 : 1);
-  let live = providers.filter((p) => p.eligible && p.units > 0).sort(byMost);
+  const live = providers.filter((p) => p.eligible && p.units > 0).sort(byMost);
   for (const p of providers) p.counted = false;
-
-  // one failure domain, as the purchaser recorded it, counts for one operator: the one whose provider there has most
-  // units, then the lowest operator; services sharing a host, a region and a network fail together
-  if (order.eligibility.oneProviderPerFailureDomain) {
-    const owner = new Map();
-    for (const p of live) {
-      const o = owner.get(p.failureDomain);
-      if (o === undefined) owner.set(p.failureDomain, { operator: p.operator, units: p.units });
-      else if (o.operator !== p.operator && p.units === o.units && p.operator < o.operator) owner.set(p.failureDomain, { operator: p.operator, units: p.units });
-    }
-    live = live.filter((p) => {
-      const o = owner.get(p.failureDomain);
-      if (o.operator === p.operator) return true;
-      p.why.push(`failure domain ${p.failureDomain} counted for operator ${o.operator}`);
-      return false;
-    });
-  }
-
-  // what a unit is counted on: an operator, or an instance whose failure domain the purchaser verified - an operator's
-  // instances not verified count together as one; never an address. The same work counts once within one of them.
-  const entityOf = (p) => (order.metering.unitBasis === "operator" ? `${p.operator}` : p.domainVerified ? `${p.operator}|${p.instance}` : `${p.operator}|unverified`);
-  const entities = new Map();
-  for (const p of live) {
-    const k = entityOf(p);
-    if (!entities.has(k)) entities.set(k, { key: k, operator: p.operator, instance: order.metering.unitBasis === "operator" ? null : (p.domainVerified ? p.instance : null), keys: new Set(), providers: [] });
-    const e = entities.get(k);
-    const fresh = [...p.unitKeys].filter((u) => !e.keys.has(u));
-    if (fresh.length === 0) { p.why.push(`the same work already counted for ${order.metering.unitBasis === "operator" ? `operator ${p.operator}` : `operator ${p.operator}'s instance ${e.instance ?? "(domains not verified)"}`}`); continue; }
-    for (const u of fresh) e.keys.add(u);
-    e.providers.push(p);
-  }
-  // an operator's instances beyond the order's number: the ones with most units, then the lowest instance id, count
-  const perOperator = new Map();
-  const byInstance = (x, y) => (String(x.instance) < String(y.instance) ? -1 : String(x.instance) > String(y.instance) ? 1 : 0);
-  for (const e of [...entities.values()].sort((x, y) => (y.keys.size - x.keys.size) || byInstance(x, y))) {
-    const list = perOperator.get(e.operator) ?? [];
-    if (list.length >= order.metering.maxInstancesPerOperator) {
-      for (const p of e.providers) p.why.push(`beyond the order's ${order.metering.maxInstancesPerOperator} instance(s) per operator`);
-      continue;
-    }
-    list.push(e);
-    perOperator.set(e.operator, list);
-    for (const p of e.providers) p.counted = true;
-  }
-
-  const byOperator = new Map([...perOperator.entries()].map(([op, list]) => [op, list.reduce((n, e) => n + e.keys.size, 0)]));
+  const { units: byOperator, instances: instancesOf } = count(order, live);
   const total = [...byOperator.values()].reduce((a, b) => a + b, 0);
   const cap = (budget * toUnits(order.caps.perOperatorShare, SHARE_SCALE)) / 10n ** BigInt(SHARE_SCALE);
   const operators = [];
@@ -320,7 +436,7 @@ function accept(order, evidences, { reveal = null } = {}) {
     const share = total === 0 ? 0n : (budget * BigInt(units)) / BigInt(total);
     const amount = share > cap ? cap : share;
     paid += amount;
-    operators.push({ operator, units, instances: perOperator.get(operator).map((e) => e.instance).filter((x) => x !== null), amount: fromUnits(amount, scale), capped: share > cap });
+    operators.push({ operator, units, instances: instancesOf.get(operator), amount: fromUnits(amount, scale), capped: share > cap });
   }
   return {
     schema: "finchain-pouw.infra.acceptance/2",
@@ -339,7 +455,8 @@ function accept(order, evidences, { reveal = null } = {}) {
       "an answer counts only when the provider committed to it, the purchaser's key received the commitment before commitBy, and it agrees with the reference revealed after; the order publishes commitments, not answers",
       "a verifier is paid for a correct check, a 'disagree' verdict included when the claim was wrong",
       "a provider's operator, instance and failure domain are the order's admissions, never its own declaration; units are counted on operators or verified instances, never on addresses",
-      "one failure domain counts for one operator; an operator's share is capped",
+      "an answered probe without a latency counts as slower than the bound: the p95 holds only when 95 percent of the answered probes were timed within it",
+      "when the order wants one provider per failure domain, every counted entity holds a failure domain of its own - an operator's instances in one domain count as one - and the counted set is a largest such set, so that a place in another's failure domain gains nothing; an operator's share is capped",
       "a takeover is authorized only by a signature of an authorizer of the order for this provider, target and action, inside its validity",
       "what caps and rounding withhold is kept, never redistributed",
     ],

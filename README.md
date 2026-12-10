@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.7 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.8 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -56,7 +56,9 @@ infrastructure services as purchasable PoUW work with an off-chain acceptance
 and not the acceptance of a real payment, binds every observation, answer and authorization by
 signatures and commitments and counts units on operators or verified instances; the Tokenomics
 revision 2 reports public procurement in three views and maps the route of three stages and five
-segments.**
+segments. Release 0.4.8 corrects ECO-3's counting and latency rule on the advisor's review of
+release 0.4.7 (`docs/decisions.md` 45) and prepares round R3 with two workers, the owner's
+employees under one operator, for the weekend (`docs/r3-operation.md` 4.1).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -290,6 +292,18 @@ experimental prototype, not the acceptance of a real payment. The Tokenomics rev
 (`docs/tokenomics.md` 4.2, 4.3): public procurement as the provider's revenue, the treasury's
 expense and no external demand for the network; the route of three stages and five segments
 against contributions, procurement, costs and income lines. 248 tests.
+
+Release 0.4.8 (2026-12-11) takes in the advisor's review of release 0.4.7 (`docs/decisions.md`
+45). ECO-3: when an order wants one provider per failure domain, an operator's instances in one
+domain count as one and the counted set is a largest set of entities each holding a domain of its
+own, so that a place taken in another's failure domain gains nothing; an answered probe without a
+latency counts as slower than the bound; one provider brings one evidence; the purchaser's
+timestamps are named as the purchaser's word (`docs/infrastructure-services.md` 3, 6; rows L117 and
+L118). Round R3: a second worker, Victor Zhou, under a round file of his own
+(`deployments/finchain-sepolia-r3-w2.round.json`) with the first worker's demander, epochs and
+operator - the two workers under the project's common control, their nodes no condition of the
+round (A96, L119). The weekend's epochs are bound after the policy is read on E05. It records the
+rehearsal of release 0.4.7 from a clean copy of `main`. 251 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -734,7 +748,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/pq3.md` | PQ-3 of the post-quantum round: the scheme and its source, the work account, the path the work takes, the signer, the run on the in-process network, the costs measured, the run on Finchain Sepolia |
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
-| `docs/r3-operation.md` | Round R3's operation package for its worker, an employee of the project: what the round shows and what it does not, the fixed versions, the parties and the values bound into the round file, the fourteen steps from the worker's key to the records, the worker's computer, the acceptance table, what goes wrong and what the round changes nothing of |
+| `docs/r3-operation.md` | Round R3's operation package for its two workers, employees of the project under its common control: what the round shows and what it does not, the fixed versions, the parties and the values bound into the two round files, the fourteen steps from a worker's key to the records and where the second worker's differ, a worker's computer, the acceptance table, what goes wrong and what the round changes nothing of |
 | `docs/tokenomics.md` | Tokenomics version 0.1, revision 2, a draft for review: what PoUW rewards and the six principles, then PQ-1 as chapter 1 - entitlements across a change of credential or a succession, claimed once - then units, roles and flows, work types accounted apart, the incentive budget, FCT's functions and governance's boundaries, packages and financing apart from protocol rewards, losses, abuse, stress tests with example numbers, parameters and who sets them; the chain's own revenue as measured; the three ledgers; public procurement in three views; the route of three stages and five segments; the change table and the parameters left open |
 | `docs/role-payment-matrix.md` | ECO-1: what PoUW rewards in four classes of value and two mechanisms with separate books; the Role & Payment Matrix of twelve roles with where each work fact is recorded, who pays on what basis, incentive eligibility and cost attribution; the PoUW Contribution & Reward Matrix by class; the trace test; the economic records of R3, M6 and the twenty-node test; what ECO-4 changes in the Tokenomics draft |
 | `docs/infrastructure-services.md` | ECO-3: infrastructure services as purchasable PoUW work - RPC, state verification at fixed blocks, a standby with drills, an audit - with each one's commitment, reference, acceptance rule and unit; the order, evidence, attestation and reveal records and the signatures that bind them; the acceptance, its counting on operators or verified instances and the split of a fixed budget; the scenarios tested, the advisor's counterexamples among them; what version 2 does not do |

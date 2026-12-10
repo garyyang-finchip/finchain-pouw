@@ -2,9 +2,10 @@
 
 Status: **draft, release 0.2.5.** Written for a participant who is not the operator of this
 repository. The commands are those of the client's next release; the round's operation package
-(`r3-operation.md`, release 0.4.3) names the exact commit, the epochs and the addresses before
-anything is sent. Its worker is an employee of the project, recorded as internal operational
-verification; what follows holds for her as for a participant from outside.
+(`r3-operation.md`, release 0.4.3, with a second worker in release 0.4.8) names the exact commit,
+the epochs and the addresses before anything is sent. Its two workers are employees of the
+project, under its common control and declared under one operator, recorded as internal
+operational verification; what follows holds for them as for a participant from outside.
 
 ## What round R3 is
 
