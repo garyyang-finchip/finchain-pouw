@@ -1,8 +1,11 @@
-# Finchain PoUW Tokenomics, version 0.1
+# Finchain PoUW Tokenomics, version 0.1, revision 1
 
-Status: **draft of release 0.4.3, for the advisor's review; to be revised as ECO-4 on the basis
-of `role-payment-matrix.md` (release 0.4.4, `decisions.md` 43), which governs where the two
-differ.** Its frame is the owner's: on
+Status: **draft, revision 1 of release 0.4.6 (ECO-4), for the advisor's review.** Revision 1
+takes in the node-economics round of 2026-12-10 - what PoUW rewards in four classes of value, the
+six principles, the twelve roles of `role-payment-matrix.md`, the three ledgers, public
+procurement with the infrastructure profile of `infrastructure-services.md`, the chain's own
+revenue as ECO-2 measured it and five more stress scenarios; section 14 lists every change and
+section 15 every parameter left open (`decisions.md` 43). Its frame is the owner's: on
 2026-12-08 he adopted his advisor's three anchors for this version (`decisions.md` A94, C) -
 structure before numbers, the order of FCT's functions, and packages, financing and protocol
 rewards kept apart. What the frame leaves open is this repository's proposal, P133 to P141, each in
@@ -20,9 +23,36 @@ text says "is", read "is to be".
 | what FCT does, in order, and what governance cannot do (6) | | the post-quantum round's constraints (`decisions.md` 39) |
 | packages, financing and protocol rewards apart (7); losses (8); abuse (9) | | |
 
-Numbers appear in section 10 only, each marked as an example. They show who bears a cost when
-demand falls, a subsidy declines or contribution concentrates; none is a parameter. FCT is a
-working name.
+Numbers appear in section 10 only, each marked as an example, and in section 3.4, which gives
+the chain's revenue as measured. The examples show who bears a cost when demand falls, a subsidy
+declines or contribution concentrates; none is a parameter. FCT is a working name.
+
+### 0.1 What PoUW rewards
+
+PoUW meters and rewards verified useful contribution, never a machine being online, in four
+classes of value (`role-payment-matrix.md` 0, P143): infrastructure and chain services; AI compute
+and resource supply; AI intelligence production; and AI intelligence verification and evaluation.
+AI intelligence production and verification are PoUW's main body; infrastructure is one class
+among the four, never a reward system of its own. Two mechanisms pay for a contribution and
+coexist with separate books: a customer's remuneration for a qualified service it bought, and a
+protocol incentive with its own budget, eligibility, caps and anti-cheat conditions. A qualified
+delivery earns the first by contract and the second only when the period's rules say so; a
+contribution record is neither. A participant of today mining test points is doing PoUW work: its
+receipts are contribution records already, and no redeemable reward exists yet.
+
+### 0.2 Six principles
+
+The advisor's six principles of 2026-12-10 (`decisions.md` 43.1), which this revision follows;
+recorded as his recommendation, the owner's adoption pending:
+
+| | Principle |
+| --- | --- |
+| G1 | capital, infrastructure and useful-work contributions are kept apart: none is the other |
+| G2 | no node earns FCT for being online, synced or holding a wallet |
+| G3 | chain verification and AI-work verification are different work types; verifying the same block again is not mining |
+| G4 | one PoUW economy, no mandated way of production: an own model, a remote service and an own GPU are all compatible, and a model's identity is private by default |
+| G5 | the protocol incentive is a budgeted allocation, not all of anyone's income |
+| G6 | PoUW changes neither Finchain's sequencing nor its finality |
 
 ## 1. Entitlements across a change of key (PQ-1)
 
@@ -157,6 +187,13 @@ such as FCT to a stable asset. None is one coefficient for all.
 | Treasury | holds the protocol's budgets and reserves | the protocol fee and the incentive reserve |
 
 One operator may hold several roles; each payment names the role it pays and its responsibility.
+The full matrix of twelve roles - sequencer, batcher and proposer, challenger, independent chain
+verifier, RPC, data and recovery provider, AI work verifier, AI producer, compute and model
+supplier, agent cell operator, work router, Holder, customer - with where each work fact is
+recorded, who pays on what basis and what is never paid for, is `role-payment-matrix.md` 1; this
+table summarises it by who pays. The chain operator who sequences is paid by the chain's fee
+revenue as section 3.4 measures it, and otherwise by its own funding; a work router by an agreed
+fee or a gain proven against the original quote, never one it declares itself.
 
 ### 3.2 Flows
 
@@ -182,6 +219,19 @@ cost is never counted again at each hand: a bounty a worker receives and pays on
 supplier is the worker's revenue and the worker's cost once each (`specs/economics/1` 4). Version
 0.1 sets no rate for the protocol fee; in the pilots it is zero (P137).
 
+### 3.4 The chain's own revenue, as measured
+
+ECO-2 read Finchain mainnet's fee vaults and its operating roles on 2026-12-10, 21.5 days after
+its genesis (finchain `docs/chain-revenue.md` 7, `decisions.md` 43.4): the four vaults had
+collected 0.0000387 ETH, none withdrawable; the batcher, the proposer and the challenger had spent
+0.3709 ETH on L1. The chain's fee revenue was about 0.0104 percent of its L1 operating spend, before
+any host, power, upkeep or inference cost. It is not zero; it does not support operations. So the
+chain's fee revenue is no source of an operating budget or of the incentive at this stage, and the
+chain runs on the owner's capital (P152). Whether that changes is a question of real demand: the
+fee parameters, the batch cadence and the vaults' terms stay as they are until the data of real
+use says otherwise, and the next reading takes the difference of two records over a whole window
+of the present cadence, never the averages of the first weeks.
+
 ## 4. Work types, accounted apart
 
 The five work types of the economic records - inference and model supply; agent execution and
@@ -201,14 +251,43 @@ Related-party demand is reported on its own line and never as evidence of extern
 ERC-8454's unit boundaries are the tool for an entity's boundary and attribution; ERC-8506's
 supply records state what supply was promised and how it is metered.
 
+The four classes of value of 0.1 meet the five accounting work types this way:
+
+| Class of value | Accounting work type |
+| --- | --- |
+| Infrastructure and chain services | chain and public infrastructure |
+| AI compute and resource supply | inference and model supply |
+| AI intelligence production | inference and model supply; agent execution and orchestration |
+| AI intelligence verification and evaluation | verification |
+| (capability building, which is no class of value until it delivers) | capability building |
+
+### 4.1 Three ledgers, and the rules between them
+
+The service ledger holds customer revenue, procurement, refunds, operating costs, receivables,
+payables and cash; the contribution ledger holds the identity of the work, its specification, the
+verification result, the recognized contribution and its GMU; the reward ledger holds the
+incentive budget, eligibility, allocations, claims and what is owed and not yet paid. Five rules
+hold between them (P153):
+
+| Rule | What it prevents |
+| --- | --- |
+| A qualified contribution does not by itself earn a protocol incentive: it earns the customer's payment by contract, and the incentive only under the period's eligibility and budget | the contribution ledger read as a claim on the reward ledger |
+| A public capability - an independent endpoint, a standby, a verification service - may be bought per verified window, not per transaction (`infrastructure-services.md`) | readiness that is never used going unpaid, or paid per request inflated for it |
+| A higher cost earns no higher reward: an operator that delivers the same service at a greater cost bears the difference | rewards that rise with a cost the operator reports |
+| A purchase between related parties is listed apart from independent demand and is never a basis for more incentive | the loop of section 9 |
+| A contribution's metering, a service's market price, an incentive allocation and an asset's exchange price are recorded apart | one figure standing for four relations (section 2) |
+
 ## 5. The incentive budget
 
 ### 5.1 Two funding lines
 
 Service remuneration comes from customers, priced in the pricing unit, and is the worker's for a
-qualified delivery whatever the worker's own cost. The incentive comes from a capped budget of
-FCT. They are reported apart, so that an operator sees its service profit, its start-up support
-and its exposure to FCT's price separately.
+qualified delivery whatever the worker's own cost. Public procurement comes from a named, funded
+budget for a stated time and buys necessary work with too little commercial revenue - an
+independent capability, a verification service, a standby. The incentive comes from a capped
+budget of FCT. The three are reported apart, so that an operator sees its service profit, what it
+was paid as a public supplier, its start-up support and its exposure to FCT's price separately.
+The chain's fee revenue is not among them at this stage (3.4).
 
 ### 5.2 A budget fixed before it is split
 
@@ -250,7 +329,10 @@ The functions, in the order the owner adopted (A94, C).
 ### 6.1 First: the capped start-up incentive
 
 FCT is allocated, per period and per work-type pool, to qualified contributions of admitted,
-declared participants, under the caps per address and per operator, from the budget of 5.2. The
+declared participants, under the caps per address and per operator, from the budget of 5.2. Every
+class of value of 0.1 is eligible under its profile, and none merely by existing: an endpoint
+earns as an accepted capability under an order, a verifier for a correct check, a producer for a
+qualified delivery, a supplier for supply performed (P154). The
 allocation is a share of the pool in FCT: who receives it bears its price. Three promises are
 never confused - a fixed 10 FCT, FCT worth 10 of the pricing unit, and a share of a pool - and the
 incentive makes only the third. An allocation is claimable after its period has closed and any
@@ -278,7 +360,9 @@ role's terms say: the duty; the trigger, defined in advance; the adjudication, b
 procedure on the evidence (ERC-8471); what is taken and where it goes - first to the party harmed,
 then to the reserve, never burned as support for a price; and the return, at the end of the term
 with no open dispute. An honest shortfall, an ordinary operating loss, a false report and
-collusion are handled apart; a penalty follows a provable violation only.
+collusion are handled apart; a penalty follows a provable violation only. Bonds are for such
+roles only, and not a stake every participant must put up: nobody buys or stakes FCT to run a
+node, to verify the chain for itself or to join.
 
 ### 6.4 Optional: payment
 
@@ -341,6 +425,15 @@ deliveries, a service profit of 150 - 60 - 40 = 50, and receives 5,000 FCT, wort
 | Nodes 20 to 100, demand flat | 100 operators, 2,000 deliveries | 20 deliveries: 30 - 12 - 40 = -22; 1,000 FCT, worth 10 | the operators who joined without demand: the budget does not grow with nodes; expansion is judged on qualified delivery and independent demand |
 | Verification above margin | a separate check costs 1.00, the margin is 0.90 | - | the price carries verification, or it is bought as funded public procurement for a stated time; it is never paid out of the incentive of the workers it checks |
 | Three parties as one | demander, worker and verifier one party, undeclared | an incentive of 50 FCT, worth 0.50, a delivery against the loop's gas and its costs | the honest operators, as far as the caps per demander and per pair and the fixed budget let it go; the relation may stay hidden |
+| Public RPC revenue short | an independent endpoint costs 40 a month; customers pay 10 | - | the provider, unless the endpoint is bought as a public capability under an order for a stated time; it is then paid for accepted availability, from that budget alone |
+| Host A down, the standby started | the sequencer's host fails for a day; an authorized standby takes over | the standby's availability contract pays its readiness whether or not it takes over | the chain operator, for the authorization and the switch-over; the standby is never paid more for having taken over by its own act, which voids its acceptance (P151) |
+| Nodes trading orders to fake demand | ten operators place orders with one another at the minimum bounty | each pays a bounty and gas to collect a share of a pool its own trades enlarge only if they count as independent | the honest operators, as far as declaration, the caps per pair and the exclusion of related demand from the growth line hold; undeclared trading among strangers is the residue no rule finds |
+| Gas revenue below the L1 cost | measured, not an example: 0.0000387 ETH of fee revenue against 0.3709 ETH of L1 spend in 21.5 days (3.4) | - | the chain operator's capital; no budget is written against the chain's fees, and no node is promised a share of them |
+| After the subsidy ends | the start-up line reaches zero; customers pay 1.50 a delivery, costs as above | the operators whose service profit is positive keep working: with demand at 2,000 a month among 20 operators, 100 deliveries and a service profit of 50 each, all of them | everyone whose margin was the subsidy; the network's size after the subsidy is what its customers pay for, which is what the subsidy was to find out |
+
+Every scenario reports, for the operators and for the treasury, the operating profit, the cash
+burned, the funding gap, the dependence on subsidy and whether the budget is sustainable, and none
+presumes that most operators profit.
 
 ## 11. Parameters and who sets them
 
@@ -377,3 +470,40 @@ issued, and the ML-DSA comparison where section 1.7 depends on a scheme's cost.
 | P139 | 6.2: what governance can and cannot do |
 | P140 | 7: packages, financing and protocol rewards apart; no FCT with a seat |
 | P141 | 10: the stress tests of version 0.2 run on its numbers, with these scenarios at least |
+| P152 | 3.4: the chain's fee revenue is no source of an operating budget or of the incentive at this stage; it is entered as measured, beside its cost |
+| P153 | 4.1: the three ledgers and the five rules between them |
+| P154 | 6.1: every class of value is eligible for the incentive under its profile, none merely by existing |
+| P155 | 10: the stress tests of version 0.2 include the five scenarios added in revision 1, and report profit, cash, funding gap, subsidy dependence and budget sustainability |
+
+## 14. What revision 1 changed
+
+| Where | Change | From |
+| --- | --- | --- |
+| Status, 0 | revision 1; section 3.4's measured figures named beside the examples | ECO-4 |
+| 0.1 (new) | what PoUW rewards: four classes of value, two mechanisms, the main body named | `role-payment-matrix.md` 0; the correction of 2026-12-10 |
+| 0.2 (new) | the six principles G1 to G6, as the advisor's recommendation | `decisions.md` 43.1 |
+| 3.1 | the twelve roles referred to, the chain operator and the work router placed | `role-payment-matrix.md` 1 |
+| 3.4 (new) | the chain's own revenue as measured, and its boundary | ECO-2, `decisions.md` 43.4 and 43.6 |
+| 4 | the four classes mapped to the five work types | ECO-1 |
+| 4.1 (new) | the three ledgers and the rules between them | the advisor's recommendation of 2026-12-10 |
+| 5.1 | three income lines - customer, public procurement, incentive - and the chain's fees not among them | ECO-1, ECO-2, ECO-3 |
+| 6.1 | every class of value eligible under its profile, none by existing | P143, P147 |
+| 6.3 | bonds for duty-bearing roles only; no universal staking | the advisor's recommendation of 2026-12-10 |
+| 10 | five scenarios added and what every scenario reports | the advisor's list of ten |
+| 13 | P152 to P155 | this revision |
+
+## 15. Parameters and questions left open
+
+| Open | Who decides | What it waits for |
+| --- | --- | --- |
+| The total cap of the incentive, the budget per period and per class, the decreasing schedule, the growth line's coefficient | the owner, on the executor's proposal in version 0.2 | the data of section 12 |
+| The caps per address, operator, demander and pair under FCT | the owner as steward | the same, and the concentration seen in the twenty-node test |
+| The protocol fee | the owner | real customer revenue; zero in pilots |
+| The first infrastructure order: which service, which budget, which window | the owner | a public capability worth buying (`infrastructure-services.md` 6) |
+| The bonded roles and their terms | the owner | a duty whose breach can be proven, and the dispute procedure that judges it |
+| Weight in governance | the owner | version 0.2 (6.2) |
+| Finchain's fee parameters and batch cadence | the owner | kept as they are; real demand data first (3.4) |
+| The fee vaults' minimum withdrawal of 10 ETH | the owner | a separate study of the vaults' version, 1.6.1, and who can change it; no upgrade for amounts this small |
+| The signature schemes a contract of value accepts | the owner | the ML-DSA comparison on 85422 and the security review (1.7) |
+| Any right for early participants | the owner | its own decision on eligibility, budget and terms (7); none by default |
+| A legal assessment of FCT's design | the owner | before anything is issued |

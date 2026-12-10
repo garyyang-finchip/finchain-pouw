@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.5 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.6 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -48,7 +48,10 @@ project (`docs/r3-operation.md`, A94). Release 0.4.4 records the node-economics 
 2026-12-10 and delivers ECO-1, the roles, payments and PoUW contributions
 (`docs/role-payment-matrix.md`); ECO-2, the chain's revenue and cost reconciliation, is in the
 finchain repository and ran on the mainnet on 2026-12-10: fee revenue 0.0000387 ETH against an L1
-operating spend of 0.371 ETH in 21.5 days (`docs/decisions.md` 43).**
+operating spend of 0.371 ETH in 21.5 days (`docs/decisions.md` 43). Release 0.4.6 delivers ECO-3,
+infrastructure services as purchasable PoUW work with an off-chain acceptance
+(`docs/infrastructure-services.md`), and ECO-4, revision 1 of the Tokenomics draft
+(`docs/tokenomics.md`).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -257,6 +260,16 @@ Release 0.4.5 (2026-12-10) records ECO-2's first run on the Finchain mainnet (`d
 43.4): in 21.5 days the chain's four fee vaults collected 0.0000387 ETH, none withdrawable, while
 the batcher, the proposer and the challenger spent 0.371 ETH on L1 - chain base revenue is zero
 for any budget, and the chain runs on the owner's capital. 238 tests.
+
+Release 0.4.6 (2026-12-10) records the advisor's ruling on ECO-2 (`docs/decisions.md` 43.6) and
+delivers ECO-3 and ECO-4 (43.7, P149 to P155). ECO-3 (`docs/infrastructure-services.md`,
+`specs/infra/1/`, `client/lib/infra/acceptance.js`): RPC, state verification at fixed blocks, a
+standby with drills and an audit as purchasable work, each judged against the purchaser's own
+reference and probers, one operator and one failure domain counted once, a fixed budget split by
+accepted units under a cap per operator - never a node for being online. ECO-4: revision 1 of
+`docs/tokenomics.md`, with what PoUW rewards, the six principles, the chain's revenue as measured,
+the three ledgers, five more stress scenarios, a change table and the parameters left open.
+243 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -702,11 +715,13 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/r3-plan.md` | Round R3, a third party as a worker on the deployment of round R2b: the design - the parties, the round file, the budget, the state checked before, the tender, the steward's scope, the audits and the acceptance table proposed. Not an operation package |
 | `docs/r3-onboarding.md` | A guide for the third party of round R3: what it needs, what happens, what the steward can do, what is published |
 | `docs/r3-operation.md` | Round R3's operation package for its worker, an employee of the project: what the round shows and what it does not, the fixed versions, the parties and the values bound into the round file, the fourteen steps from the worker's key to the records, the worker's computer, the acceptance table, what goes wrong and what the round changes nothing of |
-| `docs/tokenomics.md` | Tokenomics version 0.1, a draft for review: PQ-1 as chapter 1 - entitlements across a change of credential or a succession, claimed once - then units, roles and flows, work types accounted apart, the incentive budget, FCT's functions and governance's boundaries, packages and financing apart from protocol rewards, losses, abuse, stress tests with example numbers, parameters and who sets them; to be revised as ECO-4 |
+| `docs/tokenomics.md` | Tokenomics version 0.1, revision 1, a draft for review: what PoUW rewards and the six principles, then PQ-1 as chapter 1 - entitlements across a change of credential or a succession, claimed once - then units, roles and flows, work types accounted apart, the incentive budget, FCT's functions and governance's boundaries, packages and financing apart from protocol rewards, losses, abuse, stress tests with example numbers, parameters and who sets them; the chain's own revenue as measured; the three ledgers; the change table and the parameters left open |
 | `docs/role-payment-matrix.md` | ECO-1: what PoUW rewards in four classes of value and two mechanisms with separate books; the Role & Payment Matrix of twelve roles with where each work fact is recorded, who pays on what basis, incentive eligibility and cost attribution; the PoUW Contribution & Reward Matrix by class; the trace test; the economic records of R3, M6 and the twenty-node test; what ECO-4 changes in the Tokenomics draft |
+| `docs/infrastructure-services.md` | ECO-3: infrastructure services as purchasable PoUW work - RPC, state verification at fixed blocks, a standby with drills, an audit - with each one's commitment, reference, acceptance rule and unit; the order and evidence records; the acceptance, its consolidation and the split of a fixed budget; the scenarios tested; what version 1 does not do |
 | `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the commitments of the on-chain path (`commitments.md`), the development fixtures, measurement rule version 1 with its stand-in counter, and the ERC-8506 records written for the stand-in (`erc-8506/`) |
 | `specs/erc-8506/2b62b617/` | The four record schemas of ERC-8506 at the pinned commit, byte for byte, with NOTICE and SHA256SUMS (P59, P114) |
 | `specs/economics/1/` | The economic records: the work record and the operating report schemas, and the rules of consolidation (`consolidation.md`) |
+| `specs/infra/1/` | The infrastructure service order and evidence schemas, version 1 (ECO-3) |
 | `docs/production-increment-1.md` | The build of the first production increment: what waits for the model and what does not, the releases, the life of a fixture, the answer bound before it is seen, what a hashlock decides, the module with its audit, the operating report |
 | `deployments/README.md` | The deployment manifest, the configuration a deployment is made from, the files of this directory |
 | `evidence/README.md` | The records kept in this repository and what each is |

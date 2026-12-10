@@ -3619,3 +3619,63 @@ later measures the daily cost since the batch cadence of 2026-12-03.
 | ECO-2's script | against a canned pair of endpoints: the vault arithmetic exact to the wei, the games and bonds summed by status, the ledger's transfers verified and a wrong one refused with the role's spend left pending, no ledger reported as pending; shellcheck at the repository's severity |
 | The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261209T205316Z.json` for release 0.4.4, `evidence/local-run-20261210T061640Z.json` for release 0.4.5) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+### 43.6 The advisor's ruling on ECO-2, 2026-12-10
+
+The owner relayed it on 2026-12-10 after the first run. Recorded as A66 has it.
+
+| Item | The advisor's ruling | Status |
+| --- | --- | --- |
+| ECO-2 | technically accepted, closure recommended: measured on the mainnet, every figure recomputable, nothing pending | advisor recommendation recorded; owner adoption pending |
+| The two deliveries of the first run | to be uploaded and walked | uploaded and walked on 2026-12-10 (finchain `c37a592`, this repository `8607970`) |
+| Finchain's fee parameters | unchanged: the activity is controlled testing, with no data of real demand to price against | advisor recommendation recorded; owner adoption pending |
+| The batch cadence | the present one batch an hour kept; its real daily cost measured first, not judged from the cumulative cost of the early cadence | advisor recommendation recorded; owner adoption pending |
+| The vaults' minimum withdrawal of 10 ETH | unchanged, studied apart: changing it does not solve the revenue and may bring an upgrade and permissions risk; the vaults' version and who can change them to be confirmed first | advisor recommendation recorded; owner adoption pending |
+| ECO-3 and ECO-4 | started at once, in parallel; they wait for nothing | delivered in this release (43.7) |
+| The boundary of the chain's revenue | not zero, but no support for operations: written as "the chain's fee revenue is no source of an operating or incentive budget at this stage", never as "the chain has no revenue"; host, power, upkeep and inference costs come on top | written in `tokenomics.md` 3.4 (P152) |
+| The next reading | the difference of two records over a whole window of the present cadence: the daily L1 cost, the L2 fee revenue and the net, never the averages of the first weeks | written in `tokenomics.md` 3.4 and finchain `docs/chain-revenue.md` 7 |
+| The direction | the core of Finchain AI PoUW is incentivising verifiable AI compute, intelligence production, intelligence verification and other useful work, not feeding every node from the chain's fees; costs, contribution rules and economic duties first, every issuance and parameter decision kept back | the frame of ECO-3 and ECO-4 |
+
+The advisor also recommended that the owner adopt four items still pending, none of which changes
+a mainnet contract, a chain key or a Tokenomics parameter: the principles G1 to G6 and the four
+classes of value, as design principles and not an approval of FCT issuance (43.1); ECO-1's
+framework of roles and contributions, its incentive parameters left to ECO-4 (43.2); PQ-3's
+technical closure on the test network with P132 (42.1); and option A for the mainnet 8454, no
+scheme enabled until the ML-DSA comparison and a security review (42.1). They stay pending until
+the owner adopts them in his words.
+
+### 43.7 ECO-3 and ECO-4
+
+ECO-3 is `infrastructure-services.md` with `specs/infra/1/` and `client/lib/infra/acceptance.js`:
+the four infrastructure services as purchasable work - RPC, state verification at fixed blocks, a
+standby with drills, an audit - each with its commitment, the purchaser's reference, its acceptance
+rule and its unit; an order and its evidence as records under published schemas; the acceptance
+that counts only the order's probers' observations, applies eligibility before units, counts one
+operator and one failure domain once, and splits a fixed budget by accepted units under a cap per
+operator, keeping the rest. `test/infra.test.js` (L107 to L111) simulates each service and each
+cheat. No order is placed and nothing is paid.
+
+ECO-4 is revision 1 of `tokenomics.md`: what PoUW rewards and the six principles (0.1, 0.2), the
+twelve roles (3.1), the chain's own revenue as measured (3.4), the classes of value against the
+work types and the three ledgers with their rules (4, 4.1), three income lines (5.1), every class
+eligible under its profile (6.1), bonds for duty-bearing roles only (6.3), five more stress
+scenarios (10), the change table (14) and the parameters left open (15).
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P149 | The infrastructure service profile, version 1: four services with commitment, reference, acceptance and unit; orders and evidence under published schemas | `infrastructure-services.md` 1, 2; `specs/infra/1/` |
+| P150 | The acceptance of an order: the probers' observations only, eligibility before units, one operator and one failure domain counted once, a fixed budget split under a cap per operator with the remainder kept | `infrastructure-services.md` 3; `client/lib/infra/acceptance.js` |
+| P151 | A standby is paid for verified readiness and drills, never for a takeover by its own act; a sequencer standby waits for M5's authorization and switch-over | `infrastructure-services.md` 1 |
+| P152 | The chain's fee revenue is no source of an operating or incentive budget at this stage; entered as measured, beside its cost | `tokenomics.md` 3.4 |
+| P153 | The three ledgers and the five rules between them | `tokenomics.md` 4.1 |
+| P154 | Every class of value is eligible for the incentive under its profile, none merely by existing | `tokenomics.md` 6.1 |
+| P155 | Version 0.2's stress tests include the five scenarios added in revision 1 and report profit, cash, funding gap, subsidy dependence and budget sustainability | `tokenomics.md` 10 |
+
+### 43.8 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| The tests | 243 pass |
+| ECO-3 | five scenarios off chain: each service's acceptance, a provider measuring itself, a node merely online, one operator's five addresses, a shared failure domain, a related party, an unadmitted provider, a rogue takeover, an echoed wrong claim, twenty more providers under the same budget |
+| The rehearsal | 98 of 98 from a clean copy, each source file's SHA-256 that of the delivered file (`evidence/local-run-20261210T064311Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

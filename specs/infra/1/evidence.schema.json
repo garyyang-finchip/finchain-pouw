@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:infra/1/evidence",
+  "title": "Infrastructure service evidence, version 1",
+  "description": "What one provider did under one order: the provider as declared, and the observations - probes, checkpoints and drills by the purchaser's probers, reports and audits by the provider, a takeover with its authorization. See docs/infrastructure-services.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "orderId",
+    "provider",
+    "observations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "finchain-pouw.infra.evidence/1"
+    },
+    "orderId": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "address",
+        "operator",
+        "admitted",
+        "failureDomain"
+      ],
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{40}$"
+        },
+        "operator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "admitted": {
+          "type": "boolean"
+        },
+        "failureDomain": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the host provider, region and network the service runs in, as declared: services that share one fail together"
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "observer",
+          "at"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "probe",
+              "report",
+              "checkpoint",
+              "drill",
+              "takeover",
+              "audit"
+            ]
+          },
+          "observer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answerHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "latencyMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "block": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "computedRoot": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "verdict": {
+            "enum": [
+              "agree",
+              "disagree"
+            ]
+          },
+          "lagBlocks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recoverySeconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "authorization": {
+            "type": "string"
+          },
+          "figuresSha256": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "environment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -141,8 +141,7 @@ contributions and its procurement rules; the start-up incentive of 6.1 is open t
 section 2 under its profile, never to infrastructure alone or to production alone; chain fee
 revenue becomes a third income source of the operator who sequences, entered only as
 `chain-revenue.md` reads it; and the stress tests of `tokenomics.md` 10 gain the scenarios of
-`decisions.md` 43.2. Until ECO-4, the draft stands as delivered in 0.4.3 and this page governs
-where the two differ.
+`decisions.md` 43.2. Revision 1 of the draft, release 0.4.6, takes these in (`tokenomics.md` 14).
 
 ## 6. Proposals
 
