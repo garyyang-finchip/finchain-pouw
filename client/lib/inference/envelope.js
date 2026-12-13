@@ -175,4 +175,20 @@ function checkEnvelope(env) {
   return findings;
 }
 
-module.exports = { SCHEMA, ROLE, SUPPLY_FORMS, FACT_STATUS, AVAILABILITY, PAYMENT_STATES, COUNTER_STATEMENT, SUPPLY_STATEMENT, OWNER_PAYMENT_STATEMENT, TEST_CHAINS, envelopeHash, build, checkEnvelope };
+/// An envelope the worker serves (M6, P168: a cell publishes it under its documents endpoint):
+/// fetched from an HTTPS URL, parsed, and nothing else - `checkEnvelope` and the reveal's hash judge
+/// it. `fetchImpl` is the platform's fetch unless given.
+async function fetchEnvelope(url, { fetchImpl = globalThis.fetch, maxBytes = 1 << 20 } = {}) {
+  if (!/^https:\/\//i.test(String(url))) throw new Error("an envelope is fetched from an HTTPS URL");
+  if (typeof fetchImpl !== "function") throw new Error("no fetch available to read a served envelope");
+  const res = await fetchImpl(url, { redirect: "error" });
+  if (!res.ok) throw new Error(`fetching the envelope: HTTP ${res.status}`);
+  const text = await res.text();
+  if (Buffer.byteLength(text, "utf8") > maxBytes) throw new Error(`the served envelope is over ${maxBytes} bytes`);
+  let env;
+  try { env = JSON.parse(text); } catch (e) { throw new Error(`the served envelope is not JSON: ${e.message}`); }
+  if (!env || env.schema !== SCHEMA) throw new Error(`the served document is not a ${SCHEMA}`);
+  return env;
+}
+
+module.exports = { SCHEMA, ROLE, SUPPLY_FORMS, FACT_STATUS, AVAILABILITY, PAYMENT_STATES, COUNTER_STATEMENT, SUPPLY_STATEMENT, OWNER_PAYMENT_STATEMENT, TEST_CHAINS, envelopeHash, build, checkEnvelope, fetchEnvelope };

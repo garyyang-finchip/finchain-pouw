@@ -374,7 +374,7 @@ own lines and hold M6 up no more than it holds them.
 | Step | What | Accepted when |
 | --- | --- | --- |
 | M6-0 | the architecture and account relations locked on both units, each identity and authorization read from the chain or the host | both unit records complete, every relation reviewable, no key copied |
-| M6-1 | the adapter: FOGA's optional `pouw` module against the frozen `specs/cell-adapter/1/` | FOGA controls one work flow on a development network; every refusal with its gate and nothing sent |
+| M6-1 | the adapter: FOGA's optional `pouw` module against the frozen `specs/cell-adapter/1/`. The finchain-pouw part is built in release 0.4.10 (the specification, its vectors, `pouw cell-check`, the task payload, the served envelope; `decisions.md` 47); the FOGA part is next | FOGA controls one work flow on a development network; every refusal with its gate and nothing sent |
 | M6-2 | the first end-to-end real-model task on 85422 | one task from discovery to the on-chain receipt and the sealed epoch's audit, recomputable; a wrong delivery refused; both units |
 | M6-3 | continuous operation and recovery, the ERC-8523 drills | the same cell restores its commitments and continues; automatic restart, program recovery and self-repair told apart |
 | M6-4 | the replication package, M6 Reference AI PoUW Node v1 | a second clean machine completes a new task from the package |

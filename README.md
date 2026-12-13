@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.4.9 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.4.10 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -63,7 +63,10 @@ the owner's strategic alignment of 2026-12-11 (`docs/decisions.md` A97, 46): M6,
 Node as the PoUW base unit, is the first priority, and its integration design and implementation
 package is `docs/m6-ai-node.md` - the capability and gap matrix, the interfaces and authorization
 paths, the five steps M6-0 to M6-4, the two integration hosts E05 and Node-C, and the first
-end-to-end task on 85422; round R3 goes on as an auxiliary line.**
+end-to-end task on 85422; round R3 goes on as an auxiliary line. Release 0.4.10 builds the first
+part of M6-1 under this repository: the frozen cell adapter specification `specs/cell-adapter/1/`
+with its vectors, the read-only readiness check `pouw cell-check`, the task payload in the
+tender's URI and the envelope fetched by hash (`docs/m6-ai-node.md` 5.2; rows L120 to L123).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -321,6 +324,24 @@ pairs, configuration, admission and direct entry; the task-URI payload and the s
 the plan, acceptance checklists and tests of M6-0 to M6-4; the first task on the i2 deployment
 with a wrong-reference fixture. Round R3 is demoted to an auxiliary line, its files unchanged.
 Nothing is built in this release; questions Q34 and Q35 are open for the owner. 251 tests.
+
+Release 0.4.10 (2026-12-14) builds the first part of M6-1, the finchain-pouw side of the adapter
+(`docs/m6-ai-node.md` 5.2; `docs/decisions.md` 47; P173 to P176): `specs/cell-adapter/1/`, the
+specification a FOGA cell - or any worker on another machine - is built against, frozen from this
+release: the deployment's reads, the readiness of an account, the task payload a tender's URI
+carries (`task-uri.schema.json`), the worker's flow with every encoding, the served envelope, the
+records, and `vectors.json` written by `scripts/cell-adapter-vectors.js` from the development
+fixtures and fixed stand-in inputs, with six ABI fragments copied from the client's own. The
+client gains `pouw cell-check --account` (read-only, one block: admission, operator, guard, the
+profile in force, the account's revision-3 views, the two allow-list pairs by selector, the
+balance; exit 2 on a finding), `inference demand --publish data|<https base>` (the payload in the
+URI, under an 8192-byte cap, or served), `inference task <tokenId>` (the payload read as a worker
+reads it and checked against the task hash, the verifier's root and the specification) and
+`inference confirm --envelope-url` (the envelope fetched from where the cell serves it; file or
+URL, its hash must be the one revealed). `MockFogaCellAccount` stands in for the account in the
+tests: through its `execute` the operator key commits and reveals under the specification's
+encoding and the account is paid (L120 to L123). No contract of the deployment changes; FOGA's
+side of M6-1 is the next delivery, in the `foga` repository. 255 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -583,7 +604,9 @@ client/                the reference client: pouw.js, lib/, abi/
   lib/inference/         the first production profile: task identities and fixture sets, the
                          evaluator, the measurement, the envelope, the recount; and from 0.2.9 the
                          commitments and proofs (commit.js), the reference parties' steps on chain
-                         (chain.js, cli.js) and the ERC-8506 mapping (erc8506.js)
+                         (chain.js, cli.js) and the ERC-8506 mapping (erc8506.js); from 0.4.10 the
+                         task payload of a tender's URI (task-uri.js) and the readiness check of a
+                         cell account (cell-check.js)
   lib/jsonschema.js      the validator of the published schemas: every keyword enforced or refused
   lib/falcon.js          Falcon-512 keys and signatures, from the NIST encodings to the verifiers'
 test/                  the test suite; v2.*.test.js for ledger v2, vectors/ for the typed statements
@@ -632,6 +655,8 @@ scripts/               the tooling of a deployment and a round
   identity-check.js      who is who on a chain whose agents are contract accounts (read-only)
   cell-probe.js          what the cell guard would answer for each contract account, and the gas
                          of the guard and the signature check against the bounds (read-only)
+  cell-adapter-vectors.js  specs/cell-adapter/1/vectors.json from the client's code and fixed
+                         stand-in inputs; --check compares it with what is committed
   chain-reading.js       an endpoint's head age, finality lag, fee cap and data fee, and whether an
                          address's funds cover a budget of gas and transactions (read-only)
   local-run.js           the rehearsal of round R2 on a development network
@@ -770,6 +795,7 @@ future asset. `docs/acceptance-matrix.md`, section 10, has the full list.
 | `docs/tokenomics.md` | Tokenomics version 0.1, revision 2, a draft for review: what PoUW rewards and the six principles, then PQ-1 as chapter 1 - entitlements across a change of credential or a succession, claimed once - then units, roles and flows, work types accounted apart, the incentive budget, FCT's functions and governance's boundaries, packages and financing apart from protocol rewards, losses, abuse, stress tests with example numbers, parameters and who sets them; the chain's own revenue as measured; the three ledgers; public procurement in three views; the route of three stages and five segments; the change table and the parameters left open |
 | `docs/role-payment-matrix.md` | ECO-1: what PoUW rewards in four classes of value and two mechanisms with separate books; the Role & Payment Matrix of twelve roles with where each work fact is recorded, who pays on what basis, incentive eligibility and cost attribution; the PoUW Contribution & Reward Matrix by class; the trace test; the economic records of R3, M6 and the twenty-node test; what ECO-4 changes in the Tokenomics draft |
 | `docs/infrastructure-services.md` | ECO-3: infrastructure services as purchasable PoUW work - RPC, state verification at fixed blocks, a standby with drills, an audit - with each one's commitment, reference, acceptance rule and unit; the order, evidence, attestation and reveal records and the signatures that bind them; the acceptance, its counting on operators or verified instances and the split of a fixed budget; the scenarios tested, the advisor's counterexamples among them; what version 2 does not do |
+| `specs/cell-adapter/1/` | The cell adapter specification, version 1 (M6-1, frozen from release 0.4.10): what a FOGA cell or any worker on another machine reads, computes and sends to take a tender of the g1.inference profile - the readiness of an account, the task payload (`task-uri.schema.json`), the flow, the served envelope - with six ABI fragments and the vectors (`vectors.json`, written by `scripts/cell-adapter-vectors.js`) |
 | `specs/g1.inference/1/` | The specification of the first production profile, version 1: the instruction, the output schema, the canonical forms (`canonicalization.md`), the commitments of the on-chain path (`commitments.md`), the development fixtures, measurement rule version 1 with its stand-in counter, and the ERC-8506 records written for the stand-in (`erc-8506/`) |
 | `specs/erc-8506/2b62b617/` | The four record schemas of ERC-8506 at the pinned commit, byte for byte, with NOTICE and SHA256SUMS (P59, P114) |
 | `specs/economics/1/` | The economic records: the work record and the operating report schemas, and the rules of consolidation (`consolidation.md`) |

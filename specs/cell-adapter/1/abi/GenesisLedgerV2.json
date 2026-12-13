@@ -1,0 +1,355 @@
+{
+  "schema": "finchain-pouw.abi-fragment/1",
+  "specification": "cell-adapter/1",
+  "contract": "GenesisLedgerV2 (manifest contracts.GenesisLedgerV2); read-only for a cell",
+  "source": "client/abi/GenesisLedgerV2.json",
+  "note": "A fragment: the functions and events the adapter uses, copied from the client's ABI. The full ABI is in the source named.",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "uint64",
+          "name": "epoch",
+          "type": "uint64"
+        },
+        {
+          "internalType": "address",
+          "name": "worker",
+          "type": "address"
+        }
+      ],
+      "name": "allocation",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "contentKeyOwner",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint64",
+          "name": "epoch",
+          "type": "uint64"
+        }
+      ],
+      "name": "epochSummary",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint64",
+              "name": "epoch",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "opened",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "ended",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "isSealed",
+              "type": "bool"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "seed",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "digest",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "receiptCount",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint32",
+              "name": "paramsVersion",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint128",
+              "name": "budget",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint128",
+              "name": "budgetG0",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint128",
+              "name": "budgetG1",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint128",
+              "name": "measuredG0",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint128",
+              "name": "measuredG1",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint128",
+              "name": "subsidizedG0",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint128",
+              "name": "subsidizedG1",
+              "type": "uint128"
+            }
+          ],
+          "internalType": "struct EpochSummary",
+          "name": "out",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "policy",
+      "outputs": [
+        {
+          "internalType": "contract IGenesisPolicyV2",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "receipt",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint64",
+              "name": "epoch",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint8",
+              "name": "pool",
+              "type": "uint8"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "profileId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "address",
+              "name": "worker",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "counterparty",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "sender",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "authorization",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "role",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "unit",
+              "type": "uint8"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "workId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "parent",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "envelopeHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "contentKey",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "inputHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "outputHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "contributionId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "recordedAt",
+              "type": "uint64"
+            }
+          ],
+          "internalType": "struct Receipt",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "receiptCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "receiptOfContribution",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "status",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint8",
+              "name": "verdict",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "ineligible",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "relation",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "gmuMeasured",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "gmuSubsidized",
+              "type": "uint64"
+            },
+            {
+              "internalType": "address",
+              "name": "verifier",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "duplicateOf",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct Status",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ]
+}

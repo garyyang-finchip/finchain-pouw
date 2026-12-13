@@ -1,8 +1,11 @@
 # M6: the PoUW base unit - integration design and implementation package
 
-Status: **design, release 0.4.9, for the advisor's review and the owner's rulings on its
-questions.** M6 is Finchain's first priority since 2026-12-11 (`decisions.md` A97, 46): the first
-complete, replicable Finchain AI PoUW base unit - Node + FOGA + Agent(Model) + PoUW work interface -
+Status: **design of release 0.4.9; the first part of M6-1 built in release 0.4.10 (section 5.2:
+the frozen `specs/cell-adapter/1/` with its vectors, `pouw cell-check`, the task payload in the
+tender's URI, `confirm --envelope-url`); M6-0's reads waiting on the owner; the owner's rulings on
+Q34 and Q35 waiting.** M6 is Finchain's first priority since 2026-12-11 (`decisions.md` A97,
+46): the first complete, replicable Finchain AI PoUW base unit - Node + FOGA + Agent(Model) +
+PoUW work interface -
 that finds a task, decides whether to take it, does the work with its own intelligence, is verified,
 is paid, records its costs and goes on working after a failure. This package is the five things the
 advisor asked for first (46.1): the capability and gap matrix of what exists (section 3), the
@@ -11,7 +14,8 @@ its acceptance checklists and tests (section 5), the two integration hosts and t
 (section 2), and the execution and evidence plan of the first end-to-end task on Finchain Sepolia
 85422 (section 6). Nothing here is built yet; what exists is reused as it is, and nothing accepted
 is rebuilt. No contract is changed, no chain node or FOGA node is stopped or reconfigured by this
-package, no FCT is issued.
+package, no FCT is issued. Release 0.4.10 builds what section 5.2 lists under this repository
+and changes nothing else of this package's plan.
 
 ## 1. What M6 is, and what it is not
 
@@ -61,7 +65,11 @@ other goes on.
 Read against release 0.4.8 of this repository, FOGA 3.0.2 (`garyyang-finchip/foga`, `main` of
 2026-12-08; the npm packages `@finchtech.ai/foga` and `@finchip.ai/foga` are the same program) and
 the `finchain` repository's node kit v1.1. "Exists" means built, tested and run; "new" means M6
-builds it.
+builds it. Read again on 2026-12-14 against FOGA 3.2.0 (`main` 53f9324; releases 3.1.0, 3.1.1 and
+3.2.0 of 2026-12-12 and 13: nine upstream locks, ERC-8548 revision 2 and ERC-8458 income
+statements, FOGA-Cell-v5, 21 covenants, 96 capabilities): nothing in 3.2 is a `pouw` module, and
+every row of 3.2 below stands; the cell account's revision is still 3, and the release `cell-b`
+moves to at M6-0 (Q34) is 3.2.0 unless the owner says otherwise.
 
 ### 3.1 Node
 
@@ -222,6 +230,15 @@ is a file the worker hands over. For a worker that is a cell on another machine 
   no public URL hands the file over, as today.
 - `pouw inference demand --task-uri` builds the payload; `pouw inference read` shows it.
 
+Built in release 0.4.10, with two differences from the lines above: the payload is built by
+`demand --publish data` (or `--publish <https base URL>`, the file written with `--publish-out`),
+`--task-uri` staying what it was, a URI given as it is; and the payload is read and checked by a
+step of its own, `pouw inference task <tokenId>`, whose record is `finchain-pouw.inference-task/1`
+(exit 2 when it is not a task a worker may act on). The cap is 8192 bytes of URI (`--data-cap`).
+What a cell must compute and send is frozen in `specs/cell-adapter/1/README.md` sections 4 to 6,
+with the vectors; the schema is `specs/cell-adapter/1/task-uri.schema.json`. `confirm` now refuses
+an envelope - file or URL - whose hash is not the one the verifier holds for the reveal.
+
 ## 5. M6-0 to M6-4: the plan, the acceptance checklists, the tests
 
 Each step is delivered and accepted on its own; a step's record is one JSON file under
@@ -244,6 +261,31 @@ before and after). Decision asked of the owner: the FOGA release `cell-b` is upg
 whether the Node-C cell is born before or after the module ships (it can be born now and take the
 module by configuration later).
 
+The reads of M6-0, as commands, each read-only and each from the repository's own directory on
+the host (release 0.4.10 or later checked out; no key file named, none read). On E05, for
+`cell-b`'s account:
+
+    cd ~/finchain-pouw && git pull --ff-only && npm ci --omit=dev
+    node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json \
+      --rpc http://127.0.0.1:8545 --account <cell-b account address> --out out/m6-0-cell-b.json
+    node client/pouw.js status --manifest deployments/finchain-sepolia-i2.json --rpc http://127.0.0.1:8545
+    foga cell status && foga node preflight
+
+On Node-C, once its cell is born (`foga join` through the local node) and the steward has
+admitted and declared the account for the next epoch:
+
+    cd ~/finchain-pouw && git pull --ff-only && npm ci --omit=dev
+    node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json \
+      --rpc http://127.0.0.1:8545 --account <Node-C account address> --out out/m6-0-cell-c.json
+    foga cell status && foga node preflight
+
+`cell-check` exits 0 with READY, 2 with findings (each naming the read and what was expected: a
+pair the owner has not allowed, an admission the steward has not made, a profile not in force);
+either way its record is the unit's worker part of `finchain-pouw.m6-unit/1`, pasted back by
+`cat`. The two allow-list pairs it reads are in `specs/cell-adapter/1/vectors.json` under
+`selectors`; the owner adds them to the account's operator allow-list with FOGA's own command for
+it before the check is run again.
+
 ### 5.2 M6-1: the FOGA-PoUW work adapter
 
 Built in two places, in this order:
@@ -251,6 +293,15 @@ Built in two places, in this order:
 1. `finchain-pouw`: `specs/cell-adapter/1/` with its vectors; `pouw cell-check`; `--task-uri`
    payloads and `--envelope-url`; the tests that a commit made by any address under the
    specification's encoding opens on the verifier (the vectors are the module's tests too).
+   **Delivered in release 0.4.10**: the specification (`README.md`, nine sections, frozen), six
+   ABI fragments, `task-uri.schema.json`, `vectors.json` with its generator
+   (`scripts/cell-adapter-vectors.js --check`), `client/lib/inference/task-uri.js`,
+   `client/lib/inference/cell-check.js`, `demand --publish`, `inference task`,
+   `confirm --envelope-url`, the stand-in `contracts/v2/testing/MockFogaCellAccount.sol` (the
+   revision-3 views, the operator allow-list and `execute`; no FOGA build product), and rows
+   L120 to L123 of `ledger-v2.md` 14 (`test/cell-adapter.test.js`), where the operator key of a
+   stand-in account commits and reveals through the account under the specification's encoding
+   and the account is paid.
 2. FOGA: the `pouw` module - `src/core/pouw.ts` (ABI fragments and reads from the
    specification), `src/tools/pouw.ts` (the six capabilities of 4.2), the skill package
    `pouw-extract/1`, the `pouw` configuration block and scope group, a doctor rule, the module's
@@ -372,6 +423,10 @@ nothing more.
 | P170 | 5: the five steps, each with its acceptance and its record; M6-3's drills telling automatic restart, program recovery and self-repair apart |
 | P171 | 6: the first task - the i2 deployment, one demander, two units under common control, a wrong-reference fixture, the data URI, what is shown and withheld |
 | P172 | 5.5: M6 Reference AI PoUW Node v1 as the replication package, Node-D or Node-E its first clean machine |
+| P173 | 5.2, `specs/cell-adapter/1`: the cell adapter specification version 1 frozen from release 0.4.10 - the deployment's reads, the readiness of an account, the task payload, the worker's flow, the served envelope, the records, the vectors; what version 1 leaves out |
+| P174 | 4.4, `specs/cell-adapter/1` 4: the task payload's two carriers, the 8192-byte cap of the data URI, a label carrying nothing, every part checked against the chain and never against the carrier |
+| P175 | 5.1, `specs/cell-adapter/1` 3: `pouw cell-check` as M6-0's first act on each unit - one block, read-only, exit 2 on any finding; the two allow-list pairs by their selectors; the balance floor |
+| P176 | 4.4, `specs/cell-adapter/1` 6: the envelope served at the cell's documents endpoint and taken by the demander by its hash alone, `confirm` refusing a file or a URL whose hash is not the one revealed |
 
 Questions for the owner: Q34 which FOGA release `cell-b` moves to before M6-1, and whether the
 Node-C cell is born now; Q35 whether the two units stay under operator 1 or the Node-C unit is

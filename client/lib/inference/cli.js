@@ -17,11 +17,13 @@ const measure = require("./measure");
 const { evaluate } = require("./evaluate");
 const commit = require("./commit");
 const v2 = require("../ledger2");
+const taskUri = require("./task-uri");
 
 const UNIT_NAME = ["none", "whole", "not-a-member", "part", "wrong-issuer"];
 
 const RUN_SCHEMA = "finchain-pouw.inference-run/1";
 const READ_SCHEMA = "finchain-pouw.inference-read/1";
+const TASK_SCHEMA = "finchain-pouw.inference-task/1";
 const endpointHost = (rpc) => { try { return new URL(rpc).host; } catch { return "unknown"; } };
 const whole = (v, what) => { if (!/^\d+$/.test(v ?? "")) throw new Error(`${what} is a whole number`); return BigInt(v); };
 const eth = (v, name) => { if (!/^\d+(\.\d+)?$/.test(v ?? "")) throw new Error(`--${name} is an amount in ETH, such as 0.002`); return ethers.parseEther(v); };
@@ -51,16 +53,48 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
   if (step === "demand") {
     const set = task.loadFixtureSet(need(opts.set, "--set"), spec);
     if (set.kind !== "acceptance") throw new Error("--set is the demander's acceptance set (kind acceptance), with the references and the salts");
+    // --publish data | <https base URL>: the tender's URI carries the task payload (task-uri.js)
+    let publish = null;
+    if (opts.publish !== undefined) {
+      const pub = String(opts.publish);
+      publish = pub === "data" ? { mode: "data" } : { mode: "https", base: pub };
+      if (opts["data-cap"] !== undefined) publish.cap = Number(whole(opts["data-cap"], "--data-cap"));
+      if (opts["set-url"] !== undefined) publish.setUrl = String(opts["set-url"]);
+      if (opts["published-set"] !== undefined) publish.setSha256 = fileRef(opts["published-set"]).sha256;
+    } else if (opts["publish-out"] !== undefined) throw new Error("--publish-out writes the payload --publish builds: give --publish data, or --publish <https base URL>");
     const r = await chain.demand(ctx, signer, {
       verifier: inf.verifier, tender: inf.tender, set, fixtureId: need(opts.fixture, "--fixture"), bounty: eth(need(opts["bounty-eth"], "--bounty-eth"), "bounty-eth"),
       commitAfter: Number(whole(need(opts["commit-after"], "--commit-after"), "--commit-after")), revealAfter: Number(whole(need(opts["reveal-after"], "--reveal-after"), "--reveal-after")),
       completions: opts.completions === undefined ? 1 : Number(whole(opts.completions, "--completions")),
-      judgmentWindow: opts["judgment-window"] === undefined ? null : Number(whole(opts["judgment-window"], "--judgment-window")), taskURI: opts["task-uri"] ?? null,
+      judgmentWindow: opts["judgment-window"] === undefined ? null : Number(whole(opts["judgment-window"], "--judgment-window")), taskURI: opts["task-uri"] ?? null, publish,
     });
+    if (opts["publish-out"] !== undefined && r.payload) fs.writeFileSync(opts["publish-out"], taskUri.canonical(r.payload).text + "\n", { flag: "wx" });
+    const where = r.taskURIKind === "data" ? `the task payload is in the tender's URI (${r.taskURI.length} bytes)` : r.taskURIKind === "https" ? `the task payload is to be served at ${r.taskURI}${opts["publish-out"] !== undefined ? ` (written to ${opts["publish-out"]})` : ""}` : `task URI ${r.taskURI} (a label; the task document travels by hand)`;
     return {
       record: record(ctx, rpc, host, { command: "inference-demand", ...r, set: { ...fileRef(opts.set), name: set.name, root: set.root } }),
-      text: `demanded: tender ${r.tokenId} of fixture ${r.fixtureId} (content key ${r.contentKey}), commit by ${r.commitDeadline}, reveal by ${r.revealDeadline}, bounty ${ethers.formatEther(r.bounty)} ETH, ${r.completions} commitment(s) at once (escrow ${ethers.formatEther(r.escrow)} ETH)\n  ${r.transactions.map(txLine).join("\n  ")}`,
+      text: `demanded: tender ${r.tokenId} of fixture ${r.fixtureId} (content key ${r.contentKey}), commit by ${r.commitDeadline}, reveal by ${r.revealDeadline}, bounty ${ethers.formatEther(r.bounty)} ETH, ${r.completions} commitment(s) at once (escrow ${ethers.formatEther(r.escrow)} ETH)\n  ${where}\n  ${r.transactions.map(txLine).join("\n  ")}`,
     };
+  }
+  if (step === "task") {
+    // what a worker elsewhere reads of a tender: its payload, checked against the chain (M6, P168)
+    const tokenId = whole(need(opts._[2], "tokenId"), "tokenId");
+    const pin = ctx.pin;
+    const r = await chain.readTask(ctx, { ...inf, tokenId, at: pin.number, fetchImpl: opts["no-fetch"] ? null : undefined });
+    await g.recheck(ctx.provider, pin);
+    const d = ctx.deployment ?? {};
+    const rec = g.withHashes(g.jsonable({
+      schema: TASK_SCHEMA, environment: d.environment ?? "unspecified", labels: d.labels ?? [], deployment: d.name ?? "unnamed", chainId: ctx.chainId, ledger: ctx.address,
+      snapshot: g.snapshotOf(pin), snapshotTag: pin.tag, snapshotFinality: pin.finality, observedAt: pin.observedAt, endpointHost: endpointHost(rpc), recordedAt: new Date().toISOString(), client: CLIENT, profile: chain.PROFILE, ...r,
+    }));
+    const ok = r.payload !== null && r.findings.length === 0 && r.verifierIsAuthority;
+    const text = [
+      `tender ${tokenId} at block ${pin.number}: ${ok ? "a task a worker may act on" : "not a task a worker may act on"}`,
+      `  URI: ${r.taskURIKind} (${r.taskURI.length} bytes); task hash ${r.taskHash}; root ${r.unitSetRoot}; commit by ${r.commitDeadline}, reveal by ${r.revealDeadline}; bounty ${ethers.formatEther(r.bounty)} ETH`,
+      `  acceptance authority ${r.acceptanceAuthority}${r.verifierIsAuthority ? " (the profile's verifier)" : " (NOT the profile's verifier)"}`,
+      r.payload ? `  payload: fixture ${r.payload.fixture.id}, content key ${r.payload.fixture.contentKey}, request id ${r.payload.taskDocument.requestId}, document ${Buffer.byteLength(r.payload.fixture.document, "utf8")} bytes, proof of ${r.payload.fixture.proof.siblings.length} sibling(s)` : "  payload: none",
+      ...r.findings.map((f) => `  finding: ${f.what}: expected ${f.expected}, found ${f.found}`),
+    ].join("\n");
+    return { record: rec, text, code: ok ? 0 : 2 };
   }
   if (step === "commit") {
     const tokenId = whole(need(opts._[2], "tokenId"), "tokenId");
@@ -137,9 +171,15 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
   if (step === "confirm") {
     const tokenId = whole(need(opts._[2], "tokenId"), "tokenId"); const submissionId = whole(need(opts._[3], "submissionId"), "submissionId");
     const published = chain.loadPublishedSet(need(opts["published-set"], "--published-set"), spec);
-    const env = readJson(need(opts.envelope, "--envelope"));
+    if ((opts.envelope === undefined) === (opts["envelope-url"] === undefined)) throw new Error("the worker's envelope: --envelope <file>, or --envelope-url <https URL> where the worker serves it (M6)");
+    const env = opts.envelope !== undefined ? readJson(opts.envelope) : await envelope.fetchEnvelope(opts["envelope-url"]);
     const findings = envelope.checkEnvelope(env);
     if (findings.length > 0) throw new Error(`the envelope does not agree with itself: ${findings.map((f) => `${f.what} expected ${f.expected}, found ${f.found}`).join("; ")}`);
+    // the envelope confirmed is the one the worker revealed: its hash is on chain
+    const rev = await inf.verifier.revealOf(inf.tender.target, tokenId, submissionId);
+    if (rev.revealedAt === 0n) throw new Error(`tender ${tokenId} submission ${submissionId} is not revealed: nothing to confirm`);
+    if (rev.envelopeHash !== env.envelopeHash) throw new Error(`the envelope's hash ${env.envelopeHash} is not the one revealed on chain, ${rev.envelopeHash}: not the worker's envelope of this delivery`);
+    if (String(env.work?.tender?.tokenId) !== String(tokenId) || String(env.work?.tender?.submissionId) !== String(submissionId)) throw new Error("the envelope names another tender or submission");
     const issuers = ctx.manifest?.profiles?.[chain.PROFILE]?.issuers;
     if (!Array.isArray(issuers)) throw new Error("the manifest names no issuers of the g1.inference profile version");
     const r = await chain.confirm(ctx, signer, { module: inf.module, set: published, issuers: require("./commit").issuerSet(issuers), tokenId, submissionId, contentKey: env.work.contentKey, envelopeHash: env.envelopeHash });
@@ -178,4 +218,4 @@ async function run(step, opts, { ctx, signer, rpc, host, need }) {
   return { record: rec, text, code: r.outcome.kind === 0 ? 3 : 0 };
 }
 
-module.exports = { RUN_SCHEMA, READ_SCHEMA, run };
+module.exports = { RUN_SCHEMA, READ_SCHEMA, TASK_SCHEMA, run };

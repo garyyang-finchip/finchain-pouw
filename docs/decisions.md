@@ -3943,3 +3943,55 @@ declared under an operator of its own for the records (the control is the owner'
 | The tests | 251 pass |
 | The rehearsal | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T200902Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+## 47. M6-1, the finchain-pouw side: the cell adapter specification (release 0.4.10)
+
+### 47.1 What is built
+
+Release 0.4.10 is the first part of M6-1 as `m6-ai-node.md` 5.2 orders it: what this repository
+publishes for FOGA's `pouw` module to be built against, before that module is written. It
+changes no contract of a deployment and no frozen interface; the one new contract is a test
+stand-in under `contracts/v2/testing` and is never deployed.
+
+| Part | What |
+| --- | --- |
+| `specs/cell-adapter/1/README.md` | the specification, nine sections: what the adapter is and is not (the account the worker of record, the direct entry only); the deployment's reads and their check against the chain; the readiness of a cell account, read by read; the task payload and its five checks; the worker's flow, step by step, with the exactly-once rule and the deadlines; the envelope the cell serves; the records; the vectors; what version 1 leaves out. Frozen from this release: a change is version 2 |
+| `specs/cell-adapter/1/abi/` | six fragments copied from the client's own ABIs (the tender contract, the verifier, the module, the policy, the ledger) and the revision-3 views of a FOGA cell account; L120 checks each entry against the client's ABI |
+| `specs/cell-adapter/1/task-uri.schema.json` | the payload's schema, every keyword enforced by the client's validator |
+| `specs/cell-adapter/1/vectors.json` | written by `scripts/cell-adapter-vectors.js` from the development fixtures (pinned by SHA-256) and fixed stand-in inputs: the set's leaves and root, the fixture's content key and proof, the task document and its hash, the payload with its canonical text, hash and data URI, the canonical answer, the commitment, the reveal input, the stand-in envelope with its hash, the two selectors; `--check` fails when the committed file differs |
+| `client/lib/inference/task-uri.js` | build, canonical form, data URI (strict base64, 8192-byte cap), HTTPS fetch (no redirect, 1 MiB), parse, and `verify` against the task hash, the root and the specification |
+| `client/lib/inference/cell-check.js`, `pouw cell-check --account` | the readiness check at one block, record `finchain-pouw.cell-check/1`, exit 2 on a finding |
+| `demand --publish`, `inference task`, `confirm --envelope-url` | the demander's payload in the URI or served; the worker's read of it (`finchain-pouw.inference-task/1`); the demander's confirmation from a served envelope, the hash checked against the reveal for a file and a URL alike |
+| `contracts/v2/testing/MockFogaCellAccount.sol` | the stand-in account: revision, owner, operator, guardian, validity, daily cap, the operator allow-list, `execute` for the owner or an allowed operator |
+| `test/cell-adapter.test.js` | rows L120 to L123 (`ledger-v2.md` 14) |
+
+What the vectors settle for FOGA's side: the commitment names the account, not the operator key
+(L122 shows the same encoding under the operator's address is another commitment); the reveal
+goes through the account's `execute` with the pair allowed; the envelope's hash is in the reveal
+and the envelope is fetched by it; the payload is decoded from the URI and checked against the
+chain before anything is sent.
+
+### 47.2 What this release proposes
+
+| Id | Proposal | Where |
+| --- | --- | --- |
+| P173 | The cell adapter specification version 1, frozen from release 0.4.10: the deployment's reads, the readiness of an account, the task payload, the worker's flow with every encoding, the served envelope, the records, the vectors; a change is version 2 in a new folder; what version 1 leaves out | `specs/cell-adapter/1/README.md`; 47.1 |
+| P174 | The task payload's two carriers - a data URI under 8192 bytes, else served over HTTPS - a label carrying nothing, every part checked against the chain and never against the carrier | `specs/cell-adapter/1/README.md` 4; `m6-ai-node.md` 4.4; L121 |
+| P175 | `pouw cell-check` as M6-0's first act on each unit: one block, read-only, exit 2 on any finding; the two allow-list pairs by their selectors; a balance floor of 0.001 ETH | `specs/cell-adapter/1/README.md` 3; `m6-ai-node.md` 5.1; L122 |
+| P176 | The envelope served at the cell's documents endpoint and taken by the demander by its hash alone: `confirm` refuses a file or a URL whose hash is not the one revealed | `specs/cell-adapter/1/README.md` 6; L123 |
+
+Q34 and Q35 stay open; `m6-ai-node.md` 3 notes that FOGA 3.2.0 (2026-12-13) has no `pouw`
+module and keeps the account at revision 3, so the release `cell-b` moves to at M6-0 is 3.2.0
+unless the owner says otherwise. M6-0's reads are listed as commands in `m6-ai-node.md` 5.1; they
+wait on the owner, and the FOGA side of M6-1 is the next delivery, in the `foga` repository.
+
+### 47.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| Release 0.4.9 on `main` | 2f7c29f, one commit of the owner's, no attribution; its 603 files byte for byte those of the release |
+| FOGA `main` | 53f9324, release 3.2.0 of 2026-12-13; read, nothing of it copied |
+| The tests | 255 pass |
+| The vectors | `scripts/cell-adapter-vectors.js --check`: as generated |
+| The rehearsal | 98 of 98 from a clean copy, each of the 160 source files' SHA-256 that of the delivered file (`evidence/local-run-20261213T192157Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

@@ -1,0 +1,419 @@
+{
+  "schema": "finchain-pouw.cell-adapter-vectors/1",
+  "specification": "cell-adapter/1",
+  "profile": {
+    "name": "g1.inference",
+    "version": 1,
+    "instructionHash": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+    "schemaHash": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+    "outputLimitBytes": 4096,
+    "commitDomain": "0x0852e3f06e1f0d6a6bf91767217897a3aca1822e43616afcda836b45d98242b6",
+    "taskClass": "structured-extraction/1"
+  },
+  "inputs": {
+    "chainId": "31337",
+    "ledger": "0x1000000000000000000000000000000000000001",
+    "tenderContract": "0x1000000000000000000000000000000000000002",
+    "verifier": "0x1000000000000000000000000000000000000003",
+    "demander": "0x2000000000000000000000000000000000000001",
+    "worker": "0x3000000000000000000000000000000000000001",
+    "tokenId": "7",
+    "submissionId": "1",
+    "requestSalt": "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "commitSalt": "0x2222222222222222222222222222222222222222222222222222222222222222",
+    "fixtureSet": {
+      "file": "specs/g1.inference/1/fixtures-dev.json",
+      "sha256": "7602c8586ae64f359901884723bb286504000771ba99bfe6e03b29fff69cf4c2"
+    },
+    "fixtureId": "dev-001"
+  },
+  "set": {
+    "root": "0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08",
+    "leaves": [
+      {
+        "id": "dev-001",
+        "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+        "referenceCommitment": "0x801b47b2ed8e583c95f3450454dc98addf86a5e43b31d6625244781fa915bdf7",
+        "leaf": "0x14d1f8c2fa782607500e697efa9afadee92e2e4ad885dc6d00b5bf5c86c33800"
+      },
+      {
+        "id": "dev-002",
+        "contentKey": "0x3594609a76bee3ba33cb0d58409aaa062c744566d5393ddc4386cd2f61b9d994",
+        "referenceCommitment": "0x2c081f2904adc2ea9c2e0db153012ce2b8ea29d2745c7bf0bcb696b36570520f",
+        "leaf": "0xd64b98ed421c478c65e60da3bdb2647030b932512ee9556d74cf015ae92081b7"
+      },
+      {
+        "id": "dev-003",
+        "contentKey": "0x85510056d04f477b773b0dc9c00493e9fae0d99c8998370ee648d484e5074977",
+        "referenceCommitment": "0xcf8697c35162440e42e42dfe2bc9e62d217dc44cd48d0e665e4616521c57b402",
+        "leaf": "0x5b72b7e0da3ca0f65b8291362b012c59f04953d47f232b63540c14a4f25f8e27"
+      },
+      {
+        "id": "dev-004",
+        "contentKey": "0xa467996e75517b99d39d49985d717c8f1f54bdb86146f73051500080b134d796",
+        "referenceCommitment": "0xce8889eb0a5d3185627499e55bd4f4601e99b63be17cf8e34f67e6010e4166c9",
+        "leaf": "0x82e697785a64c191635b5531d01a97bc92245a936acb12a9169c7a8580d64359"
+      },
+      {
+        "id": "dev-005",
+        "contentKey": "0xa8730275a42023141a822cb7df65f1a0f986c4d4766f543c765df4d48aff8106",
+        "referenceCommitment": "0x2726f9ae0c68453172bb263e3db37d992dce75f433b954eadcbc43ec44c2843e",
+        "leaf": "0xda89dd532fa5723b4c9a92abd910c5bb0c42ec250e137728fa793c55fc9b29e7"
+      },
+      {
+        "id": "dev-006",
+        "contentKey": "0xac3b542c743801fc03a1d48c8ae36945a984a24ee38c45628564fe29786421cb",
+        "referenceCommitment": "0x857abcf07cd6d566311543f6423dc956055e7536f877863983315905621a44d3",
+        "leaf": "0xfc5744847cf8e04892a8ffb6ca0f933cb0b3855d01e776e6eac8502886d6eee4"
+      }
+    ],
+    "publishedSha256": "ce1ec07565644d866da51db705a5bf4aafd5439edbd314e23c8ff7481ecd5fc5"
+  },
+  "fixture": {
+    "id": "dev-001",
+    "document": "INVOICE\n\nNorthwind Traders Pte Ltd\nInvoice No. NW-2026-0417\nDate: 14 March 2026\n\nBill to: Contoso Logistics\n\nDescription                     Amount\nFreight forwarding, March       SGD 1,250.00\n\nTotal due: SGD 1,250.00\nPayable within 30 days.",
+    "normalizedDocumentHash": "0xe2496b7e0b32b332d8fa4348c888dfcb34189abe857743efbd603f9fde336e86",
+    "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+    "referenceCommitment": "0x801b47b2ed8e583c95f3450454dc98addf86a5e43b31d6625244781fa915bdf7",
+    "proof": {
+      "siblings": [
+        "0x5b72b7e0da3ca0f65b8291362b012c59f04953d47f232b63540c14a4f25f8e27",
+        "0x57a47b0a318b3ede6a045e85eef744134e94e3ea4fac21415c3c226a5f25c9a9",
+        "0x61ea13906fe84e4672828e112e42fe58477b2dd2a1988d9374fa2eb46e889f8c"
+      ],
+      "positions": "0"
+    }
+  },
+  "taskDocument": {
+    "document": {
+      "schema": "finchain-pouw.task-document/1",
+      "profile": "g1.inference",
+      "profileVersion": 1,
+      "specification": {
+        "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+        "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14"
+      },
+      "taskDescription": {
+        "taskClass": "structured-extraction/1",
+        "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+        "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+        "document": "0xe2496b7e0b32b332d8fa4348c888dfcb34189abe857743efbd603f9fde336e86"
+      },
+      "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+      "requestId": "0x7115c0deba0bd26d7af03ab65b1bcd8cdb00df9d9e17b3084d13a8b866c3263d",
+      "fixture": {
+        "set": "g1.inference/1 development fixtures",
+        "root": "0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08",
+        "id": "dev-001"
+      }
+    },
+    "canonical": "{\"contentKey\":\"0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1\",\"fixture\":{\"id\":\"dev-001\",\"root\":\"0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08\",\"set\":\"g1.inference/1 development fixtures\"},\"profile\":\"g1.inference\",\"profileVersion\":1,\"requestId\":\"0x7115c0deba0bd26d7af03ab65b1bcd8cdb00df9d9e17b3084d13a8b866c3263d\",\"schema\":\"finchain-pouw.task-document/1\",\"specification\":{\"instruction\":\"0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74\",\"schema\":\"0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14\"},\"taskDescription\":{\"document\":\"0xe2496b7e0b32b332d8fa4348c888dfcb34189abe857743efbd603f9fde336e86\",\"instruction\":\"0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74\",\"schema\":\"0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14\",\"taskClass\":\"structured-extraction/1\"}}",
+    "taskHash": "0x010620f74e33883e3b3806b9a207afdaa704f4ce519b6f7ebc53d3fb73edde99",
+    "tdHash": "0x010620f74e33883e3b3806b9a207afdaa704f4ce519b6f7ebc53d3fb73edde99",
+    "requestId": "0x7115c0deba0bd26d7af03ab65b1bcd8cdb00df9d9e17b3084d13a8b866c3263d"
+  },
+  "taskUri": {
+    "payload": {
+      "schema": "finchain-pouw.task-uri/1",
+      "taskDocument": {
+        "schema": "finchain-pouw.task-document/1",
+        "profile": "g1.inference",
+        "profileVersion": 1,
+        "specification": {
+          "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+          "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14"
+        },
+        "taskDescription": {
+          "taskClass": "structured-extraction/1",
+          "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+          "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+          "document": "0xe2496b7e0b32b332d8fa4348c888dfcb34189abe857743efbd603f9fde336e86"
+        },
+        "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+        "requestId": "0x7115c0deba0bd26d7af03ab65b1bcd8cdb00df9d9e17b3084d13a8b866c3263d",
+        "fixture": {
+          "set": "g1.inference/1 development fixtures",
+          "root": "0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08",
+          "id": "dev-001"
+        }
+      },
+      "fixture": {
+        "id": "dev-001",
+        "document": "INVOICE\n\nNorthwind Traders Pte Ltd\nInvoice No. NW-2026-0417\nDate: 14 March 2026\n\nBill to: Contoso Logistics\n\nDescription                     Amount\nFreight forwarding, March       SGD 1,250.00\n\nTotal due: SGD 1,250.00\nPayable within 30 days.",
+        "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+        "referenceCommitment": "0x801b47b2ed8e583c95f3450454dc98addf86a5e43b31d6625244781fa915bdf7",
+        "proof": {
+          "siblings": [
+            "0x5b72b7e0da3ca0f65b8291362b012c59f04953d47f232b63540c14a4f25f8e27",
+            "0x57a47b0a318b3ede6a045e85eef744134e94e3ea4fac21415c3c226a5f25c9a9",
+            "0x61ea13906fe84e4672828e112e42fe58477b2dd2a1988d9374fa2eb46e889f8c"
+          ],
+          "positions": "0"
+        }
+      },
+      "publishedSet": {
+        "name": "g1.inference/1 development fixtures",
+        "root": "0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08",
+        "sha256": "ce1ec07565644d866da51db705a5bf4aafd5439edbd314e23c8ff7481ecd5fc5",
+        "url": "https://example.invalid/pouw/sets/dev.json"
+      }
+    },
+    "canonical": "{\"fixture\":{\"contentKey\":\"0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1\",\"document\":\"INVOICE\\n\\nNorthwind Traders Pte Ltd\\nInvoice No. NW-2026-0417\\nDate: 14 March 2026\\n\\nBill to: Contoso Logistics\\n\\nDescription                     Amount\\nFreight forwarding, March       SGD 1,250.00\\n\\nTotal due: SGD 1,250.00\\nPayable within 30 days.\",\"id\":\"dev-001\",\"proof\":{\"positions\":\"0\",\"siblings\":[\"0x5b72b7e0da3ca0f65b8291362b012c59f04953d47f232b63540c14a4f25f8e27\",\"0x57a47b0a318b3ede6a045e85eef744134e94e3ea4fac21415c3c226a5f25c9a9\",\"0x61ea13906fe84e4672828e112e42fe58477b2dd2a1988d9374fa2eb46e889f8c\"]},\"referenceCommitment\":\"0x801b47b2ed8e583c95f3450454dc98addf86a5e43b31d6625244781fa915bdf7\"},\"publishedSet\":{\"name\":\"g1.inference/1 development fixtures\",\"root\":\"0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08\",\"sha256\":\"ce1ec07565644d866da51db705a5bf4aafd5439edbd314e23c8ff7481ecd5fc5\",\"url\":\"https://example.invalid/pouw/sets/dev.json\"},\"schema\":\"finchain-pouw.task-uri/1\",\"taskDocument\":{\"contentKey\":\"0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1\",\"fixture\":{\"id\":\"dev-001\",\"root\":\"0x86db0a3ea84dfb56555d3c04a69c3fa3b54da3364dd197c51983acb43b54cf08\",\"set\":\"g1.inference/1 development fixtures\"},\"profile\":\"g1.inference\",\"profileVersion\":1,\"requestId\":\"0x7115c0deba0bd26d7af03ab65b1bcd8cdb00df9d9e17b3084d13a8b866c3263d\",\"schema\":\"finchain-pouw.task-document/1\",\"specification\":{\"instruction\":\"0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74\",\"schema\":\"0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14\"},\"taskDescription\":{\"document\":\"0xe2496b7e0b32b332d8fa4348c888dfcb34189abe857743efbd603f9fde336e86\",\"instruction\":\"0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74\",\"schema\":\"0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14\",\"taskClass\":\"structured-extraction/1\"}}}",
+    "hash": "0xebfcdf98f9c7a370eeadfd152954f8551561a90124869b022f1c36a163841821",
+    "bytes": 1905,
+    "dataUri": "data:application/json;base64,eyJmaXh0dXJlIjp7ImNvbnRlbnRLZXkiOiIweDQyM2EzZmE5N2E4YzE4NjU2Y2VmN2YwMDU2OWM5NjViOWMxMzkyNWU1MWUxYmIzZTIyZmY0ODRlMTQ0YTAwZDEiLCJkb2N1bWVudCI6IklOVk9JQ0VcblxuTm9ydGh3aW5kIFRyYWRlcnMgUHRlIEx0ZFxuSW52b2ljZSBOby4gTlctMjAyNi0wNDE3XG5EYXRlOiAxNCBNYXJjaCAyMDI2XG5cbkJpbGwgdG86IENvbnRvc28gTG9naXN0aWNzXG5cbkRlc2NyaXB0aW9uICAgICAgICAgICAgICAgICAgICAgQW1vdW50XG5GcmVpZ2h0IGZvcndhcmRpbmcsIE1hcmNoICAgICAgIFNHRCAxLDI1MC4wMFxuXG5Ub3RhbCBkdWU6IFNHRCAxLDI1MC4wMFxuUGF5YWJsZSB3aXRoaW4gMzAgZGF5cy4iLCJpZCI6ImRldi0wMDEiLCJwcm9vZiI6eyJwb3NpdGlvbnMiOiIwIiwic2libGluZ3MiOlsiMHg1YjcyYjdlMGRhM2NhMGY2NWI4MjkxMzYyYjAxMmM1OWYwNDk1M2Q0N2YyMzJiNjM1NDBjMTRhNGYyNWY4ZTI3IiwiMHg1N2E0N2IwYTMxOGIzZWRlNmEwNDVlODVlZWY3NDQxMzRlOTRlM2VhNGZhYzIxNDE1YzNjMjI2YTVmMjVjOWE5IiwiMHg2MWVhMTM5MDZmZTg0ZTQ2NzI4MjhlMTEyZTQyZmU1ODQ3N2IyZGQyYTE5ODhkOTM3NGZhMmViNDZlODg5ZjhjIl19LCJyZWZlcmVuY2VDb21taXRtZW50IjoiMHg4MDFiNDdiMmVkOGU1ODNjOTVmMzQ1MDQ1NGRjOThhZGRmODZhNWU0M2IzMWQ2NjI1MjQ0NzgxZmE5MTViZGY3In0sInB1Ymxpc2hlZFNldCI6eyJuYW1lIjoiZzEuaW5mZXJlbmNlLzEgZGV2ZWxvcG1lbnQgZml4dHVyZXMiLCJyb290IjoiMHg4NmRiMGEzZWE4NGRmYjU2NTU1ZDNjMDRhNjljM2ZhM2I1NGRhMzM2NGRkMTk3YzUxOTgzYWNiNDNiNTRjZjA4Iiwic2hhMjU2IjoiY2UxZWMwNzU2NTY0NGQ4NjZkYTUxZGI3MDVhNWJmNGFhZmQ1NDM5ZWRiZDMxNGUyM2M4ZmY3NDgxZWNkNWZjNSIsInVybCI6Imh0dHBzOi8vZXhhbXBsZS5pbnZhbGlkL3BvdXcvc2V0cy9kZXYuanNvbiJ9LCJzY2hlbWEiOiJmaW5jaGFpbi1wb3V3LnRhc2stdXJpLzEiLCJ0YXNrRG9jdW1lbnQiOnsiY29udGVudEtleSI6IjB4NDIzYTNmYTk3YThjMTg2NTZjZWY3ZjAwNTY5Yzk2NWI5YzEzOTI1ZTUxZTFiYjNlMjJmZjQ4NGUxNDRhMDBkMSIsImZpeHR1cmUiOnsiaWQiOiJkZXYtMDAxIiwicm9vdCI6IjB4ODZkYjBhM2VhODRkZmI1NjU1NWQzYzA0YTY5YzNmYTNiNTRkYTMzNjRkZDE5N2M1MTk4M2FjYjQzYjU0Y2YwOCIsInNldCI6ImcxLmluZmVyZW5jZS8xIGRldmVsb3BtZW50IGZpeHR1cmVzIn0sInByb2ZpbGUiOiJnMS5pbmZlcmVuY2UiLCJwcm9maWxlVmVyc2lvbiI6MSwicmVxdWVzdElkIjoiMHg3MTE1YzBkZWJhMGJkMjZkN2FmMDNhYjY1YjFiY2Q4Y2RiMDBkZjlkOWUxN2IzMDg0ZDEzYThiODY2YzMyNjNkIiwic2NoZW1hIjoiZmluY2hhaW4tcG91dy50YXNrLWRvY3VtZW50LzEiLCJzcGVjaWZpY2F0aW9uIjp7Imluc3RydWN0aW9uIjoiMHg3Nzg1M2UyMDYzY2ExZTRlMjcyNGEyYTIwZWIwMzc5NmYxZmVhOTZkYThhMTYwNDExODM5YmRjMmNlNWFiYzc0Iiwic2NoZW1hIjoiMHg1MGMyYzE4NzBjZTRjNzMyODQ2YTBhM2RmODRiOWY2NTcxYTJmYTEwMDkxZjE3ODQxM2M0NGQxMTUzMzhmZDE0In0sInRhc2tEZXNjcmlwdGlvbiI6eyJkb2N1bWVudCI6IjB4ZTI0OTZiN2UwYjMyYjMzMmQ4ZmE0MzQ4Yzg4OGRmY2IzNDE4OWFiZTg1Nzc0M2VmYmQ2MDNmOWZkZTMzNmU4NiIsImluc3RydWN0aW9uIjoiMHg3Nzg1M2UyMDYzY2ExZTRlMjcyNGEyYTIwZWIwMzc5NmYxZmVhOTZkYThhMTYwNDExODM5YmRjMmNlNWFiYzc0Iiwic2NoZW1hIjoiMHg1MGMyYzE4NzBjZTRjNzMyODQ2YTBhM2RmODRiOWY2NTcxYTJmYTEwMDkxZjE3ODQxM2M0NGQxMTUzMzhmZDE0IiwidGFza0NsYXNzIjoic3RydWN0dXJlZC1leHRyYWN0aW9uLzEifX19",
+    "dataUriBytes": 2569
+  },
+  "answer": {
+    "value": {
+      "title": "INVOICE",
+      "issuer": "Northwind Traders Pte Ltd",
+      "date": "2026-03-14",
+      "amount": 1250,
+      "currency": "SGD",
+      "reference": "NW-2026-0417",
+      "parties": [
+        "Northwind Traders Pte Ltd",
+        "Contoso Logistics"
+      ]
+    },
+    "canonical": "{\"amount\":1250,\"currency\":\"SGD\",\"date\":\"2026-03-14\",\"issuer\":\"Northwind Traders Pte Ltd\",\"parties\":[\"Northwind Traders Pte Ltd\",\"Contoso Logistics\"],\"reference\":\"NW-2026-0417\",\"title\":\"INVOICE\"}",
+    "hash": "0x39fe4870a9871b927f2553a163b309b801c34187fd4febe4b84d03e6638e9e21",
+    "bytes": "0x7b22616d6f756e74223a313235302c2263757272656e6379223a22534744222c2264617465223a22323032362d30332d3134222c22697373756572223a224e6f72746877696e64205472616465727320507465204c7464222c2270617274696573223a5b224e6f72746877696e64205472616465727320507465204c7464222c22436f6e746f736f204c6f67697374696373225d2c227265666572656e6365223a224e572d323032362d30343137222c227469746c65223a22494e564f494345227d"
+  },
+  "commitment": {
+    "value": "0x6867039e6a8476bc9cb87e790a793e1845bcf78f13666f8d375a976c3a8ba53f",
+    "encoding": "keccak256(abi.encode(COMMIT_DOMAIN, chainId, taskContract, tokenId, contentKey, worker, answerHash, salt))"
+  },
+  "reveal": {
+    "taskContract": "0x1000000000000000000000000000000000000002",
+    "tokenId": "7",
+    "submissionId": "1",
+    "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+    "referenceCommitment": "0x801b47b2ed8e583c95f3450454dc98addf86a5e43b31d6625244781fa915bdf7",
+    "siblings": [
+      "0x5b72b7e0da3ca0f65b8291362b012c59f04953d47f232b63540c14a4f25f8e27",
+      "0x57a47b0a318b3ede6a045e85eef744134e94e3ea4fac21415c3c226a5f25c9a9",
+      "0x61ea13906fe84e4672828e112e42fe58477b2dd2a1988d9374fa2eb46e889f8c"
+    ],
+    "positions": "0",
+    "answer": "0x7b22616d6f756e74223a313235302c2263757272656e6379223a22534744222c2264617465223a22323032362d30332d3134222c22697373756572223a224e6f72746877696e64205472616465727320507465204c7464222c2270617274696573223a5b224e6f72746877696e64205472616465727320507465204c7464222c22436f6e746f736f204c6f67697374696373225d2c227265666572656e6365223a224e572d323032362d30343137222c227469746c65223a22494e564f494345227d",
+    "salt": "0x2222222222222222222222222222222222222222222222222222222222222222",
+    "envelopeHash": "0xe5005f863a945ca9a2778505b8b5cef24adbffab6a37df9ca45bd38531e51f93"
+  },
+  "envelope": {
+    "document": {
+      "schema": "finchain-pouw.envelope/2",
+      "domain": {
+        "chainId": "31337",
+        "ledger": "0x1000000000000000000000000000000000000001",
+        "profile": "g1.inference",
+        "profileVersion": 1,
+        "evaluator": {
+          "name": "g1.inference-evaluator",
+          "version": "1"
+        },
+        "measurementRule": {
+          "schema": "finchain-pouw.measurement-rule/1",
+          "version": 1,
+          "sha256": "f91acc2bb003c2c3a4bdb6c913b6283032adfbf02d91bd193df98a95d0b339c4"
+        },
+        "canonicalization": {
+          "text": "text/1",
+          "result": "result/1",
+          "task": "task/1"
+        }
+      },
+      "work": {
+        "requestId": "0x7115c0deba0bd26d7af03ab65b1bcd8cdb00df9d9e17b3084d13a8b866c3263d",
+        "workId": "0xe836f21bf5de6b903ff2d0472d5f785eefef74f9050a80f230efc2c7b28c1913",
+        "contentKey": "0x423a3fa97a8c18656cef7f00569c965b9c13925e51e1bb3e22ff484e144a00d1",
+        "tender": {
+          "contract": "0x1000000000000000000000000000000000000002",
+          "tokenId": "7",
+          "submissionId": "1"
+        },
+        "parentWork": null,
+        "role": "intelligence-producer",
+        "worker": "0x3000000000000000000000000000000000000001",
+        "demander": "0x2000000000000000000000000000000000000001",
+        "operators": {
+          "worker": 1,
+          "demander": 3
+        }
+      },
+      "specification": {
+        "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+        "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+        "taskDescription": {
+          "taskClass": "structured-extraction/1",
+          "instruction": "0x77853e2063ca1e4e2724a2a20eb03796f1fea96da8a160411839bdc2ce5abc74",
+          "schema": "0x50c2c1870ce4c732846a0a3df84b9f6571a2fa10091f178413c44d115338fd14",
+          "document": "0xe2496b7e0b32b332d8fa4348c888dfcb34189abe857743efbd603f9fde336e86"
+        },
+        "model": null,
+        "tokenizer": null,
+        "template": null,
+        "serving": null,
+        "inputSerialization": {
+          "template": "default/1",
+          "hash": "0x06d37ca0434b91c1b3334edf111d45c8b1e3c4223685d3afa8bb6b7ea03cd629"
+        },
+        "limits": {
+          "inputLimit": 8000,
+          "outputLimit": 1000,
+          "outputLimitBytes": 4096
+        }
+      },
+      "supply": {
+        "form": "stand-in",
+        "provider": {
+          "class": "none"
+        },
+        "facts": [
+          {
+            "what": "a deterministic stand-in produced the output; no model ran",
+            "status": "declared"
+          }
+        ]
+      },
+      "usage": {
+        "rule": {
+          "schema": "finchain-pouw.measurement-rule/1",
+          "version": 1
+        },
+        "input_tokens": {
+          "count": 780,
+          "counter": {
+            "name": "stand-in",
+            "revision": "0",
+            "standIn": true
+          },
+          "origin": "stand-in"
+        },
+        "cached_input_tokens": null,
+        "generated_tokens": null,
+        "canonical_delivery_tokens": {
+          "count": 49,
+          "counter": {
+            "name": "stand-in",
+            "revision": "0",
+            "standIn": true
+          },
+          "origin": "stand-in"
+        },
+        "reading": [
+          "input_tokens and canonical_delivery_tokens are counts of public content with the counter named, and can be counted again. cached_input_tokens is included in input_tokens, never added to it. generated_tokens is the provider's or the operator's report of raw generation, reasoning included.",
+          "canonical_delivery_tokens is a standardized length of what was delivered, not a part of the tokens generated: no relation between the two is stated.",
+          "a stand-in: not a model's tokenizer, and no count it gives is a count of any model's tokens"
+        ]
+      },
+      "delivery": {
+        "deliveredText": "{\"amount\":1250,\"currency\":\"SGD\",\"date\":\"2026-03-14\",\"issuer\":\"Northwind Traders Pte Ltd\",\"parties\":[\"Northwind Traders Pte Ltd\",\"Contoso Logistics\"],\"reference\":\"NW-2026-0417\",\"title\":\"INVOICE\"}",
+        "deliveredHash": "0x39fe4870a9871b927f2553a163b309b801c34187fd4febe4b84d03e6638e9e21",
+        "canonicalText": "{\"amount\":1250,\"currency\":\"SGD\",\"date\":\"2026-03-14\",\"issuer\":\"Northwind Traders Pte Ltd\",\"parties\":[\"Northwind Traders Pte Ltd\",\"Contoso Logistics\"],\"reference\":\"NW-2026-0417\",\"title\":\"INVOICE\"}",
+        "canonicalHash": "0x39fe4870a9871b927f2553a163b309b801c34187fd4febe4b84d03e6638e9e21",
+        "outcome": "completed",
+        "requestedAt": "2026-12-14T00:00:00.000Z",
+        "deliveredAt": "2026-12-14T00:00:01.000Z"
+      },
+      "verification": {
+        "evaluator": {
+          "name": "g1.inference-evaluator",
+          "version": "1"
+        },
+        "checks": {
+          "C1": {
+            "ok": true,
+            "detail": "one object, valid against the schema, 194 bytes canonical"
+          },
+          "C2": {
+            "ok": true,
+            "detail": "every span occurs in the document after normalization; numbers, dates and enumerations parse"
+          },
+          "C3": null
+        },
+        "verdict": "accepted-pending-reference",
+        "reason": null,
+        "evidence": [
+          {
+            "proposition": "metering",
+            "claim": "input_tokens and canonical_delivery_tokens",
+            "class": "independently-evaluated",
+            "mechanism": "the public counter stand-in@0 on the public content",
+            "doesNotShow": "anything about the tokens that were generated"
+          },
+          {
+            "proposition": "metering",
+            "claim": "generated_tokens and cached_input_tokens",
+            "class": "none",
+            "mechanism": "the provider's or the operator's report",
+            "doesNotShow": "that the named model ran; that the worker operates hardware"
+          },
+          {
+            "proposition": "quality",
+            "claim": "the delivery passed the published checks",
+            "class": "independently-evaluated",
+            "mechanism": "g1.inference-evaluator@1 on the content",
+            "doesNotShow": "correctness beyond the checks; for a fixture, that the reference is right"
+          },
+          {
+            "proposition": "execution",
+            "claim": "the named model produced the output",
+            "class": "none",
+            "mechanism": "the worker's statement",
+            "doesNotShow": "execution: the first increment has no execution evidence"
+          },
+          {
+            "proposition": "origin",
+            "claim": "demand",
+            "class": "none",
+            "mechanism": "the procurement is controlled and labelled",
+            "doesNotShow": "that anyone needed the result"
+          }
+        ],
+        "settlementPath": "commit-reveal-verifier",
+        "dispute": null
+      },
+      "funding": {
+        "modelServiceFundedBy": "nobody: a stand-in",
+        "route": "none",
+        "purchaseRef": null
+      },
+      "payment": {
+        "bounty": {
+          "asset": "native",
+          "amount": "2000000000000000",
+          "payer": "0x2000000000000000000000000000000000000001",
+          "recipient": "0x3000000000000000000000000000000000000001",
+          "state": "unpaid"
+        },
+        "modelCost": null,
+        "gas": null
+      },
+      "availability": {
+        "encoding": "utf-8",
+        "access": "public",
+        "kept": {
+          "where": "the worker's record",
+          "until": "unspecified"
+        },
+        "workerSignature": null,
+        "missing": []
+      },
+      "statements": [
+        "A controlled fixture demonstrates the procedure; it is not evidence of external demand.",
+        "A payment on a test network is a test payment and never income.",
+        "The public counter is a stand-in: no count it gives is a count of any model's tokens.",
+        "The supply is a stand-in: no model produced the output."
+      ],
+      "envelopeHash": "0xe5005f863a945ca9a2778505b8b5cef24adbffab6a37df9ca45bd38531e51f93"
+    },
+    "hash": "0xe5005f863a945ca9a2778505b8b5cef24adbffab6a37df9ca45bd38531e51f93"
+  },
+  "selectors": {
+    "submitFulfillment": "0xb19a3cbf",
+    "reveal": "0x6cb4e8a6",
+    "accountVersionRequired": "3"
+  }
+}

@@ -16,6 +16,7 @@ const permitLib = require("./lib/permit");
 const roundLib = require("./lib/round");
 const t2 = require("./lib/tender2");
 const inferenceCli = require("./lib/inference/cli");
+const cellCheckLib = require("./lib/inference/cell-check");
 
 const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
 
@@ -76,11 +77,18 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        records it, and the envelope says what produced it
   pouw inference demand --set <file> --fixture <id> --bounty-eth <x> --commit-after <s> --reveal-after <s>
                         [--completions <n>] [--judgment-window <s>] [--task-uri <u>]
+                        [--publish data | --publish <https base URL> [--publish-out <file>] [--data-cap <bytes>]
+                         [--set-url <u>] [--published-set <file>]]
                                        the demander: mint a tender of one fixture with the verifier as its
                                        acceptance authority, configure the set's root and the deadlines, fund
                                        the bounty. --set is the demander's acceptance set with its references.
                                        --completions is how many commitments the tender takes at once (default
-                                       1): the contract holds one bounty in escrow for each pending one
+                                       1): the contract holds one bounty in escrow for each pending one.
+                                       --publish makes the tender's URI carry the task payload a worker on
+                                       another machine needs (the task document, the fixture's document, its
+                                       commitment and membership proof; specs/cell-adapter/1): data stores
+                                       it in the URI (up to --data-cap bytes, default 8192), an HTTPS base
+                                       names <base><tokenId>.json, which the demander serves from --publish-out
   pouw inference commit <tokenId> --published-set <file> --fixture <id> --answer-file <file> --task <file>
                         [--stand-in | --supply <file>] [--operator <n>] [--demander-operator <n>] [--envelope-out <file>]
                                        the worker: commit to the answer in the file (a JSON text) by submitting
@@ -100,9 +108,11 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                                        anyone, after the reveal deadline, with the demander's set: settle the
                                        submission when its answer equals the reference, refuse it on the
                                        record when it differs, refuse it as unrevealed when it never opened
-  pouw inference confirm <tokenId> <submissionId> --published-set <file> --envelope <file>
+  pouw inference confirm <tokenId> <submissionId> --published-set <file> (--envelope <file> | --envelope-url <u>)
                                        the demander: confirm the settled delivery to the ledger with the
-                                       worker's envelope hash and the proofs against the version's roots
+                                       worker's envelope hash and the proofs against the version's roots. The
+                                       envelope is a file the worker handed over, or fetched from where the
+                                       worker serves it; either way its hash must be the one revealed on chain
   pouw inference recover <tokenId>
                                        the demander, for a tender whose deliveries can no longer be decided:
                                        release each pending delivery whose judgment window has closed, cancel
@@ -111,6 +121,18 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
   pouw inference read <tokenId> <submissionId>
                                        the delivery at one block, for anyone: configuration, submission,
                                        reveal, outcome, the ledger's receipt
+  pouw inference task <tokenId> [--no-fetch]
+                                       the task a tender carries, read as a worker elsewhere reads it: the
+                                       URI's payload (a data URI decoded, an HTTPS URL fetched unless
+                                       --no-fetch) checked against the task hash the tender binds, the root the
+                                       verifier holds and the specification; exit 2 when it is not a task a
+                                       worker may act on
+  pouw cell-check --account <address>  M6: is a FOGA cell account ready to be a worker of the g1.inference
+                                       profile on this deployment, read-only: admitted and under an operator
+                                       on the policy, its guard binding, the account's revision, owner,
+                                       operator and guardian, the operator allowed to submit on the tender
+                                       contract and to reveal on the verifier, the operator's validity and
+                                       daily cap, the account's balance; exit 2 when something is not ready
 
   --manifest <path>    deployment manifest                       (or POUW_MANIFEST)
   --round <path>       ledger v2: the round file (schema finchain-pouw.round/1) this run is made under. It
@@ -123,7 +145,7 @@ const USAGE = `pouw ${CLIENT.version} - Genesis Mining reference client
                        value, the party admitted and under the round's operator, the tender contract
                        and the tender the round fixes; a round file not filled in, and any constraint
                        that does not hold, means nothing is sent, and the record lists the constraints.
-                       status, verify, audit, work, bridge, round-check, tender
+                       status, verify, audit, work, bridge, round-check, tender, cell-check
   --tender-contract <address>  tender: the ERC-8414 contract (default: the manifest's)
   --rpc <url>          JSON-RPC endpoint                          (or POUW_RPC, else the manifest's rpc)
   --key-file <path>    file with the private key, for work, bridge and seal   (or POUW_KEY_FILE)
@@ -617,11 +639,39 @@ async function tender(opts) {
   return 0;
 }
 
+/// M6: the read-only readiness check of a FOGA cell account as a worker of the g1.inference
+/// profile (client/lib/inference/cell-check.js). No key, nothing sent. --account is this
+/// command's own argument (the ledger's --account, the kernel's, is not taken here).
+async function cellCheck(opts) {
+  const account = need(opts.account, "--account <address of the cell account>");
+  if (!ethers.isAddress(account)) throw new Error("--account is an address");
+  const { account: _taken, ...rest } = opts;
+  const { ctx, rpc } = await open(rest, { pinned: true });
+  if (!ctx.v2) throw new Error("cell-check is for a deployment of ledger v2 that names the g1.inference profile");
+  const minBalanceWei = opts["min-balance-eth"] === undefined ? undefined : ethers.parseEther(String(opts["min-balance-eth"]));
+  const r = await cellCheckLib.cellCheck(ctx, { account, at: ctx.pin.number, ...(minBalanceWei === undefined ? {} : { minBalanceWei }) });
+  await g.recheck(ctx.provider, ctx.pin);
+  const m = ctx.manifest;
+  const view = ctx.deployment ?? m;
+  const record = g.withHashes(g.jsonable({
+    schema: cellCheckLib.SCHEMA, environment: view.environment ?? "unspecified", labels: view.labels ?? [], deployment: m.name ?? "unnamed",
+    chainId: ctx.chainId, ledger: ctx.address, snapshot: g.snapshotOf(ctx.pin), snapshotTag: ctx.pin.tag, snapshotFinality: ctx.pin.finality, observedAt: ctx.pin.observedAt,
+    endpointHost: (() => { try { return new URL(rpc).host; } catch { return "unknown"; } })(), recordedAt: new Date().toISOString(), client: CLIENT, ...r,
+    reading: [
+      "Read-only: no key was read and no transaction was sent. The account was read at the block named: the policy's admission, operator and guard binding, the profile in force, the account's own views and the calls its operator may make, and its balance.",
+      "READY means every read answered as the flow needs; it is a state of the block, not a promise of the next one. A finding names the read that did not, and what was expected.",
+      "Nothing of the account's keys is read or known here; the operator address is the account's own statement.",
+    ],
+  }));
+  emitRecord(opts, record, cellCheckLib.text(r, ctx.pin.number));
+  return r.ready ? 0 : 2;
+}
+
 async function inference(opts) {
-  const step = need(opts._[1], "inference step (demand, commit, reveal, decide, confirm, recover or read)");
+  const step = need(opts._[1], "inference step (demand, commit, reveal, decide, confirm, recover, read or task)");
   if (opts.round !== undefined) throw new Error("--round is not taken by inference: a round file fixes a tender of g1.tender; the profile's tenders are fixed by their set and their deadlines");
   const sends = ["demand", "commit", "reveal", "decide", "confirm", "recover"].includes(step);
-  if (!sends && step !== "read") throw new Error(`unknown inference step ${step}: demand, commit, reveal, decide, confirm, recover or read`);
+  if (!sends && step !== "read" && step !== "task") throw new Error(`unknown inference step ${step}: demand, commit, reveal, decide, confirm, recover, read or task`);
   const { ctx, rpc, signer } = await open(opts, { signer: sends, pinned: !sends });
   if (!ctx.v2) throw new Error("inference is for a deployment of ledger v2 that names the g1.inference profile");
   const host = { node: process.version, platform: `${process.platform}/${process.arch}` };
@@ -634,7 +684,7 @@ async function main() {
   const opts = parse(process.argv.slice(2));
   const command = opts._[0];
   if (opts.help || !command) { console.log(USAGE); return opts.help ? 0 : 1; }
-  const commands = { status, work, bridge, seal, audit, verify, "check-permit": checkPermit, "round-check": roundCheck, tender, inference };
+  const commands = { status, work, bridge, seal, audit, verify, "check-permit": checkPermit, "round-check": roundCheck, tender, inference, "cell-check": cellCheck };
   if (!commands[command]) throw new Error(`unknown command ${command}\n\n${USAGE}`);
   return (await commands[command](opts)) ?? 0;
 }

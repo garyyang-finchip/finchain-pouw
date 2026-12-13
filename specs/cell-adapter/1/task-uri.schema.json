@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finchain-pouw:cell-adapter/1/task-uri",
+  "title": "The task payload a tender of the g1.inference profile carries, version 1",
+  "description": "What a worker on another machine needs to take a tender: the task document the tender binds, the fixture's input document with its reference commitment and membership proof, and the published set's identity. Carried in the tender's taskURI as a data URI (base64 of the canonical text) or served over HTTPS. Every part is checked against the chain, never trusted from the carrier. See specs/cell-adapter/1/README.md section 4.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "taskDocument", "fixture", "publishedSet"],
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" }
+  },
+  "properties": {
+    "schema": { "const": "finchain-pouw.task-uri/1" },
+    "taskDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "profile", "profileVersion", "specification", "taskDescription", "contentKey", "requestId"],
+      "properties": {
+        "schema": { "const": "finchain-pouw.task-document/1" },
+        "profile": { "const": "g1.inference" },
+        "profileVersion": { "type": "integer", "minimum": 1 },
+        "specification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["instruction", "schema"],
+          "properties": { "instruction": { "$ref": "#/$defs/hash" }, "schema": { "$ref": "#/$defs/hash" } }
+        },
+        "taskDescription": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["taskClass", "instruction", "schema", "document"],
+          "properties": {
+            "taskClass": { "type": "string" },
+            "instruction": { "$ref": "#/$defs/hash" },
+            "schema": { "$ref": "#/$defs/hash" },
+            "document": { "$ref": "#/$defs/hash" }
+          }
+        },
+        "contentKey": { "$ref": "#/$defs/hash" },
+        "requestId": { "$ref": "#/$defs/hash" },
+        "fixture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["set", "root", "id"],
+          "properties": {
+            "set": { "type": ["string", "null"] },
+            "root": { "$ref": "#/$defs/hash" },
+            "id": { "type": "string" }
+          }
+        }
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "document", "contentKey", "referenceCommitment", "proof"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "document": { "type": "string" },
+        "contentKey": { "$ref": "#/$defs/hash" },
+        "referenceCommitment": { "$ref": "#/$defs/hash" },
+        "proof": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["siblings", "positions"],
+          "properties": {
+            "siblings": { "type": "array", "items": { "$ref": "#/$defs/hash" } },
+            "positions": { "type": "string", "pattern": "^[0-9]+$" }
+          }
+        }
+      }
+    },
+    "publishedSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "root", "sha256", "url"],
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "root": { "$ref": "#/$defs/hash" },
+        "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "url": { "type": ["string", "null"], "pattern": "^https://" }
+      }
+    }
+  }
+}

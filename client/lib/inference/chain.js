@@ -13,6 +13,7 @@ const commit = require("./commit");
 const { canonicalize } = require("../canonical");
 const t2 = require("../tender2");
 const c2 = require("../client2");
+const taskUri = require("./task-uri");
 
 const ABI = { verifier: require("../../abi/InferenceVerifierV1.json"), module: require("../../abi/InferenceModuleV1.json") };
 const PROFILE = "g1.inference";
@@ -189,13 +190,27 @@ const sent = async (name, promise) => {
 /// `completions` is how many commitments the tender takes at once: the reference ERC-8414 contract
 /// holds a bounty in escrow for every pending submission, so a demander who lets several workers
 /// commit to one fixture funds that many bounties; one of them is paid, the rest stay the demander's.
-async function demand(ctx, signer, { verifier, tender, set, fixtureId, bounty, commitAfter, revealAfter, completions = 1, judgmentWindow = null, settleBy = 0n, requestSalt = null, taskURI = null }) {
+/// `publish` makes the tender's URI carry the task payload a worker elsewhere needs (task-uri.js;
+/// M6, P168): `{ mode: "data" }` stores it in the URI itself, `{ mode: "https", base }` names
+/// `<base><tokenId>.json`, which the demander serves with the payload returned here. Without it the
+/// URI is the label of before, and the task document travels by hand.
+async function demand(ctx, signer, { verifier, tender, set, fixtureId, bounty, commitAfter, revealAfter, completions = 1, judgmentWindow = null, settleBy = 0n, requestSalt = null, taskURI = null, publish = null }) {
   const f = set.fixtures.find((x) => x.id === fixtureId);
   if (!f) throw new Error(`no fixture ${fixtureId} in the set`);
   const spec = task.loadSpec();
   const salt = requestSalt ?? commit.newSalt();
   const requestId = requestIdOf(signer.address, spec, f.contentKey, salt);
   const td = taskDocument(spec, f.document, requestId, { set, fixtureId });
+  let payload = null;
+  if (publish) {
+    if (taskURI !== null) throw new Error("--publish builds the task URI: give one or the other");
+    payload = taskUri.build({ taskDocument: td.document, set, fixtureId, setUrl: publish.setUrl ?? null, setSha256: publish.setSha256 ?? null });
+    if (publish.mode === "data") taskURI = taskUri.toDataUri(payload, { cap: publish.cap ?? taskUri.DEFAULT_DATA_CAP });
+    else if (publish.mode === "https") {
+      if (!/^https:\/\/.+\/$/.test(publish.base ?? "")) throw new Error("--publish is `data`, or an HTTPS base URL ending in / under which <tokenId>.json is served");
+      taskURI = `${publish.base}${await tender.nextId()}.json`;
+    } else throw new Error("publish.mode is data or https");
+  }
   const now = BigInt((await ctx.provider.getBlock("latest")).timestamp);
   const commitDeadline = now + BigInt(commitAfter);
   const revealDeadline = now + BigInt(revealAfter);
@@ -211,7 +226,26 @@ async function demand(ctx, signer, { verifier, tender, set, fixtureId, bounty, c
   return {
     tokenId, demander: signer.address, fixtureId: f.id, contentKey: f.contentKey, requestId, requestSalt: salt, taskDocument: td.document, taskHash: td.taskHash,
     unitSetRoot: set.root, commitDeadline, revealDeadline, judgmentWindow: window, bounty, completions, escrow, transactions,
+    taskURI: taskURI ?? `finchain-pouw:${PROFILE}/1/${f.id}`, taskURIKind: taskUri.kindOf(taskURI ?? ""), ...(payload ? { payload } : {}),
   };
+}
+
+/// The task a tender carries, read as a worker elsewhere reads it (M6, P168): the URI, the payload
+/// it holds or names, and the payload checked against the task hash the tender binds, the root the
+/// verifier holds and the specification. `fetchImpl` reads a served payload.
+async function readTask(ctx, { verifier, tender, tokenId, at = "latest", fetchImpl = undefined }) {
+  const o = { blockTag: at };
+  const uri = await tender.taskURI(tokenId, o);
+  const bound = await tender.taskOf(tokenId, o);
+  const cfg = await verifier.configOf(tender.target, tokenId, o);
+  const terms = await tender.tenderTermsOf(tokenId, o);
+  const authority = await tender.acceptanceAuthorityOf(tokenId, o);
+  const base = { tokenId, taskURI: uri, taskURIKind: taskUri.kindOf(uri), taskHash: bound.taskHash, unitSetRoot: cfg.unitSetRoot, commitDeadline: cfg.commitDeadline, revealDeadline: cfg.revealDeadline, bounty: terms.rewardPerCompletion, acceptanceAuthority: authority, verifierIsAuthority: ethers.getAddress(authority) === ethers.getAddress(verifier.target) };
+  let got;
+  try { got = await taskUri.payloadOf(uri, fetchImpl === undefined ? {} : { fetchImpl }); } catch (e) { return { ...base, payload: null, findings: [{ what: "payload", expected: "a payload this client can read", found: e.message }] }; }
+  if (!got.payload) return { ...base, payload: null, findings: [{ what: "payload", expected: "a data URI or an HTTPS URL of a task payload", found: `a ${got.kind} URI that carries nothing` }] };
+  const findings = taskUri.verify(got.payload, { spec: task.loadSpec(), taskHash: bound.taskHash, unitSetRoot: cfg.unitSetRoot });
+  return { ...base, payload: got.payload, findings };
 }
 
 /// The worker's side, first half: commit to an answer by submitting its commitment as the result
@@ -295,4 +329,4 @@ async function readDelivery(ctx, { verifier, module, tender, tokenId, submission
   };
 }
 
-module.exports = { ABI, PROFILE, refusal, SET_SCHEMA, TASK_DOCUMENT_SCHEMA, SETTLEMENT_PATH, OUTCOME, OUTCOME_NAME, contractsOf, taskDocument, boundTaskDocument, requestIdOf, publishedSet, loadPublishedSet, demand, commitAnswer, reveal, decide, recover, confirmationOf, confirm, readDelivery };
+module.exports = { ABI, PROFILE, refusal, SET_SCHEMA, TASK_DOCUMENT_SCHEMA, SETTLEMENT_PATH, OUTCOME, OUTCOME_NAME, contractsOf, taskDocument, boundTaskDocument, requestIdOf, publishedSet, loadPublishedSet, demand, readTask, commitAnswer, reveal, decide, recover, confirmationOf, confirm, readDelivery };
