@@ -1,9 +1,10 @@
 # M6: the PoUW base unit - integration design and implementation package
 
-Status: **design of release 0.4.9; the first part of M6-1 built in release 0.4.10 (section 5.2:
+Status: **design of release 0.4.9; the first part of M6-1 built in release 0.5.0 (section 5.2:
 the frozen `specs/cell-adapter/1/` with its vectors, `pouw cell-check`, the task payload in the
-tender's URI, `confirm --envelope-url`); M6-0's reads waiting on the owner; the owner's rulings on
-Q34 and Q35 waiting.** M6 is Finchain's first priority since 2026-12-11 (`decisions.md` A97,
+tender's URI, `confirm --envelope-url`); Q34 and Q35 ruled on 2026-12-14 (`decisions.md` A98:
+`cell-b` to FOGA 3.2.0 at M6-0, the Node-C cell born now, both units under operator 1); M6-0's
+reads waiting on the owner.** M6 is Finchain's first priority since 2026-12-11 (`decisions.md` A97,
 46): the first complete, replicable Finchain AI PoUW base unit - Node + FOGA + Agent(Model) +
 PoUW work interface -
 that finds a task, decides whether to take it, does the work with its own intelligence, is verified,
@@ -14,7 +15,7 @@ its acceptance checklists and tests (section 5), the two integration hosts and t
 (section 2), and the execution and evidence plan of the first end-to-end task on Finchain Sepolia
 85422 (section 6). Nothing here is built yet; what exists is reused as it is, and nothing accepted
 is rebuilt. No contract is changed, no chain node or FOGA node is stopped or reconfigured by this
-package, no FCT is issued. Release 0.4.10 builds what section 5.2 lists under this repository
+package, no FCT is issued. Release 0.5.0 builds what section 5.2 lists under this repository
 and changes nothing else of this package's plan.
 
 ## 1. What M6 is, and what it is not
@@ -69,7 +70,7 @@ builds it. Read again on 2026-12-14 against FOGA 3.2.0 (`main` 53f9324; releases
 3.2.0 of 2026-12-12 and 13: nine upstream locks, ERC-8548 revision 2 and ERC-8458 income
 statements, FOGA-Cell-v5, 21 covenants, 96 capabilities): nothing in 3.2 is a `pouw` module, and
 every row of 3.2 below stands; the cell account's revision is still 3, and the release `cell-b`
-moves to at M6-0 (Q34) is 3.2.0 unless the owner says otherwise.
+moves to at M6-0 is 3.2.0 (Q34, ruled 2026-12-14, A98).
 
 ### 3.1 Node
 
@@ -230,7 +231,7 @@ is a file the worker hands over. For a worker that is a cell on another machine 
   no public URL hands the file over, as today.
 - `pouw inference demand --task-uri` builds the payload; `pouw inference read` shows it.
 
-Built in release 0.4.10, with two differences from the lines above: the payload is built by
+Built in release 0.5.0, with two differences from the lines above: the payload is built by
 `demand --publish data` (or `--publish <https base URL>`, the file written with `--publish-out`),
 `--task-uri` staying what it was, a URI given as it is; and the payload is read and checked by a
 step of its own, `pouw inference task <tokenId>`, whose record is `finchain-pouw.inference-task/1`
@@ -257,22 +258,26 @@ Each step is delivered and accepted on its own; a step's record is one JSON file
 
 Acceptance: both records complete; every relation of 4.2 reviewable from them; no key copied; the
 mainnet challenger and the public RPC on E05 untouched (their process list and the RPC's answer
-before and after). Decision asked of the owner: the FOGA release `cell-b` is upgraded to, and
-whether the Node-C cell is born before or after the module ships (it can be born now and take the
-module by configuration later).
+before and after). Ruled by the owner on 2026-12-14 (A98): `cell-b` is upgraded to FOGA 3.2.0 at
+this step, the Node-C cell is born now and takes the module by configuration later, and both
+units are declared under operator 1.
 
 The reads of M6-0, as commands, each read-only and each from the repository's own directory on
-the host (release 0.4.10 or later checked out; no key file named, none read). On E05, for
-`cell-b`'s account:
+the host (release 0.5.0 or later checked out; no key file named, none read). On E05, for
+`cell-b`'s account - its Cell Account `0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB`, the one of
+round R2b (`r2b-operation.md` 3), admitted and bound to the cell guard since that round, owner
+wallet `0x7dCE041276791F2371EA2e77F99119f22D32cd81`:
 
     cd ~/finchain-pouw && git pull --ff-only && npm ci --omit=dev
     node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json \
-      --rpc http://127.0.0.1:8545 --account <cell-b account address> --out out/m6-0-cell-b.json
+      --rpc http://127.0.0.1:8545 --account 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB \
+      --out out/m6-0-cell-b.json
     node client/pouw.js status --manifest deployments/finchain-sepolia-i2.json --rpc http://127.0.0.1:8545
     foga cell status && foga node preflight
 
-On Node-C, once its cell is born (`foga join` through the local node) and the steward has
-admitted and declared the account for the next epoch:
+On Node-C, once its cell is born (`foga join` through the local node; `foga cell status` prints
+the new Cell Account's address, which is the `--account` below) and the steward has admitted and
+declared the account for the next epoch:
 
     cd ~/finchain-pouw && git pull --ff-only && npm ci --omit=dev
     node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json \
@@ -293,7 +298,7 @@ Built in two places, in this order:
 1. `finchain-pouw`: `specs/cell-adapter/1/` with its vectors; `pouw cell-check`; `--task-uri`
    payloads and `--envelope-url`; the tests that a commit made by any address under the
    specification's encoding opens on the verifier (the vectors are the module's tests too).
-   **Delivered in release 0.4.10**: the specification (`README.md`, nine sections, frozen), six
+   **Delivered in release 0.5.0**: the specification (`README.md`, nine sections, frozen), six
    ABI fragments, `task-uri.schema.json`, `vectors.json` with its generator
    (`scripts/cell-adapter-vectors.js --check`), `client/lib/inference/task-uri.js`,
    `client/lib/inference/cell-check.js`, `demand --publish`, `inference task`,
@@ -423,12 +428,11 @@ nothing more.
 | P170 | 5: the five steps, each with its acceptance and its record; M6-3's drills telling automatic restart, program recovery and self-repair apart |
 | P171 | 6: the first task - the i2 deployment, one demander, two units under common control, a wrong-reference fixture, the data URI, what is shown and withheld |
 | P172 | 5.5: M6 Reference AI PoUW Node v1 as the replication package, Node-D or Node-E its first clean machine |
-| P173 | 5.2, `specs/cell-adapter/1`: the cell adapter specification version 1 frozen from release 0.4.10 - the deployment's reads, the readiness of an account, the task payload, the worker's flow, the served envelope, the records, the vectors; what version 1 leaves out |
+| P173 | 5.2, `specs/cell-adapter/1`: the cell adapter specification version 1 frozen from release 0.5.0 - the deployment's reads, the readiness of an account, the task payload, the worker's flow, the served envelope, the records, the vectors; what version 1 leaves out |
 | P174 | 4.4, `specs/cell-adapter/1` 4: the task payload's two carriers, the 8192-byte cap of the data URI, a label carrying nothing, every part checked against the chain and never against the carrier |
 | P175 | 5.1, `specs/cell-adapter/1` 3: `pouw cell-check` as M6-0's first act on each unit - one block, read-only, exit 2 on any finding; the two allow-list pairs by their selectors; the balance floor |
 | P176 | 4.4, `specs/cell-adapter/1` 6: the envelope served at the cell's documents endpoint and taken by the demander by its hash alone, `confirm` refusing a file or a URL whose hash is not the one revealed |
 
-Questions for the owner: Q34 which FOGA release `cell-b` moves to before M6-1, and whether the
-Node-C cell is born now; Q35 whether the two units stay under operator 1 or the Node-C unit is
-declared under an operator of its own for the records' sake (the control is the owner's either
-way, and the labels say so).
+Q34 (which FOGA release `cell-b` moves to before M6-1, and whether the Node-C cell is born now)
+and Q35 (whether the two units stay under operator 1) were ruled by the owner on 2026-12-14 as
+suggested (`decisions.md` A98, 12.6): 3.2.0 at M6-0, the Node-C cell now, both under operator 1.

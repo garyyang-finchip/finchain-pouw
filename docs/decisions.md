@@ -275,6 +275,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A95 | The owner's adoption on 2026-12-11 (UTC+8) of the four items his advisor recommended on 2026-12-10 (43.6), in his words "follow the advisor's opinion: carry it out and adopt": (1) the principles G1 to G6 and the four classes of value of the correction of 2026-12-10, as design principles and not an approval of any FCT issuance (43.1); (2) ECO-1's framework of roles and contributions, `role-payment-matrix.md`, its incentive parameters left to ECO-4 (43.2); (3) PQ-3's technical closure on Finchain Sepolia with P132 (42.1, items 1a to 1d): PQ-3 is closed; (4) option A for the mainnet 8454: no signature scheme enabled and no date set until the ML-DSA comparison and a security review (42.1, item 2a). None changes a mainnet contract, a chain key or a Tokenomics parameter. The same words direct the executor to carry out the advisor's review of release 0.4.6 (44.1), which release 0.4.7 does | owner, 2026-12-11 |
 | A96 | The owner's direction on 2026-12-11 (UTC+8): round R3 is a line of its own, held by none of the other work, and runs at the weekend, two days on; in his words, Claire's and Victor's Node-D and Node-E run together. Read as the advisor read it the same day: Victor Zhou, technical lead of Finchtech.ai, takes part as the round's second worker beside Claire Yang, on his own computer with a key of his own, under a round file of his own (`r3-operation.md` 4.1); both are employees under the project's common control and are declared under one operator, and the state of their Finchain nodes is no condition of the round (45.3) | owner, 2026-12-11 |
 | A97 | The owner's strategic alignment of 2026-12-11 (UTC+8), brought from his discussion with his advisor and adopted in his words as the program, with his one correction: PoUW is Proof of Useful Work, not proof of token consumption; the four classes of value stand, AI intelligence production and verification its body; the complete Finchain AI Node is the reference template and not an entry condition; the three stages and five segments are a maturity of economic relations, not code versions; the network is in Stage 1A, with the mainnet technical path proven and independent revenue not; two thresholds remain - from verified AI work to a cell that keeps operating (M6 and 1B), and from a useful-work economy to a sustainable FCT incentive economy. The order of the work: M6, the complete AI Node as the PoUW base unit, is Finchain's first priority; then the first independent customer's real payment; then the 1B agent procurement loop; then Tokenomics v0.2 with the audit of value-bearing contracts; then a capped FCT pilot and the 20-node expansion. His correction: round R3's two-worker run is not important - Claire and Victor cooperate to replicate the nodes; R3 is an auxiliary line that never blocks M6, its finished work kept. The first delivery is M6's integration design and implementation package (`m6-ai-node.md`). On the same day he chose M6's integration hosts: E05 (Node-B) and Mac Mini II (Node-C) together, each a complete unit | owner, 2026-12-11 |
+| A98 | Q34 and Q35 ruled on 2026-12-14 (UTC+8), this repository's suggestions adopted in the owner's words: `cell-b` on E05 moves to the current FOGA release (3.2.0) at M6-0; the Node-C cell is born now, before the `pouw` module ships, so that its admission and M6-0's reads are done early, and takes the module by configuration later; both units of M6 stay under operator 1, the control being one | owner, 2026-12-14 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -957,16 +958,15 @@ adopted. What is adopted there is design, and nothing of the production line is 
 Q31, which the implementation of ledger v2 raised, were ruled on 2026-11-25 (A81, A82) and are
 listed in 12.4. Q32 and Q33, which the compile boundary and the audit raised, were ruled on
 2026-11-26 (A87) and are listed in 12.5. Q34 and Q35, which the M6 package raised on 2026-12-11
-(46.4), are open in 12.1.
+(46.4), were ruled on 2026-12-14 (A98) and are listed in 12.6.
 
 ### 12.1 Open for the owner's ruling
 
-Q34 and Q35, of the M6 package (46.4). Q32 and Q33 moved to 12.5 with A87.
+None at release 0.5.0. Q34 and Q35, of the M6 package (46.4), moved to 12.6 with A98; Q32 and
+Q33 moved to 12.5 with A87.
 
 | Id | Question | This repository's suggestion | Recorded advice and current status |
 | --- | --- | --- | --- |
-| Q34 | Which FOGA release `cell-b` on E05 moves to before M6-1, and whether the Node-C cell is born now, before the `pouw` module ships, or with it (`m6-ai-node.md` 5.1) | Move `cell-b` to the current FOGA release at M6-0, by FOGA's own migration path where its revision needs it; bear the Node-C cell now, so that M6-0's reads and its admission are done early, and give it the module by configuration when the module's release is there | open |
-| Q35 | Whether both units of M6 stay under operator 1, or the Node-C unit is declared under an operator of its own for the records' sake (`m6-ai-node.md` 8) | Both under operator 1: the control is one, the records say so, and a declared operator that does not match control is what the consolidation rules exist to refuse | open |
 | Q32 | Whether the kernel's six committed builds of release 0.1.3, from which the deployment of round R2a was made, are checked against the known bugs of their compiler, solc 0.8.24 (P67; 15.5, 16.3) | No rebuild and no change of round R2a: its deployment carries test points only, and A82 keeps the kernel's builds as they are. The compiler's list has seven entries for 0.8.24. Three need the IR pipeline, which the kernel does not use; three need a construct that the kernel's sources do not have or cannot reach; one - the bug of the Yul optimizer that A82 answers for v2 - cannot be excluded by reading the sources. A check of that one, if it is wanted, by a method the compiler's maintainers describe, recorded as a check and as nothing more | Ruled 2026-11-26 (A87; 12.5): the advisor's recommendation adopted - an isolated, bounded check; old builds and R2a kept; v2 not held up |
 | Q33 | What a deployment of ledger v2 takes for its G0 function and its seed source (P70; 16.4). Both are contracts of the kernel - `AuditV1`, and `L1BlockSeedSource` or `PrevBlockSeedSource` - and their builds are those of solc 0.8.24 | Give v2 its own copies of the two sources inside `contracts/v2`, compiled by the v2 compiler, so that every contract of a v2 deployment comes from one boundary and one build record. The kernel's files and builds stay as they are. The alternative is to deploy v2 with the kernel's builds of these two contracts, on the record; for round R2b, which carries test points only, either is defensible | Ruled 2026-11-26 (A87; 12.5): the advisor's recommendation adopted - copies of `AuditV1` and the seed source compiled inside the v2 boundary (P70); the deployment tooling proceeds |
 
@@ -1023,6 +1023,13 @@ adopted it in words of his own.
 | --- | --- | --- | --- | --- | --- |
 | Q32 | Whether the kernel's six committed builds of release 0.1.3 are checked against the known bugs of their compiler (P67) | No rebuild and no change of round R2a; a check of the one defect that reading the sources cannot exclude, if it is wanted, recorded as a check and nothing more | An isolated, bounded comparison of compilation behaviour under the same compiler version, in a directory of its own; the old builds and R2a kept; v2's main line not held up | The recommendation, as given | Not yet started; it waits for nothing and holds nothing up |
 | Q33 | What a deployment of ledger v2 takes for its G0 function and its seed source (P70) | Copies of the two sources inside `contracts/v2`, compiled by the v2 compiler, so that every contract of a v2 deployment comes from one boundary and one build record | The same: `AuditV1` and the seed source into v2's 0.8.39 build; the new `AuditV1` bound to the new ledger; algorithm, identifiers and encodings unchanged; the deployment tooling and the manifest developed on that basis | The recommendation, as given; P70 adopted | The next delivery: the two copies, their builds under `build/v2`, the deployment tooling and the manifest |
+
+### 12.6 Ruled by the owner on 2026-12-14 (A98)
+
+| Id | Question | This repository's suggestion | The ruling | Applied in |
+| --- | --- | --- | --- | --- |
+| Q34 | Which FOGA release `cell-b` on E05 moves to before M6-1, and whether the Node-C cell is born now, before the `pouw` module ships, or with it (`m6-ai-node.md` 5.1) | Move `cell-b` to the current FOGA release at M6-0, by FOGA's own migration path where its revision needs it; bear the Node-C cell now, so that M6-0's reads and its admission are done early, and give it the module by configuration when the module's release is there | The suggestion, as given: 3.2.0 at M6-0; the Node-C cell now | M6-0 (`m6-ai-node.md` 5.1): the owner's reads on E05 and Node-C |
+| Q35 | Whether both units of M6 stay under operator 1, or the Node-C unit is declared under an operator of its own for the records' sake (`m6-ai-node.md` 8) | Both under operator 1: the control is one, the records say so, and a declared operator that does not match control is what the consolidation rules exist to refuse | The suggestion, as given: both under operator 1 | M6-0: the steward declares the Node-C account under operator 1 |
 
 ## 13. Illustrative (figures used to explain, not parameters)
 
@@ -3933,6 +3940,7 @@ local node. One demander serves both.
 Questions for the owner: Q34, which FOGA release `cell-b` moves to before M6-1, and whether the
 Node-C cell is born now; Q35, whether both units stay under operator 1 or the Node-C unit is
 declared under an operator of its own for the records (the control is the owner's either way).
+Both ruled on 2026-12-14 as suggested (A98, 12.6).
 
 ### 46.5 What was checked before delivery
 
@@ -3944,11 +3952,11 @@ declared under an operator of its own for the records (the control is the owner'
 | The rehearsal | 98 of 98 from a clean copy, each of the 156 source files' SHA-256 that of the delivered file (`evidence/local-run-20261210T200902Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
 
-## 47. M6-1, the finchain-pouw side: the cell adapter specification (release 0.4.10)
+## 47. M6-1, the finchain-pouw side: the cell adapter specification (release 0.5.0)
 
 ### 47.1 What is built
 
-Release 0.4.10 is the first part of M6-1 as `m6-ai-node.md` 5.2 orders it: what this repository
+Release 0.5.0 is the first part of M6-1 as `m6-ai-node.md` 5.2 orders it: what this repository
 publishes for FOGA's `pouw` module to be built against, before that module is written. It
 changes no contract of a deployment and no frozen interface; the one new contract is a test
 stand-in under `contracts/v2/testing` and is never deployed.
@@ -3975,15 +3983,16 @@ chain before anything is sent.
 
 | Id | Proposal | Where |
 | --- | --- | --- |
-| P173 | The cell adapter specification version 1, frozen from release 0.4.10: the deployment's reads, the readiness of an account, the task payload, the worker's flow with every encoding, the served envelope, the records, the vectors; a change is version 2 in a new folder; what version 1 leaves out | `specs/cell-adapter/1/README.md`; 47.1 |
+| P173 | The cell adapter specification version 1, frozen from release 0.5.0: the deployment's reads, the readiness of an account, the task payload, the worker's flow with every encoding, the served envelope, the records, the vectors; a change is version 2 in a new folder; what version 1 leaves out | `specs/cell-adapter/1/README.md`; 47.1 |
 | P174 | The task payload's two carriers - a data URI under 8192 bytes, else served over HTTPS - a label carrying nothing, every part checked against the chain and never against the carrier | `specs/cell-adapter/1/README.md` 4; `m6-ai-node.md` 4.4; L121 |
 | P175 | `pouw cell-check` as M6-0's first act on each unit: one block, read-only, exit 2 on any finding; the two allow-list pairs by their selectors; a balance floor of 0.001 ETH | `specs/cell-adapter/1/README.md` 3; `m6-ai-node.md` 5.1; L122 |
 | P176 | The envelope served at the cell's documents endpoint and taken by the demander by its hash alone: `confirm` refuses a file or a URL whose hash is not the one revealed | `specs/cell-adapter/1/README.md` 6; L123 |
 
-Q34 and Q35 stay open; `m6-ai-node.md` 3 notes that FOGA 3.2.0 (2026-12-13) has no `pouw`
-module and keeps the account at revision 3, so the release `cell-b` moves to at M6-0 is 3.2.0
-unless the owner says otherwise. M6-0's reads are listed as commands in `m6-ai-node.md` 5.1; they
-wait on the owner, and the FOGA side of M6-1 is the next delivery, in the `foga` repository.
+Q34 and Q35 were ruled by the owner on 2026-12-14 as this repository suggested (A98, 12.6):
+`cell-b` moves to FOGA 3.2.0 at M6-0 (`m6-ai-node.md` 3 notes that 3.2.0 has no `pouw` module
+and keeps the account at revision 3), the Node-C cell is born now, and both units stay under
+operator 1. M6-0's reads are listed as commands in `m6-ai-node.md` 5.1; they wait on the owner,
+and the FOGA side of M6-1 is the next delivery, in the `foga` repository.
 
 ### 47.3 What was checked before delivery
 
@@ -3991,7 +4000,8 @@ wait on the owner, and the FOGA side of M6-1 is the next delivery, in the `foga`
 | --- | --- |
 | Release 0.4.9 on `main` | 2f7c29f, one commit of the owner's, no attribution; its 603 files byte for byte those of the release |
 | FOGA `main` | 53f9324, release 3.2.0 of 2026-12-13; read, nothing of it copied |
+| The version | 0.5.0, the owner's instruction of 2026-12-14: the 0.4 line ends at 0.4.9 |
 | The tests | 255 pass |
 | The vectors | `scripts/cell-adapter-vectors.js --check`: as generated |
-| The rehearsal | 98 of 98 from a clean copy, each of the 160 source files' SHA-256 that of the delivered file (`evidence/local-run-20261213T192157Z.json`) |
+| The rehearsal | 98 of 98 from a clean copy, each of the 160 source files' SHA-256 that of the delivered file (`evidence/local-run-20261213T193828Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

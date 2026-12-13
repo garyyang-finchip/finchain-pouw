@@ -3,7 +3,7 @@
 This specification says what a program on another machine - FOGA's `pouw` module, or any
 other worker - must read, compute and send to take a tender of the g1.inference profile on a
 deployment of ledger v2, byte for byte, so that it can be built and tested against this folder
-alone (M6-1, docs/m6-ai-node.md 5.2). It is frozen from release 0.4.10: a change of any rule
+alone (M6-1, docs/m6-ai-node.md 5.2). It is frozen from release 0.5.0: a change of any rule
 here is version 2 in a new folder, and the vectors of version 1 stay as they are.
 
 The product boundary holds (docs/decisions.md A6, A8, A10, A12): this repository never imports
@@ -124,7 +124,7 @@ Two carriers:
   document over 1 MiB is refused.
 
 Any other URI (a label such as `finchain-pouw:g1.inference/1/acc-1`) carries nothing: the task
-document then travels by hand, as before release 0.4.10, and an adapter that cannot read it does
+document then travels by hand, as before release 0.5.0, and an adapter that cannot read it does
 not take the tender.
 
 The adapter verifies a payload against the chain, never against its carrier, and acts only on a
