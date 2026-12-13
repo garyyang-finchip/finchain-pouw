@@ -73,8 +73,12 @@ async function cellCheck(ctx, { account, minBalanceWei = ethers.parseEther("0.00
   }
   if (views.ACCOUNT_VERSION !== null && views.ACCOUNT_VERSION !== ACCOUNT_VERSION_REQUIRED) note("account.ACCOUNT_VERSION", ACCOUNT_VERSION_REQUIRED, views.ACCOUNT_VERSION);
   if (views.operator !== null && views.operator === ethers.ZeroAddress) note("account.operator", "an operator key set", "none");
+  // a one-key account (owner and operator the same key, revision 3) acts as its owner: the
+  // allow-list, the validity and the daily cap are not consulted for it, so they are recorded
+  // and not findings (specs/cell-adapter/1 section 3; FOGA's cell-account revision 3)
+  const oneKey = views.owner !== null && views.operator !== null && views.operator !== ethers.ZeroAddress && ethers.getAddress(views.owner) === ethers.getAddress(views.operator);
   const block = await ctx.provider.getBlock(at);
-  if (views.operatorValidUntil !== null && views.operatorValidUntil !== 0n && views.operatorValidUntil <= BigInt(block.timestamp)) note("account.operatorValidUntil", `after the block's time ${block.timestamp}`, views.operatorValidUntil);
+  if (!oneKey && views.operatorValidUntil !== null && views.operatorValidUntil !== 0n && views.operatorValidUntil <= BigInt(block.timestamp)) note("account.operatorValidUntil", `after the block's time ${block.timestamp}`, views.operatorValidUntil);
   // what the operator may call: the commitment on the tender contract, the reveal on the verifier
   const pairs = [
     { name: "submitFulfillment on the tender contract", target: inf.tender.target, selector: SUBMIT_SELECTOR },
@@ -85,14 +89,14 @@ async function cellCheck(ctx, { account, minBalanceWei = ethers.parseEther("0.00
     const r = hasCode ? await tryRead(p.name, () => acct.operatorAllowed(p.target, p.selector, o)) : { ok: false, error: "no code" };
     allowed[p.name] = r.ok ? r.value : null;
     if (!r.ok) note(`account.operatorAllowed(${p.name})`, "readable", `not readable (${r.error})`);
-    else if (!r.value) note(`account.operatorAllowed(${p.name})`, "allowed", "not allowed");
+    else if (!r.value && !oneKey) note(`account.operatorAllowed(${p.name})`, "allowed", "not allowed");
   }
   const balance = await ctx.provider.getBalance(a, at);
   if (balance < minBalanceWei) note("account balance", `at least ${ethers.formatEther(minBalanceWei)} ETH for gas`, `${ethers.formatEther(balance)} ETH`);
   return {
     account: a, hasCode, admitted, operator, guard, guardBindingVersion: bindingVersion, epoch,
     profile: profileOk ? { name: chain.PROFILE, version: profile.version, module: profile.module, unitSetRoot: profile.unitSetRoot, issuerSetRoot: profile.issuerSetRoot } : null,
-    accountViews: views, operatorAllowed: Object.fromEntries(pairs.map((p) => [p.name, { target: p.target, selector: p.selector, allowed: allowed[p.name] }])),
+    accountViews: views, oneKey, operatorAllowed: Object.fromEntries(pairs.map((p) => [p.name, { target: p.target, selector: p.selector, allowed: allowed[p.name] }])),
     balance, minBalanceWei, ready: findings.length === 0, findings,
   };
 }
@@ -104,7 +108,8 @@ function text(r, pinNumber) {
     `cell ${r.account} at block ${pinNumber}: ${r.ready ? "READY to be a worker of the g1.inference profile" : `NOT READY (${r.findings.length} finding(s))`}`,
     `  policy: ${r.admitted ? "admitted" : "not admitted"}, operator ${r.operator}, guard ${r.guard} binding ${r.guardBindingVersion}, epoch ${r.epoch}${r.profile ? `, profile ${r.profile.name} v${r.profile.version} (module ${r.profile.module})` : ", no profile in force"}`,
     `  account: ${r.hasCode ? "with code" : "no code"}, revision ${v.ACCOUNT_VERSION ?? "?"}, owner ${v.owner ?? "?"}, operator ${v.operator ?? "?"}, guardian ${v.guardian ?? "?"}, operator valid until ${v.operatorValidUntil === null ? "?" : v.operatorValidUntil === 0n ? "no limit" : new Date(Number(v.operatorValidUntil) * 1000).toISOString()}, daily cap ${v.operatorDailyValueCap === null ? "?" : `${ethers.formatEther(v.operatorDailyValueCap)} ETH`}`,
-    ...Object.entries(r.operatorAllowed).map(([name, p]) => `  operator may call ${name} (${p.target} ${p.selector}): ${p.allowed === null ? "unknown" : p.allowed ? "yes" : "NO"}`),
+    ...(r.oneKey ? ["  one key: owner and operator are the same key, which the account treats as its owner - the allow-list, the validity and the daily cap do not apply to it; the pairs below are recorded for the day the keys are separated"] : []),
+    ...Object.entries(r.operatorAllowed).map(([name, p]) => `  operator may call ${name} (${p.target} ${p.selector}): ${p.allowed === null ? "unknown" : p.allowed ? "yes" : r.oneKey ? "no (not applied: one key)" : "NO"}`),
     `  balance ${ethers.formatEther(r.balance)} ETH (ready needs ${ethers.formatEther(r.minBalanceWei)})`,
     ...r.findings.map((f) => `  finding: ${f.what}: expected ${f.expected}, found ${f.found}`),
   ];

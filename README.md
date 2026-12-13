@@ -6,7 +6,7 @@ measured, and be rewarded for it on an EVM chain. Finchain is the first referenc
 chain (Finchain Sepolia first, Finchain mainnet after acceptance); the protocol itself does not
 depend on Finchain.
 
-Status: **v0.5.0 - round R1 passed with conditions; round R2a passed advisor technical
+Status: **v0.5.1 - round R1 passed with conditions; round R2a passed advisor technical
 acceptance; ledger v2 is built and tested on a local network, its interfaces are frozen, its
 builds are committed with their record, its deployment tooling and manifest and the client for a
 v2 deployment - work and confirmation through a delegate included - are built, corrected after
@@ -66,7 +66,10 @@ paths, the five steps M6-0 to M6-4, the two integration hosts E05 and Node-C, an
 end-to-end task on 85422; round R3 goes on as an auxiliary line. Release 0.5.0 builds the first
 part of M6-1 under this repository: the frozen cell adapter specification `specs/cell-adapter/1/`
 with its vectors, the read-only readiness check `pouw cell-check`, the task payload in the
-tender's URI and the envelope fetched by hash (`docs/m6-ai-node.md` 5.2; rows L120 to L123).**
+tender's URI and the envelope fetched by hash (`docs/m6-ai-node.md` 5.2; rows L120 to L123).
+Release 0.5.1 begins M6-0: `cell-b`'s worker part read on E05 and kept in `evidence/m6/`, the
+one-key rule of the readiness check, and the steward's tool `scripts/cell-admit.js` for the
+Node-C cell's admission (`docs/decisions.md` 48; row L124).**
 The Genesis Mining kernel runs on a local network: workers, G0 and G1 work, GMU, epochs closed by
 time, and an audit from the chain alone that agrees with the ledger on every figure. The kernel's
 contracts are those of v0.1.2. Release 0.1.3 added what a public deployment needs - committed
@@ -343,8 +346,20 @@ URL, its hash must be the one revealed). `MockFogaCellAccount` stands in for the
 tests: through its `execute` the operator key commits and reveals under the specification's
 encoding and the account is paid (L120 to L123). No contract of the deployment changes; FOGA's
 side of M6-1 is the next delivery, in the `foga` repository. The owner ruled Q34 and Q35 as
-suggested on 2026-12-14 (A98): `cell-b` to FOGA 3.2.0 at M6-0, the Node-C cell born now, both
-units under operator 1. 255 tests.
+suggested on 2026-12-14 (A98): `cell-b` to the current FOGA release at M6-0, the Node-C cell
+born now, both units under operator 1. 255 tests.
+
+Release 0.5.1 (2026-12-14) begins M6-0 (`docs/decisions.md` 48; `docs/m6-ai-node.md` 5.1). The
+owner's first read on E05 - `pouw cell-check` of `cell-b` at the finalized block 1387621 - is
+kept as he made it in `evidence/m6/m6-0-cell-b-cell-check.json`: admitted, operator 1, the guard
+bound, the profile in force, revision 3, one key as owner, operator and guardian, the
+`submitFulfillment` pair allowed and the `reveal` pair not. He keeps the one key for M6 (A99), so
+the check gains the one-key rule: an account whose owner and operator are one key acts as its
+owner and the allow-list, validity and cap are recorded, not findings (`specs/cell-adapter/1` 3).
+`scripts/cell-admit.js plan|send` is the steward's part of M6-0 for a cell account - admit,
+declare under an operator and bind the deployment's cell guard, each only where the policy does
+not have it so for the next epoch, only with `--yes`, journaled and never twice (L124). The RPC
+of E05's node is bound to the host's private address, which 5.1 now says how to find. 256 tests.
 
 Release 0.2.7 (2026-11-30) corrects release 0.2.6 on the eight groups of the advisor's review
 of it, V026-01 to V026-08 (`docs/decisions.md` 29), and builds nothing else. The tools of round R3:
@@ -660,6 +675,9 @@ scripts/               the tooling of a deployment and a round
                          of the guard and the signature check against the bounds (read-only)
   cell-adapter-vectors.js  specs/cell-adapter/1/vectors.json from the client's code and fixed
                          stand-in inputs; --check compares it with what is committed
+  cell-admit.js          M6-0, the steward's part for a cell account: admit, declare under an
+                         operator, bind the cell guard - plan read-only, send only with --yes,
+                         journaled, never twice (resumable)
   chain-reading.js       an endpoint's head age, finality lag, fee cap and data fee, and whether an
                          address's funds cover a budget of gas and transactions (read-only)
   local-run.js           the rehearsal of round R2 on a development network

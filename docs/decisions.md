@@ -276,6 +276,7 @@ and authorized follow-up that keep their existing A71/A72 identifiers.
 | A96 | The owner's direction on 2026-12-11 (UTC+8): round R3 is a line of its own, held by none of the other work, and runs at the weekend, two days on; in his words, Claire's and Victor's Node-D and Node-E run together. Read as the advisor read it the same day: Victor Zhou, technical lead of Finchtech.ai, takes part as the round's second worker beside Claire Yang, on his own computer with a key of his own, under a round file of his own (`r3-operation.md` 4.1); both are employees under the project's common control and are declared under one operator, and the state of their Finchain nodes is no condition of the round (45.3) | owner, 2026-12-11 |
 | A97 | The owner's strategic alignment of 2026-12-11 (UTC+8), brought from his discussion with his advisor and adopted in his words as the program, with his one correction: PoUW is Proof of Useful Work, not proof of token consumption; the four classes of value stand, AI intelligence production and verification its body; the complete Finchain AI Node is the reference template and not an entry condition; the three stages and five segments are a maturity of economic relations, not code versions; the network is in Stage 1A, with the mainnet technical path proven and independent revenue not; two thresholds remain - from verified AI work to a cell that keeps operating (M6 and 1B), and from a useful-work economy to a sustainable FCT incentive economy. The order of the work: M6, the complete AI Node as the PoUW base unit, is Finchain's first priority; then the first independent customer's real payment; then the 1B agent procurement loop; then Tokenomics v0.2 with the audit of value-bearing contracts; then a capped FCT pilot and the 20-node expansion. His correction: round R3's two-worker run is not important - Claire and Victor cooperate to replicate the nodes; R3 is an auxiliary line that never blocks M6, its finished work kept. The first delivery is M6's integration design and implementation package (`m6-ai-node.md`). On the same day he chose M6's integration hosts: E05 (Node-B) and Mac Mini II (Node-C) together, each a complete unit | owner, 2026-12-11 |
 | A98 | Q34 and Q35 ruled on 2026-12-14 (UTC+8), this repository's suggestions adopted in the owner's words: `cell-b` on E05 moves to the current FOGA release (3.2.0) at M6-0; the Node-C cell is born now, before the `pouw` module ships, so that its admission and M6-0's reads are done early, and takes the module by configuration later; both units of M6 stay under operator 1, the control being one | owner, 2026-12-14 |
+| A99 | The owner's ruling of 2026-12-14 (UTC+8) on `cell-b`'s keys: the cell keeps its one key as owner, operator and guardian for M6 - no separation now - so the unit's worker sends through the account as its owner, and the account's allow-list, validity and daily cap are not what bounds it (FOGA's revision-3 rule); the separation of the keys that FOGA's own advice recommends before unattended operation is deferred, not refused. The same day he had the first M6-0 read made on E05: `pouw cell-check` of `cell-b` at the finalized block 1387621 (epoch 175), read-only, the record in `evidence/m6/` (48.2) | owner, 2026-12-14 |
 
 ### 1.1 Review and authorized follow-up records
 
@@ -4004,4 +4005,40 @@ and the FOGA side of M6-1 is the next delivery, in the `foga` repository.
 | The tests | 255 pass |
 | The vectors | `scripts/cell-adapter-vectors.js --check`: as generated |
 | The rehearsal | 98 of 98 from a clean copy, each of the 160 source files' SHA-256 that of the delivered file (`evidence/local-run-20261213T193828Z.json`) |
+| The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |
+
+## 48. M6-0 begun: the first read on E05, the one-key rule, the steward's tool (release 0.5.1)
+
+### 48.1 What is built
+
+| Part | What |
+| --- | --- |
+| `client/lib/inference/cell-check.js` | the one-key rule (A99; `specs/cell-adapter/1` 3): an account whose owner and operator are the same key acts as its owner, so the two allow-list pairs, the operator's validity and the daily cap are recorded (`oneKey` true) and are not findings; the policy's reads are findings for any account. Before this release the check called `cell-b` NOT READY for a pair its one key does not need |
+| `scripts/cell-admit.js` | the steward's part of M6-0 for a cell account: `plan` (read-only: the account's admission, operator and guard binding in force now and scheduled for the next epoch, the steps send would make) and `send` (admit, declare under `--operator`, bind the manifest's `FogaCellGuard` or `--guard`, each only where the policy does not have it so for the next epoch; only with `--yes`; journaled; a transaction taken is never sent again; the record `finchain-pouw.cell-admit/1`). The steward admits a contract account only, funds nothing and acts for nobody. Row L124 |
+| `evidence/m6/m6-0-cell-b-cell-check.json` | the owner's read of 2026-12-14 (48.2), pasted back and kept as he made it; its two hashes recompute |
+| `docs/m6-ai-node.md` | the status of M6-0 (5.1): E05's worker part read; the commands of Node-C's admission; FOGA 3.2.1 as the current release |
+
+### 48.2 The first M6-0 read: `cell-b` on E05
+
+Made by the owner on 2026-12-14 (UTC+8) with release 0.5.0, read-only, against E05's own
+Sepolia node (`cell-check`, finalized block 1387621, epoch 175):
+
+| Read | Found | Standing |
+| --- | --- | --- |
+| Policy | admitted; operator 1; `FogaCellGuard` 0x8986...a730 bound, version 1; profile `g1.inference` version 2 with module 0x5C11...4Db0 | as round R2b left it; as the i2 manifest says |
+| Account | code present; revision 3; owner, operator and guardian one key, 0x7dCE...cd81; operator valid without limit; daily cap 0.002 ETH; balance 0.0055 ETH | a one-key cell (A99); gas for many commitments and reveals |
+| Allow-list | `submitFulfillment` on the tender contract allowed (FOGA's `labour` group); `reveal` on the verifier not allowed | expected: the `pouw` module of M6-1 opens its pairs; for a one-key cell neither pair is consulted |
+| Verdict of 0.5.0 | NOT READY, one finding (the `reveal` pair) | under 0.5.1's one-key rule: READY |
+
+The E05 node's RPC is bound to the host's private network address (`B_BIND_IP`, port 8545), not
+the loopback: `m6-ai-node.md` 5.1 now says how the address is found on the host.
+
+### 48.3 What was checked before delivery
+
+| Check | Result |
+| --- | --- |
+| Release 0.5.0 on `main` | 1d5ac3f, two commits of the owner's (the upload and the deletion of a record of the withdrawn 0.4.10 package), no attribution; its 618 files byte for byte those of the release |
+| The tests | 256 pass |
+| The vectors | `scripts/cell-adapter-vectors.js --check`: as generated |
+| The rehearsal | 98 of 98 from a clean copy, each of the 161 source files' SHA-256 that of the delivered file (`evidence/local-run-20261213T200149Z.json`) |
 | The documents | no reference to an undefined id; no line over the width; no Chinese; no attribution |

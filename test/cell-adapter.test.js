@@ -10,7 +10,8 @@ const { ethers } = require("hardhat");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawn } = require("child_process");
+const http = require("http");
 const h = require("./helpers");
 const t2 = require("./v2.helpers");
 const v2 = require("../client/lib/ledger2");
@@ -46,6 +47,32 @@ async function rejects(promise, text) {
   try { await promise; } catch (e) { error = e; }
   if (!error) throw new Error(`expected a rejection mentioning ${JSON.stringify(text)}, but the call went through`);
   if (!String(error.message).includes(text)) throw new Error(`expected a rejection mentioning ${JSON.stringify(text)}, got ${error.message}`);
+}
+
+/// An HTTP endpoint in front of the test network, and a runner of scripts/cell-admit.js against it
+/// (as test/r3-steward.test.js runs the round's steward).
+async function endpoint() {
+  const hre = require("hardhat");
+  const server = http.createServer((req, res) => {
+    let body = ""; req.on("data", (x) => { body += x; });
+    req.on("end", async () => {
+      const one = async (q) => {
+        try { return { jsonrpc: "2.0", id: q.id, result: await hre.network.provider.request({ method: q.method, params: q.params ?? [] }) }; } catch (e) { return { jsonrpc: "2.0", id: q.id, error: { code: e.code ?? -32000, message: e.message, data: e.data } }; }
+      };
+      const input = JSON.parse(body);
+      const out = Array.isArray(input) ? await Promise.all(input.map(one)) : await one(input);
+      res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(out));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const run = (...args) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(ROOT, "scripts", "cell-admit.js"), ...args, "--rpc", url], { cwd: ROOT, env: { ...process.env, POUW_POLL_MS: "50" }, stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = ""; let stderr = "";
+    child.stdout.on("data", (x) => { stdout += x; }); child.stderr.on("data", (x) => { stderr += x; });
+    child.on("close", (status) => resolve({ status, stdout, stderr }));
+  });
+  return { run, close: () => new Promise((resolve) => server.close(resolve)) };
 }
 
 /// A fetch stand-in: the documents a server would hold, by URL; a URL not held answers 404.
@@ -203,6 +230,22 @@ describe("The cell adapter specification (specs/cell-adapter/1)", function () {
       expect(nobody.hasCode).to.equal(false);
       expect(nobody.findings[0].what).to.equal("account code");
       expect(nobody.findings.some((f) => f.what === "account.ACCOUNT_VERSION")).to.equal(true);
+      // a one-key account (owner == operator) acts as its owner: the pairs, the validity and the cap are
+      // recorded and are not findings; the policy's reads still are
+      const oneKey = await (await ethers.getContractFactory("MockFogaCellAccount")).deploy(ownerKey.address, ownerKey.address, ownerKey.address);
+      await (await ownerKey.sendTransaction({ to: oneKey.target, value: ethers.parseEther("0.01") })).wait();
+      await (await oneKey.setOperatorValidUntil(1n)).wait();
+      let ok1 = await cellCheck.cellCheck(ctx, { account: oneKey.target });
+      expect(ok1.oneKey).to.equal(true);
+      expect(ok1.findings.map((f) => f.what)).to.deep.equal(["policy admission", "policy operator", "guard binding"]);
+      expect(ok1.operatorAllowed["reveal on the verifier"].allowed).to.equal(false);
+      expect(cellCheck.text(ok1, 1)).to.include("one key").and.include("no (not applied: one key)");
+      await (await d.policy.setAdmission(oneKey.target, true)).wait();
+      await (await d.policy.declareOperator(oneKey.target, 1)).wait();
+      await (await d.policy.bindGuard(oneKey.target, guard.target)).wait();
+      await h.setTime(d.genesisTime + 2n * d.duration);
+      ok1 = await cellCheck.cellCheck(ctx, { account: oneKey.target });
+      expect(ok1.ready, JSON.stringify(ok1.findings)).to.equal(true);
       // the flow through the account: the operator key sends, the account is the fulfiller
       const dm = await chain.demand({ ...ctx, provider: ethers.provider }, demander, { ...tenderWith(demander), set, fixtureId: "acc-1", bounty: reward, commitAfter: 100, revealAfter: 300, publish: { mode: "data" } });
       const read = await chain.readTask(ctx, { ...inf(), tokenId: dm.tokenId });
@@ -267,6 +310,58 @@ describe("The cell adapter specification (specs/cell-adapter/1)", function () {
       const rev = await verifier.revealOf(tokenAddress, revealed.tokenId, revealed.submissionId);
       expect(rev.revealedAt).to.not.equal(0n);
       expect(rev.envelopeHash).to.not.equal(env.envelopeHash);
+    });
+
+    it("admits a cell account as the steward at the command line: plans, sends only with --yes, binds the guard, records once, sends nothing the second time, and the readiness check then finds the policy's part done (L124)", async () => {
+      const e = await endpoint();
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pouw-admit-"));
+      const keys = fs.mkdtempSync(path.join(os.tmpdir(), "pouw-admit-keys-"));
+      try {
+        // a steward key made for the test, in a key file: the policy's stewardship handed to it
+        const fresh = ethers.Wallet.createRandom().connect(ethers.provider);
+        await (await d.steward.sendTransaction({ to: fresh.address, value: ethers.parseEther("1") })).wait();
+        await (await d.policy.transferStewardship(fresh.address)).wait();
+        await (await d.policy.connect(fresh).acceptStewardship()).wait();
+        fs.writeFileSync(path.join(keys, "steward.key"), `${fresh.privateKey}\n`, { mode: 0o600 });
+        const manifestPath = path.join(dir, "manifest.json");
+        fs.writeFileSync(manifestPath, JSON.stringify({ ...ctx.manifest, rpc: "http://unused.invalid" }));
+        // a new one-key cell, funded by its owner, not yet known to the policy
+        const newCell = await (await ethers.getContractFactory("MockFogaCellAccount")).deploy(ownerKey.address, ownerKey.address, ownerKey.address);
+        await (await ownerKey.sendTransaction({ to: newCell.target, value: ethers.parseEther("0.01") })).wait();
+        const out = path.join(dir, "out");
+        const args = ["--manifest", manifestPath, "--account", newCell.target, "--operator", "1", "--keys", keys, "--out", out];
+        // a key is refused as the account; the owner's key is not the steward
+        const notCell = await e.run("plan", "--manifest", manifestPath, "--account", stranger.address, "--operator", "1", "--keys", keys, "--out", out);
+        expect([notCell.status, notCell.stderr.includes("has no code")]).to.deep.equal([2, true]);
+        const plan = await e.run("plan", ...args);
+        expect(plan.status, plan.stderr).to.equal(0);
+        expect(plan.stdout).to.include("- admit the account").and.include("- declare the account under operator 1").and.include(`- bind the guard ${guard.target}`);
+        expect(await d.policy.isAdmitted(newCell.target)).to.equal(false);
+        const dry = await e.run("send", ...args);
+        expect([dry.status, dry.stdout.includes("nothing sent: run again with --yes")]).to.deep.equal([0, true]);
+        expect(await d.policy.isAdmitted(newCell.target)).to.equal(false);
+        const sent = await e.run("send", ...args, "--yes");
+        expect(sent.status, sent.stderr).to.equal(0);
+        expect(sent.stdout).to.include("admitted, operator 1, guard " + guard.target + " v1");
+        const records = fs.readdirSync(out).filter((f) => f.startsWith("cell-admit-") && f.endsWith(".json") && !f.endsWith("-state.json"));
+        expect(records.length).to.equal(1);
+        const rec = readJson(path.join(out, records[0]));
+        expect([rec.schema, rec.steward, rec.account, rec.transactions.length, rec.readBack.ok]).to.deep.equal(["finchain-pouw.cell-admit/1", fresh.address, newCell.target, 3, true]);
+        expect(JSON.stringify(rec)).to.not.include(fresh.privateKey.slice(2));
+        const again = await e.run("send", ...args, "--yes");
+        expect([again.status, again.stdout.includes("nothing to send")]).to.deep.equal([0, true]);
+        expect(fs.readdirSync(out).filter((f) => f.startsWith("cell-admit-") && f.endsWith(".json") && !f.endsWith("-state.json")).length).to.equal(1);
+        // before the next epoch the readiness check still finds the policy's part; after it, nothing
+        let r = await cellCheck.cellCheck(ctx, { account: newCell.target });
+        expect(r.findings.map((f) => f.what)).to.deep.equal(["policy admission", "policy operator", "guard binding"]);
+        const current = await d.policy.currentEpoch();
+        await h.setTime(d.genesisTime + (current + 1n) * d.duration);
+        r = await cellCheck.cellCheck(ctx, { account: newCell.target });
+        expect(r.ready, JSON.stringify(r.findings)).to.equal(true);
+        // stewardship back, for the tests that follow
+        await (await d.policy.connect(fresh).transferStewardship(d.steward.address)).wait();
+        await (await d.policy.acceptStewardship()).wait();
+      } finally { await e.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(keys, { recursive: true, force: true }); }
     });
   });
 });

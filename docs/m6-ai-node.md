@@ -3,10 +3,12 @@
 Status: **design of release 0.4.9; the first part of M6-1 built in release 0.5.0 (section 5.2:
 the frozen `specs/cell-adapter/1/` with its vectors, `pouw cell-check`, the task payload in the
 tender's URI, `confirm --envelope-url`); Q34 and Q35 ruled on 2026-12-14 (`decisions.md` A98:
-`cell-b` to FOGA 3.2.0 at M6-0, the Node-C cell born now, both units under operator 1); M6-0's
-reads waiting on the owner.** M6 is Finchain's first priority since 2026-12-11 (`decisions.md` A97,
-46): the first complete, replicable Finchain AI PoUW base unit - Node + FOGA + Agent(Model) +
-PoUW work interface -
+`cell-b` to the current FOGA release at M6-0, the Node-C cell born now, both units under operator
+1); M6-0 begun the same day - `cell-b`'s worker part read on E05 (`decisions.md` 48.2), its one
+key kept (A99), the steward's tool for Node-C's admission in release 0.5.1 (5.1); the FOGA reads
+on E05 and the birth of the Node-C cell are the owner's next acts.** M6 is Finchain's first
+priority since 2026-12-11 (`decisions.md` A97, 46): the first complete, replicable Finchain AI
+PoUW base unit - Node + FOGA + Agent(Model) + PoUW work interface -
 that finds a task, decides whether to take it, does the work with its own intelligence, is verified,
 is paid, records its costs and goes on working after a failure. This package is the five things the
 advisor asked for first (46.1): the capability and gap matrix of what exists (section 3), the
@@ -70,7 +72,8 @@ builds it. Read again on 2026-12-14 against FOGA 3.2.0 (`main` 53f9324; releases
 3.2.0 of 2026-12-12 and 13: nine upstream locks, ERC-8548 revision 2 and ERC-8458 income
 statements, FOGA-Cell-v5, 21 covenants, 96 capabilities): nothing in 3.2 is a `pouw` module, and
 every row of 3.2 below stands; the cell account's revision is still 3, and the release `cell-b`
-moves to at M6-0 is 3.2.0 (Q34, ruled 2026-12-14, A98).
+moves to at M6-0 is the current one (Q34, ruled 2026-12-14, A98) - 3.2.1 as of 2026-12-14
+(`main` 90ae2d3, a conditional covenant never missing from the manifest).
 
 ### 3.1 Node
 
@@ -258,38 +261,65 @@ Each step is delivered and accepted on its own; a step's record is one JSON file
 
 Acceptance: both records complete; every relation of 4.2 reviewable from them; no key copied; the
 mainnet challenger and the public RPC on E05 untouched (their process list and the RPC's answer
-before and after). Ruled by the owner on 2026-12-14 (A98): `cell-b` is upgraded to FOGA 3.2.0 at
-this step, the Node-C cell is born now and takes the module by configuration later, and both
-units are declared under operator 1.
+before and after). Ruled by the owner on 2026-12-14 (A98): `cell-b` is upgraded to the current
+FOGA release at this step, the Node-C cell is born now and takes the module by configuration
+later, and both units are declared under operator 1; and (A99) `cell-b` keeps its one key for
+M6.
 
 The reads of M6-0, as commands, each read-only and each from the repository's own directory on
-the host (release 0.5.0 or later checked out; no key file named, none read). On E05, for
+the host (release 0.5.1 or later checked out; no key file named, none read). On E05 the node's
+RPC is bound to the host's private network address (`node-b/.env` `B_BIND_IP`, port 8545 - a
+tailnet address on E05), not the loopback, so the address is read from the host first. For
 `cell-b`'s account - its Cell Account `0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB`, the one of
 round R2b (`r2b-operation.md` 3), admitted and bound to the cell guard since that round, owner
 wallet `0x7dCE041276791F2371EA2e77F99119f22D32cd81`:
 
-    cd ~/finchain-pouw && git pull --ff-only && npm ci --omit=dev
-    node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json \
-      --rpc http://127.0.0.1:8545 --account 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB \
-      --out out/m6-0-cell-b.json
-    node client/pouw.js status --manifest deployments/finchain-sepolia-i2.json --rpc http://127.0.0.1:8545
+    cd <the finchain-pouw checkout> && git pull --ff-only && npm ci --omit=dev
+    RPC="http://$(ss -ltn | awk '{print $4}' | grep -E ':8545$' | head -1)"; echo "$RPC"
+    node client/pouw.js status --manifest deployments/finchain-sepolia-i2.json --rpc "$RPC"
+    node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json --rpc "$RPC" \
+      --account 0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB --out out/m6-0-cell-b.json
     foga cell status && foga node preflight
 
-On Node-C, once its cell is born (`foga join` through the local node; `foga cell status` prints
-the new Cell Account's address, which is the `--account` below) and the steward has admitted and
-declared the account for the next epoch:
+**Done on 2026-12-14** (the owner, release 0.5.0; `decisions.md` 48.2, A99): the check read
+`cell-b` at the finalized block 1387621, epoch 175 - admitted, operator 1, the guard bound,
+the profile in force, revision 3, one key as owner, operator and guardian, 0.0055 ETH; the
+`submitFulfillment` pair allowed, the `reveal` pair not (the `pouw` module's to open, and not
+consulted for a one-key account). The record is `evidence/m6/m6-0-cell-b-cell-check.json`. The
+owner keeps the one key for M6 (A99). The FOGA reads of `cell-b` and its move to the current
+release (3.2.1) are the owner's next acts on E05.
 
-    cd ~/finchain-pouw && git pull --ff-only && npm ci --omit=dev
+On Node-C, the cell is born through the local node (FOGA's own command; the address book is the
+`finchain` repository's, chain 85422), the steward admits it from E05, and the check is run:
+
+    # Node-C: the node qualified, the owner wallet holding gas on chain 85422
+    npx -y @finchtech.ai/foga join \
+      --world https://raw.githubusercontent.com/garyyang-finchip/finchain/main/chain/world/finchain-sepolia.json \
+      --rpc http://127.0.0.1:8545
+    foga cell status                       # prints the new Cell Account's address
+
+    # E05: the steward of round R2b admits the account from the next epoch; plan first (read-only)
+    K=~/pouw-keys/finchain-sepolia-r2b; M=deployments/finchain-sepolia-i2.json; O=out/m6-0-admit
+    A=<Node-C account address>
+    ARGS="--manifest $M --rpc $RPC --account $A --operator 1 --keys $K --out $O"
+    node scripts/cell-admit.js plan $ARGS
+    node scripts/cell-admit.js send $ARGS --yes
+
+    # Node-C, from the next epoch on
+    cd <the finchain-pouw checkout> && git pull --ff-only && npm ci --omit=dev
     node client/pouw.js cell-check --manifest deployments/finchain-sepolia-i2.json \
       --rpc http://127.0.0.1:8545 --account <Node-C account address> --out out/m6-0-cell-c.json
     foga cell status && foga node preflight
 
-`cell-check` exits 0 with READY, 2 with findings (each naming the read and what was expected: a
-pair the owner has not allowed, an admission the steward has not made, a profile not in force);
-either way its record is the unit's worker part of `finchain-pouw.m6-unit/1`, pasted back by
-`cat`. The two allow-list pairs it reads are in `specs/cell-adapter/1/vectors.json` under
-`selectors`; the owner adds them to the account's operator allow-list with FOGA's own command for
-it before the check is run again.
+`cell-check` exits 0 with READY, 2 with findings (each naming the read and what was expected: an
+admission the steward has not made, a profile not in force, a pair a separated operator has not
+been given); either way its record is the unit's worker part of `finchain-pouw.m6-unit/1`,
+pasted back by `cat`. The two allow-list pairs it reads are in `specs/cell-adapter/1/vectors.json`
+under `selectors`; for a one-key cell they are recorded and not required (A99), and for a cell
+with a separated operator the `pouw` module of M6-1 opens them as its scope group, as FOGA's
+other modules open theirs. `cell-admit` (release 0.5.1, L124) admits, declares and binds the
+guard only where the policy does not have it so, sends only with `--yes`, and never sends a
+transaction twice; it funds nothing - the cell's owner funds the account at its birth.
 
 ### 5.2 M6-1: the FOGA-PoUW work adapter
 

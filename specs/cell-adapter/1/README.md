@@ -95,6 +95,13 @@ The two selectors are in `vectors.json` under `selectors`. The pairs are added t
 allow-list by its owner (`setOperatorAllowedBatch`), never by the adapter: an adapter that finds
 a pair missing stops and says so.
 
+A one-key account - `owner()` and `operator()` the same key, as `foga join` makes a cell - acts
+as its owner (FOGA's cell account, revision 3): the allow-list, `operatorValidUntil` and the
+daily cap are not consulted for it. For such an account the check records the pairs, the
+validity and the cap and counts none of them as a finding (`oneKey` true in the record), and the
+adapter sends through the account as the owner. The policy's reads are findings for any account.
+The pairs are listed so that the day the keys are separated the owner knows what to open.
+
 ## 4. The task payload
 
 A tender of the profile binds its task by `taskOf(tokenId).taskHash`, the `keccak256` of the

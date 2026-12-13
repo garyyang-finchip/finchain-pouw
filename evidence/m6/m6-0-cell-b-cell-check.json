@@ -1,0 +1,76 @@
+{
+  "schema": "finchain-pouw.cell-check/1",
+  "environment": "public-testnet",
+  "labels": [
+    "controlled-self-test",
+    "cell-account-integration"
+  ],
+  "deployment": "finchain-sepolia-r2b",
+  "chainId": "85422",
+  "ledger": "0xA37C344559cebC73086DBfAe8fF8c7a7dFd5577C",
+  "snapshot": {
+    "number": 1387621,
+    "hash": "0x6dfe0f578f2d002e2120402f338ca7a7a21c1082609b2a56733ce844764611f1",
+    "timestamp": "1797189914"
+  },
+  "snapshotTag": "finalized",
+  "snapshotFinality": "finalized",
+  "observedAt": "2026-12-13T19:50:22.398Z",
+  "endpointHost": "100.120.188.50:8545",
+  "recordedAt": "2026-12-13T19:50:22.890Z",
+  "client": {
+    "name": "finchain-pouw",
+    "version": "0.5.0"
+  },
+  "account": "0x2Dd0c30383EcD6414e0b9DD6F10bf27BFe8715BB",
+  "hasCode": true,
+  "admitted": true,
+  "operator": 1,
+  "guard": "0x898644471a222Fd8EDd6aaB54476dE37ACE3a730",
+  "guardBindingVersion": "1",
+  "epoch": 175,
+  "profile": {
+    "name": "g1.inference",
+    "version": "2",
+    "module": "0x5C11bEF622205716423a3A436f15283405404Db0",
+    "unitSetRoot": "0xddca01d4d78f62f31e6ec2cdddc90429fd7a8880b6f9eb1ad849fa0e787f58e6",
+    "issuerSetRoot": "0xa4ad3314a1092b5c7911ca628d444e7ffd4e904860c7d0e1da0f8646e8f04507"
+  },
+  "accountViews": {
+    "ACCOUNT_VERSION": "3",
+    "owner": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+    "operator": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+    "guardian": "0x7dCE041276791F2371EA2e77F99119f22D32cd81",
+    "operatorValidUntil": "0",
+    "operatorDailyValueCap": "2000000000000000"
+  },
+  "operatorAllowed": {
+    "submitFulfillment on the tender contract": {
+      "target": "0xfA4ED44c3A06f9087D98BEfb99f69ff43b381908",
+      "selector": "0xb19a3cbf",
+      "allowed": true
+    },
+    "reveal on the verifier": {
+      "target": "0x3471398200911efe407CdDb458f0D128dCdD0114",
+      "selector": "0x6cb4e8a6",
+      "allowed": false
+    }
+  },
+  "balance": "5500000000000000",
+  "minBalanceWei": "1000000000000000",
+  "ready": false,
+  "findings": [
+    {
+      "what": "account.operatorAllowed(reveal on the verifier)",
+      "expected": "allowed",
+      "found": "not allowed"
+    }
+  ],
+  "reading": [
+    "Read-only: no key was read and no transaction was sent. The account was read at the block named: the policy's admission, operator and guard binding, the profile in force, the account's own views and the calls its operator may make, and its balance.",
+    "READY means every read answered as the flow needs; it is a state of the block, not a promise of the next one. A finding names the read that did not, and what was expected.",
+    "Nothing of the account's keys is read or known here; the operator address is the account's own statement."
+  ],
+  "resultHash": "bc87635107b73890df155ec03df9ceccb0c2bf586b6683f4b243f9e1ac393b90",
+  "reportHash": "8ae7d2dd95ec32d9635c3f534e523c47aa1edad48ef6a6e189589d529e173a3c"
+}
